@@ -62,7 +62,12 @@ const TEXGEN = {
 
 const texCache = {};
 /** Shared, cached texture by key. Clone it if you need a different repeat. */
-export const getTex = k => texCache[k] ??= TEXGEN[k]();
+export const getTex = k => {
+  if (!texCache[k]) { if (!TEXGEN[k]) throw new Error('unknown texture: ' + k); texCache[k] = TEXGEN[k](); }
+  return texCache[k];
+};
+/** Register more generators (see envTextures.js) without growing this file. */
+export function registerTex(gens) { Object.assign(TEXGEN, gens); }
 const isShared = t => Object.values(texCache).includes(t);
 
 export function mat(c, rough = .75, metal = 0, em = null) {

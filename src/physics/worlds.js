@@ -40,7 +40,7 @@ export function createFallenWorld() {
   const fb = fw.createRigidBody(RAPIER.RigidBodyDesc.fixed());
   const tm = ctx.course.trimesh;
   fw.createCollider(RAPIER.ColliderDesc.trimesh(tm.v, tm.i).setFriction(.8), fb);
-  fw.createCollider(RAPIER.ColliderDesc.cuboid(3000, .5, 3000).setTranslation(0, ctx.course.TH.groundY - .5, 0).setFriction(.8), fb);
+  fw.createCollider(RAPIER.ColliderDesc.cuboid(3000, .5, 3000).setTranslation(0, ctx.course.H0 - .6, 0).setFriction(.8), fb);
 }
 
 export function createBody(world, it, pos, quat, local) {
