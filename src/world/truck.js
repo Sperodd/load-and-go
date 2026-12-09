@@ -199,26 +199,53 @@ function buildChassis(T, D, body, M, box) {
 }
 
 // ---------------------------------------------------------------- bed sides
+/**
+ * Bed fence: side panels, tail gate and head board on a shared centre line,
+ * joined by corner posts. No two parts may share a visible face plane (that
+ * z-fights and flickers as the camera or truck moves), so:
+ *  - every panel, cap and trim band ends inside a corner post,
+ *  - corner posts are thicker than anything they join, on every side,
+ *  - caps sit on top of the panels, and mid posts stop under the caps.
+ * Tail gate and head board are mirror images (z = ±(L/2 + RAIL_OFF)).
+ */
+const RAIL_OFF = .03, PANEL_T = .05, CAP_W = .08, CAP_H = .05, BAND_W = .065, BAND_H = .025;
+const POST = .1, POST_UP = .02, MID_POST = .075;   // mid posts stay narrower than the cap
+
 function buildBedSides(T, root, M, box) {
   const hw = T.w / 2, rh = T.railH, L = T.l;
+  const xs = hw + RAIL_OFF, zr = -(L / 2 + RAIL_OFF), zf = -zr;   // fence centre lines
+  const spanX = 2 * xs, spanZ = 2 * zf;                            // post centre to post centre
+  const bands = k => rh * k / 3;
+
+  // one straight fence run between two corner posts, along x (end walls) or z (sides)
+  const run = (alongX, c, len, h) => {
+    const sz = (t, l) => alongX ? [l, t] : [t, l];
+    const at = y => alongX ? [0, y, c] : [c, y, 0];
+    const [pw, pd] = sz(PANEL_T, len); box(pw, h, pd, M.rail, ...at(h / 2), root);
+    const [cw, cd] = sz(CAP_W, len); box(cw, CAP_H, cd, M.railCap, ...at(rh + CAP_H / 2), root);
+    const [bw, bd] = sz(BAND_W, len);
+    for (let k = 1; k < 3; k++) if (bands(k) < h) box(bw, BAND_H, bd, M.trim, ...at(bands(k)), root);
+  };
+
   for (const sd of [1, -1]) {
-    const x = sd * (hw + .03);
-    box(.05, rh, L + .06, M.rail, x, rh / 2, 0, root);
-    box(.08, .05, L + .1, M.railCap, x, rh + .02, 0, root);
-    for (let k = 1; k < 3; k++) box(.065, .025, L + .06, M.trim, x, rh * k / 3, 0, root);
-    const posts = Math.max(2, Math.round(L / 1.4));
-    for (let i = 0; i <= posts; i++) box(.09, rh + .05, .07, M.trim, x, (rh + .05) / 2, -L / 2 - .02 + (L + .04) * i / posts, root);
+    run(false, sd * xs, spanZ, rh);
+    // intermediate posts tucked under the cap
+    const n = Math.max(2, Math.round(L / 1.4));
+    for (let i = 1; i < n; i++) box(MID_POST, rh - .005, MID_POST, M.trim, sd * xs, (rh - .005) / 2, zr + spanZ * i / n, root);
+    // rear corner post (top stands just proud of the cap)
+    const ph = rh + CAP_H + POST_UP;
+    box(POST, ph, POST, M.trim, sd * xs, ph / 2, zr, root);
   }
+
   // tail gate
-  box(T.w + .12, rh, .05, M.rail, 0, rh / 2, -(L / 2 + .03), root);
-  box(T.w + .16, .05, .08, M.railCap, 0, rh + .02, -(L / 2 + .03), root);
-  for (let k = 1; k < 3; k++) box(T.w + .14, .025, .065, M.trim, 0, rh * k / 3, -(L / 2 + .03), root);
-  // head board with window guard
-  const hb = 1.45, zf = L / 2 + .03;
-  box(T.w + .12, .55, .05, M.rail, 0, .275, zf, root);
-  for (const sd of [1, -1]) box(.08, hb, .08, M.trim, sd * (hw + .02), hb / 2, zf, root);
-  box(T.w + .16, .07, .08, M.trim, 0, hb, zf, root);
-  for (let i = 1; i < 7; i++) box(.03, hb - .6, .03, M.trim, -hw + T.w * i / 7, .55 + (hb - .6) / 2, zf, root);
+  run(true, zr, spanX, rh);
+
+  // head board with window guard; its tall posts are the front corner posts
+  const hb = 1.45, hbPanel = .55, top = hb + .04;
+  box(spanX, hbPanel, PANEL_T, M.rail, 0, hbPanel / 2, zf, root);
+  for (const sd of [1, -1]) box(POST, top, POST, M.trim, sd * xs, top / 2, zf, root);
+  box(spanX, .07, .07, M.trim, 0, hb, zf, root);
+  for (let i = 1; i < 7; i++) box(.03, hb - .6, .03, M.trim, -hw + T.w * i / 7, hbPanel + (hb - .6) / 2, zf, root);
 }
 
 // ---------------------------------------------------------------- wheels
