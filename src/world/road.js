@@ -39,7 +39,7 @@ export function buildRoad(C, group) {
   };
 
   // ---- asphalt (u spans the full width, 1 texture tile = 7.2 m along the road)
-  const asphaltM = texMat(TH.road.tex, { color: TH.road.tint, roughness: .93 });
+  const asphaltM = texMat(TH.road.tex, { color: TH.road.tint, roughness: .93, envMapIntensity: .45 });
   add(buildStrip([-R, -R / 2, 0, R / 2, R].map(o => ({ o, u: (o + R) / (2 * R) })), s0, s1, { vScale: 2 * R }), asphaltM, { solid: true });
 
   // ---- verge: slopes from the shoulder edge down onto the terrain so the
