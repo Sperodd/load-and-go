@@ -1,0 +1,111 @@
+// Game flow / state machine: menu → load → drive → arrive → result.
+import { ctx, DS } from '../core/ctx.js';
+import { $, V3 } from '../core/util.js';
+import { on } from '../core/events.js';
+import { CONTRACTS } from '../data/contracts.js';
+import { save, persist } from '../systems/save.js';
+import { Snd } from '../systems/audio.js';
+import { camera, controls } from '../render/stage.js';
+import { tintItem } from '../render/itemVisual.js';
+import { buildCourse } from '../world/course.js';
+import { buildTruck, setTruckPose } from '../world/truck.js';
+import { createLocalWorld, createFallenWorld } from '../physics/worlds.js';
+import { prepareProfile, resetDrive } from './drive.js';
+import { makeItems, clearItems, selectType, ghost } from './loading.js';
+import { resetCamLook } from './camera.js';
+import { settle } from './settlement.js';
+import { showScreen, updateMoney, toast, floater, confirmBox, hideConfirm } from '../ui/common.js';
+import { renderContracts, renderGarage } from '../ui/menu.js';
+import { renderInv, renderLoadStats, renderGhostInfo } from '../ui/loadHud.js';
+import { buildRouteBar, renderCargo } from '../ui/driveHud.js';
+import { renderResult } from '../ui/result.js';
+
+// ---- simulation → UI wiring
+export function refreshLoadUI() { renderInv(pickType); renderLoadStats(); renderGhostInfo(); }
+function pickType(t) { Snd.click(); selectType(t); }
+
+on('load:changed', refreshLoadUI);
+on('toast', ({ msg, cls }) => toast(msg, cls));
+on('item:lost', it => { toast(`${it.def.emoji} ${it.def.name} 낙하!`, 'bad'); Snd.crash(); });
+on('item:unloaded', it => { toast(`${it.def.emoji} ${it.def.name}이(가) 떨어져서 다시 내렸어요`, 'warn'); refreshLoadUI(); });
+on('item:broken', it => { tintItem(it); floater(it, '💥 파손!'); toast(`💥 ${it.def.name} 파손!`, 'bad'); Snd.crash(); });
+on('drive:warn', msg => { toast(msg, 'warn'); Snd.warn(); });
+on('drive:arrive', () => toast('🏁 도착! 짐 상태를 확인하는 중…', 'good'));
+
+// ---- screens
+export function goMenu() {
+  ctx.state = 'menu'; controls.enabled = false; Snd.engine(false, 0, 0);
+  if (ghost.obj) selectType(null);
+  showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i); }); updateMoney();
+}
+
+export function goGarage() {
+  ctx.state = 'menu'; showScreen('#garage');
+  renderGarage(buyUpgrade);
+}
+
+function buyUpgrade(u, nx) {
+  save.money -= nx[1]; save.upg[u.k]++; persist(); updateMoney(); Snd.cash();
+  renderGarage(buyUpgrade); toast(`${u.icon} ${nx[0]} 장착 완료!`, 'good');
+  if (u.k === 'truck' || u.k === 'rail') { buildTruck(); setTruckPose(0); }
+}
+
+export function startContract(idx) {
+  ctx.curIdx = idx; hideConfirm();
+  clearItems();
+  if (!ctx.course || ctx.course.idx !== idx) buildCourse(idx);
+  buildTruck(); resetDrive(); setTruckPose(0);
+  createLocalWorld(); createFallenWorld(); prepareProfile();
+  ctx.items = makeItems(CONTRACTS[idx]);
+  ctx.state = 'load'; showScreen('#loadUI');
+  const { cargoRoot, loadVol } = ctx.truck;
+  loadVol.visible = true; controls.enabled = true;
+  cargoRoot.updateMatrixWorld(true);
+  controls.target.copy(cargoRoot.localToWorld(new V3(0, .8, 0)));
+  camera.position.copy(cargoRoot.localToWorld(new V3(4.5, 5.5, -6.5)));
+  controls.update();
+  ghost.q.identity(); selectType(ctx.items[0].type);
+}
+
+export async function depart() {
+  const items = ctx.items, loaded = items.filter(i => i.state === 'loaded');
+  if (!loaded.length) { toast('🚫 짐을 하나 이상 실어 주세요', 'bad'); return; }
+  const miss = items.filter(i => i.required && i.state !== 'loaded');
+  if (miss.length) {
+    const ok = await confirmBox('필수 화물이 남아 있어요', `${miss.map(i => i.def.emoji + ' ' + i.def.name).join(', ')}<br>필수 화물을 빼고 출발하면 <b>계약 실패</b>로 계약금을 받지 못합니다.`);
+    if (!ok) return;
+  }
+  selectType(null); ctx.truck.loadVol.visible = false; controls.enabled = false;
+  resetDrive(); ctx.state = 'drive'; setSimSpeed(1);
+  for (const it of items) if (it.state === 'loaded') { it.damage = 0; it.pend = 0; }
+  showScreen('#driveUI'); buildRouteBar(); renderCargo();
+  resetCamLook(ctx.truck.group.position); Snd.init(); Snd.tone(330, .12, 'square', .07); Snd.tone(440, .2, 'square', .07, .12);
+  toast('🚚 출발!', 'good');
+}
+
+export function unloadToMenu() { clearItems(); goMenu(); }
+
+export function setSimSpeed(v) { ctx.simSpeed = v; $('#btnSpeed').textContent = `⏩ ${v}x`; }
+export function cycleSimSpeed() { setSimSpeed(ctx.simSpeed === 1 ? 2 : ctx.simSpeed === 2 ? 4 : 1); }
+
+export function showResult() {
+  ctx.state = 'result'; Snd.engine(false, 0, 0);
+  const c = CONTRACTS[ctx.curIdx], r = settle(ctx.curIdx, ctx.items);
+  save.money += r.total; if (r.reqOK) save.cleared[c.id] = true; save.best[c.id] = Math.max(save.best[c.id] || 0, r.stars);
+  persist(); updateMoney();
+  const nextUnlocked = r.reqOK && ctx.curIdx < CONTRACTS.length - 1;
+  renderResult(r, nextUnlocked, {
+    retry: () => { Snd.click(); startContract(ctx.curIdx); },
+    garage: () => { Snd.click(); goGarage(); },
+    menu: () => { Snd.click(); goMenu(); },
+  });
+  showScreen('#result');
+  if (r.total >= 0 && r.reqOK) Snd.cash(); else Snd.fail();
+}
+
+/** Called once per fixed step while arriving; shows results after a pause. */
+export function tickArrive(dt) {
+  DS.arriveT += dt;
+  if (DS.arriveT > 2.6) { showResult(); return true; }
+  return false;
+}
