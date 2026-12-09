@@ -49,8 +49,10 @@ function updateDamageFeedback(dt) {
   }
 }
 
-function frame(now) {
-  requestAnimationFrame(frame);
+function frame(now) { requestAnimationFrame(frame); tick(now); }
+
+/** One simulation + render step (also driven manually by the __lg.frame debug hook). */
+function tick(now) {
   const dt = Math.min(.1, (now - last) / 1000); last = now;
   simulate(dt);
   if (ctx.state === 'load') updateGhost();
@@ -105,7 +107,7 @@ window.__lg = {
   },
   showResult,
   /** Render one frame synchronously (rAF is paused while the tab is hidden). */
-  frame(dt = 1 / 60) { last = performance.now() - dt * 1000; frame(performance.now()); },
+  frame(dt = 1 / 60) { last = performance.now() - dt * 1000; tick(performance.now()); },
   /** Render the 3D view at w×h and POST it as JPEG to a local dev receiver. */
   async shot(name = 'shot.jpg', w = 1280, h = 720, url = 'http://127.0.0.1:8766/') {
     renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();

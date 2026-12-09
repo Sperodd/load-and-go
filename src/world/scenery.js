@@ -110,13 +110,14 @@ export function buildScenery(C, group, rng) {
     coast: { foot: 0x5d8a5a, rock: 0x8a8274, snow: 0xe8eef2 },
     snow: { foot: 0x9aa7b4, rock: 0x7e8794, snow: 0xf6f9fc },
   }[theme];
-  group.add(mountainRing({ center: ctr, radius: 820, depth: 320, height: theme === 'coast' ? 120 : 210, seed: 3 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .4, snowLine: theme === 'snow' ? .3 : .55 }));
-  if (theme !== 'coast') group.add(mountainRing({ center: ctr, radius: 560, depth: 200, height: theme === 'snow' ? 110 : 70, seed: 11 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .22, snowLine: theme === 'snow' ? .25 : 2 }));
+  const sky = o => { o.userData.noOcclude = true; group.add(o); };
+  sky(mountainRing({ center: ctr, radius: 820, depth: 320, height: theme === 'coast' ? 120 : 210, seed: 3 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .4, snowLine: theme === 'snow' ? .3 : .55 }));
+  if (theme !== 'coast') sky(mountainRing({ center: ctr, radius: 560, depth: 200, height: theme === 'snow' ? 110 : 70, seed: 11 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .22, snowLine: theme === 'snow' ? .25 : 2 }));
   const cloudM = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8a96a6, flatShading: true, fog: false, transparent: true, opacity: .95 });
   for (let i = 0; i < 16; i++) {
     const m = new THREE.Mesh(cloudGeo(i * 31 + C.idx), cloudM), a = rng() * 6.283, r = 250 + rng() * 450;
     m.position.set(ctr.x + Math.cos(a) * r, 110 + rng() * 70, ctr.z + Math.sin(a) * r); m.rotation.y = rng() * 6;
-    m.scale.setScalar(.8 + rng() * .8); group.add(m);
+    m.scale.setScalar(.8 + rng() * .8); sky(m);
   }
 }
 export const sceneryCenter = pts => new THREE.Box3().setFromPoints(pts).getCenter(new V3());

@@ -68,8 +68,10 @@ export function buildCourse(idx) {
   }
 
   const road = buildRoad(C, group);
-  buildRoadside(C, group);
-  buildScenery(C, group, rng);
+  // roadside furniture and scenery live in their own group so cameras can test line of sight against them
+  const props = new THREE.Group(); group.add(props); C.props = props;
+  buildRoadside(C, props);
+  buildScenery(C, props, rng);
 
   C.trimesh = mergeTrimesh([terrain.trimesh, ...road.solids.map(g => ({ v: g.attributes.position.array, i: g.index.array }))]);
   setSnow(!!TH.snow);
