@@ -104,4 +104,15 @@ window.__lg = {
     const ok = ghost.ok, why = ghost.why; placeGhost(); return ok ? 'ok' : why;
   },
   showResult,
+  /** Render one frame synchronously (rAF is paused while the tab is hidden). */
+  frame(dt = 1 / 60) { last = performance.now() - dt * 1000; frame(performance.now()); },
+  /** Render the 3D view at w×h and POST it as JPEG to a local dev receiver. */
+  async shot(name = 'shot.jpg', w = 1280, h = 720, url = 'http://127.0.0.1:8766/') {
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+    this.frame();
+    const blob = await new Promise(r => renderer.domElement.toBlob(r, 'image/jpeg', .85));
+    renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix();
+    await fetch(url + name, { method: 'POST', body: blob });
+    return name;
+  },
 };

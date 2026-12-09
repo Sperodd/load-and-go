@@ -35,12 +35,21 @@
     <button data-rot="yl">↺ Q</button><button data-rot="yr">↻ E</button>
     <button data-rot="tx">⤵ 앞으로 R</button><button data-rot="tz">⤵ 옆으로 F</button></div>
   <div id="ghostInfo" class="panel hide"></div>
-  <div id="loadHelp" class="panel">
-    <kbd>클릭</kbd> 내려놓기 · <kbd>우클릭</kbd> 실은 짐 빼기 · <kbd>드래그</kbd> 시점 회전 · <kbd>휠</kbd> 줌<br>
-    <kbd>Q</kbd><kbd>E</kbd> 좌우 회전 · <kbd>R</kbd><kbd>F</kbd> 눕히기/세우기 · <kbd>Esc</kbd> 선택 해제<br>
-    흰 선은 적재 높이 제한입니다. <b>펜스보다 높이 쌓은 짐은</b> 커브와 바람에 약합니다.
+  <div id="loadDock" class="dock panel" data-pref="dock.load">
+    <div class="dockHead">
+      <button class="dockToggle" aria-expanded="true"><span class="chev">▾</span>🎮 조작 · 도움말 <kbd>H</kbd></button>
+      <button id="btnGo" class="primary">🚚 출발!</button>
+    </div>
+    <div class="dockBody"><div class="dockInner">
+      <ul class="help">
+        <li><kbd>클릭</kbd> 내려놓기 · <kbd>우클릭</kbd> 실은 짐 빼기</li>
+        <li><kbd>드래그</kbd> 시점 회전 · <kbd>휠</kbd> 줌 · <kbd>Esc</kbd> 선택 해제</li>
+        <li><kbd>Q</kbd><kbd>E</kbd> 좌우 회전 · <kbd>R</kbd><kbd>F</kbd> 눕히기/세우기</li>
+        <li class="tip">흰 선은 적재 높이 제한입니다. <b>펜스보다 높이 쌓은 짐은</b> 커브와 바람에 약합니다.</li>
+      </ul>
+      <div class="dockBtns"><button id="btnBackMenu">← 게시판</button><button id="btnResetLoad">↺ 전부 내리기</button></div>
+    </div></div>
   </div>
-  <div id="loadBtns"><button id="btnBackMenu">← 게시판</button><button id="btnResetLoad">↺ 전부 내리기</button><button id="btnGo" class="primary big">🚚 출발!</button></div>
 </div>
 
 <!-- ===== Driving phase ===== -->
@@ -49,7 +58,19 @@
     <div id="routeBar"><div id="routeFill"></div><div id="routeMarks"></div><div id="routeTruck">🚚</div></div></div>
   <div id="gpanel" class="panel"><canvas id="gmeter" width="150" height="150"></canvas><div id="speed">0<small>km/h</small></div><div id="gl">짐이 받는 힘 (G)</div></div>
   <div id="cargo" class="panel"><h3><span>📦 적재 화물</span><span id="cargoSum"></span></h3><div id="cargoList"></div></div>
-  <div id="driveBtns"><button id="btnSpeed">⏩ 1x</button><button id="btnCam">🎥 추적 시점 (C)</button></div>
+  <div id="driveDock" class="dock panel narrow" data-pref="dock.drive">
+    <div class="dockHead">
+      <button class="dockToggle" aria-expanded="true"><span class="chev">▾</span>🎮 조작 <kbd>H</kbd></button>
+    </div>
+    <div class="dockBody"><div class="dockInner">
+      <div class="dockBtns"><button id="btnSpeed">⏩ 1x</button><button id="btnCam">🎥 추적 시점</button></div>
+      <ul class="help">
+        <li><kbd>X</kbd> 배속 변경 (1x → 2x → 4x)</li>
+        <li><kbd>C</kbd> 카메라 시점 변경</li>
+        <li class="tip">운전은 자동입니다. 짐이 받는 힘은 왼쪽 아래 G 미터로 확인하세요.</li>
+      </ul>
+    </div></div>
+  </div>
 </div>
 
 <!-- ===== Result / dialogs ===== -->
