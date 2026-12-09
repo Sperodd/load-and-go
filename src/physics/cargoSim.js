@@ -80,6 +80,6 @@ function hurt(it, load, dt) {
   const d = Math.min(.3, Math.pow(over, 1.5) * dt * .6);
   it.damage += d; it.pend += d;
   const now = performance.now();
-  if (over > 1.2 && now - lastThud > 90) { lastThud = now; Snd.thud(Math.min(1, over / 5)); }
+  if (over > 1.2 && now - lastThud > 90) { lastThud = now; Snd.play(it.def.snd.hit, .35 + .65 * Math.min(1, over / 5)); }
   if (it.damage >= 1) { it.damage = 1; it.broken = true; emit('item:broken', it); }
 }

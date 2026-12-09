@@ -61,9 +61,35 @@ export const ITEMS = {
     B(1.4, .025, .2, 0, .78, .46, 0xf6f6f0, DC), B(1.2, .3, .02, 0, 1.0, .305, 0x2a2018, DC)] },
 };
 
+// Sounds per item (sample groups in assets/audio/sfx, see docs/ASSETS.md):
+//   place  put down while loading · hit  crushed / knocked while driving · brk  breaks
+const SOFT_M = 'impactSoft_medium', SOFT_H = 'impactSoft_heavy', WOOD_L = 'impactWood_light', WOOD_M = 'impactWood_medium',
+  WOOD_H = 'impactWood_heavy', PLANK = 'impactPlank_medium', MET_M = 'impactMetal_medium', MET_H = 'impactMetal_heavy',
+  PUNCH = 'impactPunch_heavy', GLASS_L = 'impactGlass_light', GLASS_M = 'impactGlass_medium';
+const SOUNDS = {
+  box_s:     { place: SOFT_M, hit: SOFT_M, brk: SOFT_H },
+  box_m:     { place: SOFT_M, hit: SOFT_M, brk: SOFT_H },
+  box_l:     { place: SOFT_H, hit: SOFT_H, brk: SOFT_H },
+  fragile:   { place: SOFT_M, hit: GLASS_L, brk: GLASS_M },
+  chair:     { place: WOOD_L, hit: WOOD_L, brk: WOOD_H },
+  lamp:      { place: MET_M, hit: MET_M, brk: GLASS_L },
+  tv:        { place: PLANK, hit: PLANK, brk: GLASS_M },
+  plant:     { place: SOFT_H, hit: SOFT_M, brk: GLASS_L },
+  mattress:  { place: SOFT_H, hit: SOFT_M, brk: SOFT_H },
+  sofa:      { place: SOFT_H, hit: SOFT_H, brk: WOOD_H },
+  fridge:    { place: MET_H, hit: MET_H, brk: MET_H },
+  table:     { place: WOOD_M, hit: WOOD_M, brk: WOOD_H },
+  wardrobe:  { place: WOOD_H, hit: WOOD_M, brk: WOOD_H },
+  washer:    { place: MET_H, hit: MET_M, brk: MET_H },
+  bookshelf: { place: WOOD_M, hit: PLANK, brk: WOOD_H },
+  mirror:    { place: WOOD_L, hit: GLASS_L, brk: GLASS_M },
+  piano:     { place: PUNCH, hit: WOOD_H, brk: WOOD_H },
+};
+const DEFAULT_SND = { place: SOFT_M, hit: SOFT_M, brk: SOFT_H };
+
 // Preprocess: centre colliders on the origin, derive size / density / delivery fee.
 for (const [k, d] of Object.entries(ITEMS)) {
-  d.key = k;
+  d.key = k; d.snd = SOUNDS[k] || DEFAULT_SND;
   const bb = new THREE.Box3(); let vol = 0;
   for (const p of d.parts) {
     if (p.t === 'cyl') p.R = Math.max(p.rt ?? p.r, p.rb ?? p.r);

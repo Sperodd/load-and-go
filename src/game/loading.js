@@ -101,7 +101,7 @@ export function placeGhost() {
   it.state = 'loaded';
   it.body = createBody(ctx.physics.lw, it, ghost.obj.position, ghost.q, true);
   it.mesh = buildItemVisual(it.def); it.mesh.userData.item = it; ctx.truck.cargoRoot.add(it.mesh); syncMesh(it);
-  Snd.click();
+  Snd.play(it.def.snd.place, .9);
   if (!ctx.items.some(i => i.type === ghost.type && i.state === 'inv')) {
     const nx = ctx.items.find(i => i.state === 'inv'); selectType(nx ? nx.type : null);
   } else emit('load:changed');
@@ -113,7 +113,7 @@ export function pickBack() {
   const hits = ray.intersectObjects(list, true); if (!hits.length) return;
   let o = hits[0].object; while (o && !o.userData.item) o = o.parent; if (!o) return;
   const it = o.userData.item; removeLocal(it); it.state = 'inv'; it.damage = 0;
-  Snd.tone(420, .08, 'triangle', .1);
+  Snd.play('impactGeneric_light', .8);
   if (!ghost.type) selectType(it.type); else emit('load:changed');
 }
 

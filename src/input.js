@@ -33,7 +33,7 @@ export function bindInput() {
     const k = e.key.toLowerCase();
     if (ctx.state === 'load') {
       if (k === 'escape') selectType(null);
-      else if (ROT_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { rotateGhost(ROT_KEYS[k]); Snd.click(); }
+      else if (ROT_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { rotateGhost(ROT_KEYS[k]); Snd.play('impactGeneric_light', .6); }
     }
     if (ctx.state === 'drive' || ctx.state === 'arrive') {
       if (k === 'c') camCycle(); else if (k === 'x') { cycleSimSpeed(); Snd.click(); }
@@ -48,5 +48,5 @@ export function bindInput() {
   $('#btnGarageBack').onclick = () => { Snd.click(); goMenu(); };
   $('#btnSpeed').onclick = () => { cycleSimSpeed(); Snd.click(); };
   $('#btnCam').onclick = camCycle;
-  $('#btnSound').onclick = () => { Snd.init(); Snd.on = !Snd.on; $('#btnSound').textContent = Snd.on ? '🔊' : '🔇'; };
+  $('#btnSound').onclick = () => { Snd.init(); Snd.setOn(!Snd.on); $('#btnSound').textContent = Snd.on ? '🔊' : '🔇'; };
 }

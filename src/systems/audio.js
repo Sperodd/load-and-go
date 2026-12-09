@@ -1,22 +1,80 @@
-// Procedural Web Audio: engine drone, noise-burst impacts and UI tones.
+// Web Audio: synthesized engine (engineSynth.js), sampled cargo impacts
+// (assets/audio/sfx, Kenney CC0), looping background music and synth UI tones.
+// See docs/ASSETS.md for which sound each item uses.
+import { createEngine } from './engineSynth.js';
+import { save } from './save.js';
+
+const SFX_DIR = 'assets/audio/sfx/';
+const BGM_URL = 'assets/audio/bgm/HappyClappyLoop.wav';
+const SFX_GROUPS = [
+  'impactSoft_medium', 'impactSoft_heavy', 'impactWood_light', 'impactWood_medium', 'impactWood_heavy',
+  'impactPlank_medium', 'impactMetal_medium', 'impactMetal_heavy', 'impactPunch_heavy',
+  'impactGeneric_light', 'impactGlass_light', 'impactGlass_medium',
+];
+const VARIANTS = 5;
+const TRUCK_ENGINE = ['small', 'medium', 'large'];   // index = save.upg.truck
+// Fake gearbox so the engine revs up and drops at shifts instead of rising forever (m/s).
+const GEARS = [0, 3.5, 7.5, 12, 18];
+
 export const Snd = {
-  ctx: null, on: true,
+  ctx: null, on: true, sfx: {}, bgmVol: .32,
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const C = new (window.AudioContext || window.webkitAudioContext)(); this.ctx = C;
-    this.master = C.createGain(); this.master.gain.value = .55; this.master.connect(C.destination);
-    const o1 = C.createOscillator(); o1.type = 'sawtooth'; const o2 = C.createOscillator(); o2.type = 'square';
-    const f = C.createBiquadFilter(); f.type = 'lowpass'; f.frequency.value = 320; const g = C.createGain(); g.gain.value = 0;
-    o1.connect(f); o2.connect(f); f.connect(g); g.connect(this.master); o1.start(); o2.start(); this.eng = { o1, o2, g };
+    this.master = C.createGain(); this.master.gain.value = this.on ? .55 : 0; this.master.connect(C.destination);
+    this.eng = createEngine(C, this.master, TRUCK_ENGINE[save.upg.truck] || 'small');
     const len = C.sampleRate; const b = C.createBuffer(1, len, C.sampleRate); const d = b.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.noise = b;
+    this.loadSamples(); this.startMusic();
   },
+  /** Mute / unmute everything (engine, music, effects). */
+  setOn(v) {
+    this.on = !!v;
+    if (this.ctx) this.master.gain.setTargetAtTime(this.on ? .55 : 0, this.ctx.currentTime, .05);
+  },
+
+  // ---- samples
+  loadSamples() {
+    for (const g of SFX_GROUPS) for (let i = 0; i < VARIANTS; i++) {
+      const name = `${g}_00${i}`;
+      fetch(SFX_DIR + name + '.ogg').then(r => r.arrayBuffer()).then(a => this.ctx.decodeAudioData(a))
+        .then(buf => { (this.sfx[g] ||= [])[i] = buf; }).catch(() => { /* missing file: stay silent */ });
+    }
+  },
+  /** Play a random variant of a sample group. gain 0..1, slight pitch jitter so repeats differ. */
+  play(group, gain = 1) {
+    if (!this.ctx || !this.on || !group) return;
+    const list = (this.sfx[group] || []).filter(Boolean); if (!list.length) return;
+    const C = this.ctx, s = C.createBufferSource(); s.buffer = list[Math.floor(Math.random() * list.length)];
+    s.playbackRate.value = .94 + Math.random() * .12;
+    const g = C.createGain(); g.gain.value = Math.max(0, Math.min(1.2, gain));
+    s.connect(g); g.connect(this.master); s.start();
+  },
+
+  // ---- music
+  startMusic() {
+    const C = this.ctx;
+    this.bgmGain = C.createGain(); this.bgmGain.gain.value = 0; this.bgmGain.connect(this.master);
+    fetch(BGM_URL).then(r => r.arrayBuffer()).then(a => C.decodeAudioData(a)).then(buf => {
+      const s = C.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(this.bgmGain); s.start();
+      this.bgmGain.gain.setTargetAtTime(this.bgmVol, C.currentTime, .8);   // fade in
+    }).catch(() => { /* no music file: play without it */ });
+  },
+
+  // ---- engine: on = driving, v = speed (m/s), a = longitudinal accel (m/s²)
   engine(on, v, a) {
-    if (!this.ctx) return; const t = this.ctx.currentTime; const f = 36 + v * 3.6 + Math.max(0, a) * 7;
-    this.eng.o1.frequency.setTargetAtTime(f, t, .12); this.eng.o2.frequency.setTargetAtTime(f * .5, t, .12);
-    this.eng.g.gain.setTargetAtTime(on && this.on ? .05 : 0, t, .25);
+    if (!this.ctx) return;
+    const size = TRUCK_ENGINE[save.upg.truck] || 'small';
+    if (this.eng.size !== size) this.eng.setSize(size);
+    const sp = Math.max(0, v); let gi = 0; while (gi < GEARS.length - 2 && sp > GEARS[gi + 1]) gi++;
+    const lo = GEARS[gi], hi = GEARS[gi + 1];
+    const rpm = sp < .3 ? 0 : .12 + .78 * Math.min(1, (sp - lo) / (hi - lo));
+    const throttle = Math.max(0, Math.min(1, a / 2.3));
+    this.eng.setOn(on); this.eng.update(rpm, throttle);
   },
+
+  // ---- synth effects
   hit(gain, freq, dur, type = 'lowpass') {
     if (!this.ctx || !this.on) return; const C = this.ctx, t = C.currentTime;
     const s = C.createBufferSource(); s.buffer = this.noise; const f = C.createBiquadFilter(); f.type = type; f.frequency.value = freq;

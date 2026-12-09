@@ -26,9 +26,9 @@ function pickType(t) { Snd.click(); selectType(t); }
 
 on('load:changed', refreshLoadUI);
 on('toast', ({ msg, cls }) => toast(msg, cls));
-on('item:lost', it => { toast(`${it.def.emoji} ${it.def.name} 낙하!`, 'bad'); Snd.crash(); });
+on('item:lost', it => { toast(`${it.def.emoji} ${it.def.name} 낙하!`, 'bad'); Snd.play('impactPunch_heavy'); });
 on('item:unloaded', it => { toast(`${it.def.emoji} ${it.def.name}이(가) 떨어져서 다시 내렸어요`, 'warn'); refreshLoadUI(); });
-on('item:broken', it => { tintItem(it); floater(it, '💥 파손!'); toast(`💥 ${it.def.name} 파손!`, 'bad'); Snd.crash(); });
+on('item:broken', it => { tintItem(it); floater(it, '💥 파손!'); toast(`💥 ${it.def.name} 파손!`, 'bad'); Snd.play(it.def.snd.brk); });
 on('drive:warn', msg => { toast(msg, 'warn'); Snd.warn(); });
 on('drive:arrive', () => toast('🏁 도착! 짐 상태를 확인하는 중…', 'good'));
 
