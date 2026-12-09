@@ -110,26 +110,100 @@ export function buildRoad(C, group) {
     m.castShadow = true;
   }
 
-  // ---- potholes in the truck's wheel path
-  const potM = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 1, ...decalOpts, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-  const rimM = new THREE.MeshStandardMaterial({ color: 0x55575b, roughness: 1, ...decalOpts });
-  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const blob = (r, jag) => {
-    const sh = new THREE.Shape(); const n = 16;
-    for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2, rr = r * (1 - jag + rand() * jag * 2); k ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * .75) : sh.moveTo(rr, 0); }
-    return new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2);
-  };
-  for (const p of C.potS) {
-    const s = p.s + .45, off = -LANE + p.side * .9, f = frameAt(s), q = roadQuat(s);
-    for (const [geo, m, dy] of [[blob(.62, .25), rimM, DECAL], [blob(.46, .3), potM, DECAL + .002]]) {
-      const mesh = new THREE.Mesh(geo, m); mesh.quaternion.copy(q); mesh.position.copy(f.p).addScaledVector(f.left, off);
-      mesh.position.y += dy; mesh.receiveShadow = true; group.add(mesh);
-    }
-  }
+  // ---- potholes in the truck's wheel path (real recessed bowls, see buildPotholes)
+  buildPotholes(C, group);
 
   // ---- rough sections: broken asphalt patches over the full width
   const dirtM = texMat(style === 'snow' ? 'snowRough' : 'dirtRoad', { transparent: true, depthWrite: false, roughness: 1, ...decalOpts });
   for (const [a, b] of roughS) add(buildStrip([{ o: -R - .05, dy: DECAL * .5, u: 0 }, { o: R + .05, dy: DECAL * .5, u: 2 * R / 5 }], a - 2, b + 2, { vScale: 5 }), dirtM);
 
   return { solids };
+}
+
+// ---------------------------------------------------------------- potholes
+// The asphalt is one continuous ribbon, so a pothole cannot be cut into it.
+// Instead each hole is drawn after all other opaque geometry in two passes:
+//  1. MASK: the hole's opening, laid on the road surface. It writes no colour,
+//     only marks the stencil buffer where the road itself is visible (anything
+//     in front, such as a wheel, already hides it).
+//  2. BOWL: the pit below the surface, drawn only on marked pixels and allowed
+//     to overwrite the asphalt's depth, so it shows through the road and later
+//     transparent objects still sort against its real depth.
+// The opening is an ellipse (convex), so the bowl's inner faces never overlap
+// on screen. The jagged look comes from the rim decal of crumbled asphalt.
+const POT_LEN = .9, POT_D = .075;          // must match game/drive.js roadIn()
+const POT_A = POT_LEN / 2, POT_B = .36;    // opening half-length along / across the road
+const POT_SEG = 28;
+const RENDER_MASK = 10, RENDER_BOWL = 11;  // after all default (0) opaque meshes
+
+/** Bowl rings: [radius fraction of the opening, depth fraction, shade]. */
+const BOWL_RINGS = [[1, 0, .9], [.94, .55, .62], [.82, .86, .5], [.55, .98, .46], [.22, 1, .44], [0, 1, .44]];
+
+function potholeGeos(rand) {
+  // opening ellipse in road-local axes: x across, z along
+  const ring = (k, f) => { const a = k / POT_SEG * Math.PI * 2; return [Math.cos(a) * POT_B * f, Math.sin(a) * POT_A * f]; };
+
+  // mask: flat fan over the opening
+  const mp = [0, 0, 0], mi = [];
+  for (let k = 0; k < POT_SEG; k++) { const [x, z] = ring(k, 1); mp.push(x, 0, z); }
+  for (let k = 0; k < POT_SEG; k++) mi.push(0, 1 + (k + 1) % POT_SEG, 1 + k);
+  const mask = new THREE.BufferGeometry(); mask.setAttribute('position', new THREE.Float32BufferAttribute(mp, 3)); mask.setIndex(mi);
+
+  // bowl: rings stepping down, with broken-edge jitter below the lip; faces point up / inward
+  const pos = [], col = [], uv = [], idx = [], R = BOWL_RINGS.length;
+  for (let r = 0; r < R; r++) {
+    const [f, d, shade] = BOWL_RINGS[r];
+    for (let k = 0; k < POT_SEG; k++) {
+      const j = r === 0 || f === 0 ? 1 : 1 + (rand() - .5) * .1, [x, z] = ring(k, f * j);
+      const y = -POT_D * d * (r === 0 ? 1 : 1 + (rand() - .5) * .12);
+      pos.push(x, y, z); uv.push(x * 2, z * 2);
+      const c = shade * (.92 + rand() * .16); col.push(c, c, c * .97);
+    }
+  }
+  for (let r = 0; r < R - 1; r++) for (let k = 0; k < POT_SEG; k++) {
+    const a = r * POT_SEG + k, b = r * POT_SEG + (k + 1) % POT_SEG, c = a + POT_SEG, e = b + POT_SEG;
+    idx.push(a, c, b, b, c, e);
+  }
+  const bowl = new THREE.BufferGeometry();
+  bowl.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3));
+  bowl.setAttribute('color', new THREE.Float32BufferAttribute(col, 3));
+  bowl.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  bowl.setIndex(idx); bowl.computeVertexNormals();
+
+  // rim: ring of crumbled asphalt from the opening out to a jagged edge
+  // (lighter broken lip at the opening, fading out to the asphalt at the jagged edge)
+  const rp = [], rc = [], ri = [];
+  for (let k = 0; k < POT_SEG; k++) {
+    const [x0, z0] = ring(k, 1), [x1, z1] = ring(k, 1.16 + rand() * .34);
+    rp.push(x0, 0, z0, x1, 0, z1);
+    const lip = .95 + rand() * .1; rc.push(lip, lip, lip, .5, .5, .5);
+  }
+  for (let k = 0; k < POT_SEG; k++) { const a = 2 * k, b = 2 * ((k + 1) % POT_SEG); ri.push(a, b, a + 1, a + 1, b, b + 1); }
+  const rim = new THREE.BufferGeometry(); rim.setAttribute('position', new THREE.Float32BufferAttribute(rp, 3));
+  rim.setAttribute('color', new THREE.Float32BufferAttribute(rc, 3)); rim.setIndex(ri); rim.computeVertexNormals();
+  return { mask, bowl, rim };
+}
+
+function buildPotholes(C, group) {
+  if (!C.potS.length) return;
+  const maskM = new THREE.MeshBasicMaterial({
+    colorWrite: false, depthWrite: false, ...decalOpts,
+    stencilWrite: true, stencilRef: 1, stencilFunc: THREE.AlwaysStencilFunc, stencilZPass: THREE.ReplaceStencilOp,
+  });
+  const bowlM = new THREE.MeshStandardMaterial({
+    vertexColors: true, color: 0x5a554e, map: getTex('grain'), roughness: 1, flatShading: true,   // faceted broken asphalt
+    depthFunc: THREE.AlwaysDepth, stencilWrite: true, stencilRef: 1, stencilFunc: THREE.EqualStencilFunc,
+    stencilZPass: THREE.ZeroStencilOp,         // clear the mark once drawn, so holes never share it
+  });
+  const rimM = new THREE.MeshStandardMaterial({ vertexColors: true, color: 0x4c4945, map: getTex('grain'), roughness: 1, ...decalOpts });
+  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+
+  for (const p of C.potS) {
+    const s = p.s + POT_A, off = -LANE + p.side * .9, f = frameAt(s), q = roadQuat(s);
+    const { mask, bowl, rim } = potholeGeos(rand);
+    for (const [geo, m, dy, order] of [[rim, rimM, DECAL, 0], [mask, maskM, DECAL, RENDER_MASK], [bowl, bowlM, 0, RENDER_BOWL]]) {
+      const mesh = new THREE.Mesh(geo, m); mesh.quaternion.copy(q); mesh.position.copy(f.p).addScaledVector(f.left, off);
+      mesh.position.y += dy; mesh.renderOrder = order; mesh.receiveShadow = true; group.add(mesh);
+    }
+  }
 }
