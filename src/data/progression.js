@@ -1,9 +1,9 @@
 // Truck specs and upgrade tables. Index = upgrade level stored in the save.
 
 export const TRUCKS = [
-  { name: '1톤 소형 트럭', w: 1.9, l: 3.0, payload: 900, maxH: 2.1, wb: 2.8, cabLen: 1.7, bedY: 1.0, wheelR: .4 },
-  { name: '2.5톤 중형 트럭', w: 2.1, l: 4.2, payload: 1800, maxH: 2.35, wb: 3.6, cabLen: 1.9, bedY: 1.1, wheelR: .45 },
-  { name: '5톤 대형 트럭', w: 2.35, l: 5.4, payload: 3500, maxH: 2.6, wb: 4.4, cabLen: 2.1, bedY: 1.2, wheelR: .5 },
+  { name: '1톤 소형 트럭', w: 1.9, l: 3.0, payload: 900, maxH: 2.1, wb: 2.8, cabLen: 1.7, bedY: 1.0, wheelR: .36 },
+  { name: '2.5톤 중형 트럭', w: 2.1, l: 4.2, payload: 1800, maxH: 2.35, wb: 3.6, cabLen: 1.9, bedY: 1.1, wheelR: .4 },
+  { name: '5톤 대형 트럭', w: 2.35, l: 5.4, payload: 3500, maxH: 2.6, wb: 4.4, cabLen: 2.1, bedY: 1.2, wheelR: .45 },
 ];
 export const RAIL = [.35, .75, 1.15];                              // side rail height (m)
 export const SUSP = [{ f: 2.0, z: .2 }, { f: 1.6, z: .4 }, { f: 1.3, z: .62 }]; // natural freq (Hz), damping ratio

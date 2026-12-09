@@ -63,6 +63,7 @@ function suspStep(dt) {
   for (let i = 0; i < 4; i++) {
     const c = DS.susp[i], front = i < 2, side = i % 2 === 0 ? 1 : -1, sa = DS.s + (front ? T.wb / 2 : -T.wb / 2);
     const u = roadIn(sa, side), ud = (roadIn(sa + .03, side) - roadIn(sa - .03, side)) / .06 * DS.v;
+    c.u = u;   // road input under this wheel (used to place the visual wheel)
     for (let k = 0; k < sub; k++) { const a = w * w * (u - c.z) + 2 * z * w * (ud - c.zd); c.zd += a * h; c.z += c.zd * h; c.a = a; }
   }
   const [FL, FR, RL, RR] = DS.susp, track = T.w - .2;
