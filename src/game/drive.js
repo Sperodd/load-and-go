@@ -6,7 +6,7 @@ import { emit } from '../core/events.js';
 import { DRIVER, SUSP } from '../data/progression.js';
 import { save } from '../systems/save.js';
 import { Snd } from '../systems/audio.js';
-import { tanAt, frameAt } from '../world/roadFrame.js';
+import { tanAt, frameAt, BUMP_LEN, BUMP_H, POT_LEN, POT_D } from '../world/roadFrame.js';
 import { setTruckPose } from '../world/truck.js';
 import { physStep } from '../physics/cargoSim.js';
 
@@ -41,8 +41,8 @@ function profAt(s) {
 /** Vertical road displacement under a wheel (side ±1) at arc length s. */
 export function roadIn(s, side) {
   const C = ctx.course; let u = 0;
-  for (const b of C.bumpS) { const x = s - b; if (x > 0 && x < .55) u += .085 * (1 - Math.cos(2 * Math.PI * x / .55)) / 2; }
-  for (const p of C.potS) { if (p.side !== side) continue; const x = s - p.s; if (x > 0 && x < .9) u -= .075 * (1 - Math.cos(2 * Math.PI * x / .9)) / 2; }
+  for (const b of C.bumpS) { const x = s - b; if (x > 0 && x < BUMP_LEN) u += BUMP_H * (1 - Math.cos(2 * Math.PI * x / BUMP_LEN)) / 2; }
+  for (const p of C.potS) { if (p.side !== side) continue; const x = s - p.s; if (x > 0 && x < POT_LEN) u -= POT_D * (1 - Math.cos(2 * Math.PI * x / POT_LEN)) / 2; }
   for (const r of C.roughS) if (s > r[0] && s < r[1]) {
     const e = Math.min(1, (s - r[0]) / 5, (r[1] - s) / 5);
     u += e * r[2] * (noise1(s * 1.6, side * 7) + .6 * noise1(s * 4.3, side * 13 + 5));

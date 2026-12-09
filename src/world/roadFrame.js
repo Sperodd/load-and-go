@@ -7,6 +7,12 @@ export const ROAD_R = 3.6;   // half width of the asphalt
 export const ROAD_S = 1.6;   // shoulder / sidewalk width beyond the asphalt
 export const LANE = 1.8;     // truck drives this far right of the centre line
 
+// Road hazards. The road meshes (world/road.js) and the wheel input
+// (game/drive.js roadIn) both use these, so what you see is what you feel.
+export const BUMP_LEN = .55, BUMP_H = .11;     // speed bump length along the road / height (m)
+export const POT_LEN = .9, POT_D = .1125;      // pothole length along the road / depth (m)
+export const POT_W = .84;                      // pothole width across the road (m)
+
 export function tanAt(s) { const C = ctx.course; return C.curve.getTangentAt(clamp(s / C.L, 0, 1)); }
 
 /** Point + tangent at arc length s (extrapolated linearly past both ends). */
@@ -46,7 +52,8 @@ export function roadQuat(s) {
 
 /**
  * Build a ribbon that follows the road.
- * @param cols  lateral columns in ascending offset: { o, u, dy?: number | (s, frame, o) => number, c?: THREE.Color }
+ * @param cols  lateral columns in ascending offset:
+ *              { o, u, dy?: number | (s, frame, o) => number, c?: THREE.Color | (s, frame, o) => THREE.Color }
  * @param opts  { ds = 1, vScale = 1, vOffset = 0 }  →  v = (s - vOffset) / vScale
  */
 export function buildStrip(cols, s0, s1, opts = {}) {
@@ -59,7 +66,7 @@ export function buildStrip(cols, s0, s1, opts = {}) {
       const dy = typeof c.dy === 'function' ? c.dy(s, f, c.o) : (c.dy || 0);
       pos.push(f.p.x + f.left.x * c.o, f.p.y + dy, f.p.z + f.left.z * c.o);
       uv.push(c.u, (s - vOffset) / vScale);
-      if (hasCol) col.push(c.c.r, c.c.g, c.c.b);
+      if (hasCol) { const cc = typeof c.c === 'function' ? c.c(s, f, c.o) : c.c; col.push(cc.r, cc.g, cc.b); }
     }
   }
   for (let i = 0; i < n; i++) for (let j = 0; j < m - 1; j++) {

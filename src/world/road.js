@@ -6,14 +6,13 @@
 import * as THREE from 'three';
 import { getTex } from '../render/textures.js';
 import '../render/envTextures.js';
-import { ROAD_R, ROAD_S, LANE, buildStrip, frameAt, roadQuat } from './roadFrame.js';
+import { ROAD_R, ROAD_S, LANE, BUMP_LEN, BUMP_H, POT_LEN, POT_D, POT_W, buildStrip } from './roadFrame.js';
 import { VERGE } from './terrain.js';
 
 const R = ROAD_R, S = ROAD_S, RS = R + S;
 const EXT0 = -60, EXT1 = 60;               // road continues past start / end
 const DECAL = .008;                        // paint height above asphalt
 const CROSS_LEN = 4;                       // crosswalk length along the road (m)
-const BUMP_LEN = .55, BUMP_H = .085;       // must match game/drive.js roadIn()
 
 /** Shared material helpers. */
 function texMat(key, opts = {}, rep) {
@@ -39,8 +38,19 @@ export function buildRoad(C, group) {
   };
 
   // ---- asphalt (u spans the full width, 1 texture tile = 7.2 m along the road)
+  //      Potholes are dug into the asphalt itself: the ribbon is split around
+  //      each one and that short piece is rebuilt as a dense, dipped patch.
   const asphaltM = texMat(TH.road.tex, { color: TH.road.tint, roughness: .93, envMapIntensity: .45 });
-  add(buildStrip([-R, -R / 2, 0, R / 2, R].map(o => ({ o, u: (o + R) / (2 * R) })), s0, s1, { vScale: 2 * R }), asphaltM, { solid: true });
+  const asCol = o => ({ o, u: (o + R) / (2 * R) });
+  const pots = C.potS.map((p, i) => potholeShape(p, i));
+  for (const [a, b] of segments(s0, s1, pots.map(h => [h.s0, h.s1]))) {
+    add(buildStrip([-R, -R / 2, 0, R / 2, R].map(asCol), a, b, { vScale: 2 * R }), asphaltM, { solid: true });
+  }
+  const potholeM = asphaltM.clone(); potholeM.vertexColors = true;
+  for (const h of pots) {
+    const cols = potholeColumns(h, R).map(o => ({ ...asCol(o), dy: h.dy, c: h.col }));
+    add(buildStrip(cols, h.s0, h.s1, { ds: POT_STEP, vScale: 2 * R }), potholeM, { solid: true });
+  }
 
   // ---- verge: slopes from the shoulder edge down onto the terrain so the
   //      2 m terrain grid never pokes through or leaves gaps at the road edge
@@ -102,29 +112,16 @@ export function buildRoad(C, group) {
   }
 
   // ---- speed bumps: real raised humps matching the physics profile
-  const bumpM = texMat('bumpPaint', { roughness: .7 });
+  //      (vertex shade: darker at the foot, bright on the crest, so the hump reads as 3D)
+  const bumpM = texMat('bumpPaint', { roughness: .7, vertexColors: true });
+  const shade = new THREE.Color();
   for (const b of C.bumpS) {
-    const hump = s => BUMP_H * (1 - Math.cos(2 * Math.PI * (s - b) / BUMP_LEN)) / 2 + .003;
-    const cols = [{ o: -R + .05, dy: 0, u: 0 }, { o: -R + .2, dy: hump, u: .15 }, { o: R - .2, dy: hump, u: (2 * R - .25) / 1.4 }, { o: R - .05, dy: 0, u: (2 * R - .1) / 1.4 }];
+    const k = s => (1 - Math.cos(2 * Math.PI * (s - b) / BUMP_LEN)) / 2;
+    const hump = s => BUMP_H * k(s) + .003;
+    const c = s => shade.setScalar(.5 + .55 * Math.sqrt(k(s))), cEnd = s => shade.setScalar(.5);
+    const cols = [{ o: -R + .05, dy: 0, u: 0, c: cEnd }, { o: -R + .2, dy: hump, u: .15, c }, { o: R - .2, dy: hump, u: (2 * R - .25) / 1.4, c }, { o: R - .05, dy: 0, u: (2 * R - .1) / 1.4, c: cEnd }];
     const m = add(buildStrip(cols, b, b + BUMP_LEN, { ds: BUMP_LEN / 12, vScale: BUMP_LEN, vOffset: b }), bumpM);
     m.castShadow = true;
-  }
-
-  // ---- potholes in the truck's wheel path
-  const potM = new THREE.MeshStandardMaterial({ color: 0x1b1b1d, roughness: 1, ...decalOpts, polygonOffsetFactor: -3, polygonOffsetUnits: -3 });
-  const rimM = new THREE.MeshStandardMaterial({ color: 0x55575b, roughness: 1, ...decalOpts });
-  let seed = 7; const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-  const blob = (r, jag) => {
-    const sh = new THREE.Shape(); const n = 16;
-    for (let k = 0; k <= n; k++) { const a = k / n * Math.PI * 2, rr = r * (1 - jag + rand() * jag * 2); k ? sh.lineTo(Math.cos(a) * rr, Math.sin(a) * rr * .75) : sh.moveTo(rr, 0); }
-    return new THREE.ShapeGeometry(sh).rotateX(-Math.PI / 2);
-  };
-  for (const p of C.potS) {
-    const s = p.s + .45, off = -LANE + p.side * .9, f = frameAt(s), q = roadQuat(s);
-    for (const [geo, m, dy] of [[blob(.62, .25), rimM, DECAL], [blob(.46, .3), potM, DECAL + .002]]) {
-      const mesh = new THREE.Mesh(geo, m); mesh.quaternion.copy(q); mesh.position.copy(f.p).addScaledVector(f.left, off);
-      mesh.position.y += dy; mesh.receiveShadow = true; group.add(mesh);
-    }
   }
 
   // ---- rough sections: broken asphalt patches over the full width
@@ -132,4 +129,51 @@ export function buildRoad(C, group) {
   for (const [a, b] of roughS) add(buildStrip([{ o: -R - .05, dy: DECAL * .5, u: 0 }, { o: R + .05, dy: DECAL * .5, u: 2 * R / 5 }], a - 2, b + 2, { vScale: 5 }), dirtM);
 
   return { solids };
+}
+
+// ---------------------------------------------------------------- potholes
+// A pothole is a real dip in the asphalt mesh: steep, ragged walls down to
+// an uneven floor, with a ring of lighter broken asphalt around the opening
+// and a dark floor (vertex colours on the asphalt texture). It sits in one
+// wheel path and is as deep as the dip the wheel feels (POT_D).
+const POT_STEP = .03;                      // patch grid spacing (m)
+const POT_MARGIN = .45;                    // patch extends this far past the hole (m)
+const RIM = 1.55;                          // broken-asphalt ring, as a multiple of the hole radius
+const WALL = .22;                           // wall width, as a fraction of the hole radius
+const COL_RIM = 2.1, COL_LIP = .85, COL_FLOOR = .3;   // brightness relative to the asphalt
+
+const smooth = t => t * t * (3 - 2 * t);
+
+function potholeShape(p, i) {
+  const A = POT_LEN / 2, B = POT_W / 2, cs = p.s + A, co = -LANE + p.side * .9;
+  // ragged outline: a few low harmonics, different for every hole
+  const ph = [1.3 + i * 2.1, 4.1 + i * 1.7, .7 + i * 3.3];
+  const edge = th => 1 + .11 * Math.sin(3 * th + ph[0]) + .07 * Math.sin(5 * th + ph[1]) + .04 * Math.sin(8 * th + ph[2]);
+  // r < 1 inside the hole, 1..RIM on the broken rim
+  const rAt = (s, o) => { const x = (s - cs) / A, y = (o - co) / B; return Math.hypot(x, y) / edge(Math.atan2(y, x)); };
+  const dy = (s, f, o) => {
+    const r = rAt(s, o); if (r >= 1) return 0;
+    const wall = smooth(Math.min(1, (1 - r) / WALL));
+    const bumpy = 1 - .08 * (Math.sin(s * 23 + o * 7 + i) * Math.sin(o * 19 - s * 5) + 1) / 2;
+    return -POT_D * wall * bumpy;
+  };
+  const c = new THREE.Color();
+  const col = (s, f, o) => {
+    const r = rAt(s, o);
+    if (r >= RIM) return c.setScalar(1);
+    if (r >= 1) return c.setScalar(1 + (COL_RIM - 1) * smooth((RIM - r) / (RIM - 1)));
+    const t = smooth(Math.min(1, (1 - r) / WALL));
+    return c.setScalar(COL_LIP + (COL_FLOOR - COL_LIP) * t);
+  };
+  const reach = (1 + .22) * RIM;           // max radius incl. outline wobble
+  return { s0: cs - A * reach - POT_MARGIN / 2, s1: cs + A * reach + POT_MARGIN / 2, co, half: B * reach + POT_MARGIN / 2, dy, col };
+}
+
+/** Lateral columns for a pothole patch: dense around the hole, sparse elsewhere. */
+function potholeColumns(h, R) {
+  const lo = Math.max(-R + .05, h.co - h.half), hi = Math.min(R - .05, h.co + h.half);
+  const n = Math.ceil((hi - lo) / POT_STEP), out = [-R];
+  for (let k = 0; k <= n; k++) out.push(lo + (hi - lo) * k / n);
+  out.push(R);
+  return [...new Set(out)].sort((a, b) => a - b);
 }
