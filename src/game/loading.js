@@ -28,8 +28,8 @@ export const ghost = { obj: null, type: null, q: new Q(), ok: false, shown: fals
 const ghostMat = new THREE.MeshStandardMaterial({ color: 0x3ccf7a, transparent: true, opacity: .45, depthWrite: false, emissive: 0x115522 });
 
 /**
- * Placement orientation is automatic: items keep their natural upright pose,
- * and anything wider than the bed is turned 90° so it lies lengthwise.
+ * Default orientation when an item is picked: natural upright pose, turned 90°
+ * if it is wider than the bed so it lies lengthwise. Players can rotate further.
  */
 function autoOrientation(def) {
   const T = ctx.truck.spec, q = new Q(), fit = T.w - .02;
@@ -123,8 +123,7 @@ export function unloadAll() {
 }
 
 /**
- * Rotation API (kept for game logic, tests and future features).
- * There is intentionally no player-facing UI or key binding for it.
+ * Rotation API, bound to Q/E/R/F in input.js (there is no on-screen rotation panel).
  *   'yl' / 'yr' : yaw ±90°   'tx' : tip forward (X axis)   'tz' : tip sideways (Z axis)
  */
 export const ROTATIONS = ['yl', 'yr', 'tx', 'tz'];
