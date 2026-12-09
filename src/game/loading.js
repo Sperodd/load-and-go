@@ -27,9 +27,20 @@ export const loadedMass = () => ctx.items.reduce((a, it) => a + (it.state === 'l
 export const ghost = { obj: null, type: null, q: new Q(), ok: false, shown: false, why: '' };
 const ghostMat = new THREE.MeshStandardMaterial({ color: 0x3ccf7a, transparent: true, opacity: .45, depthWrite: false, emissive: 0x115522 });
 
+/**
+ * Placement orientation is automatic: items keep their natural upright pose,
+ * and anything wider than the bed is turned 90° so it lies lengthwise.
+ */
+function autoOrientation(def) {
+  const T = ctx.truck.spec, q = new Q(), fit = T.w - .02;
+  if (def.size.x > fit && def.size.z <= fit) q.setFromAxisAngle(new V3(0, 1, 0), Math.PI / 2);
+  return q;
+}
+
 export function selectType(type) {
   if (ghost.obj) { ghost.obj.parent?.remove(ghost.obj); ghost.obj.traverse(o => o.geometry?.dispose()); ghost.obj = null; }
   ghost.type = type || null;
+  if (ghost.type) ghost.q.copy(autoOrientation(ITEMS[ghost.type]));
   if (ghost.type) { ghost.obj = buildItemVisual(ITEMS[type], ghostMat); ghost.obj.visible = false; ctx.truck.cargoRoot.add(ghost.obj); }
   emit('load:changed');
 }
@@ -77,7 +88,7 @@ export function updateGhost() {
   const y = top + h.y + .012;
   ghost.obj.position.set(x, y, z); ghost.obj.quaternion.copy(ghost.q); ghost.obj.visible = true; ghost.shown = true;
   ghost.ok = true; ghost.why = '';
-  if (h.x > hw + .001 || h.z > hl + .001) { ghost.ok = false; ghost.why = '적재함보다 커요. 회전해 보세요'; }
+  if (h.x > hw + .001 || h.z > hl + .001) { ghost.ok = false; ghost.why = '적재함보다 커서 실을 수 없어요'; }
   else if (y + h.y > T.maxH + .001) { ghost.ok = false; ghost.why = '높이 제한 초과'; }
   else if (loadedMass() + def.mass > T.payload) { ghost.ok = false; ghost.why = '최대 적재량 초과'; }
   ghostMat.color.set(ghost.ok ? 0x3ccf7a : 0xff4d4d); ghostMat.emissive.set(ghost.ok ? 0x115522 : 0x551111);
@@ -109,12 +120,4 @@ export function pickBack() {
 export function unloadAll() {
   for (const it of ctx.items) if (it.state === 'loaded') { removeLocal(it); it.state = 'inv'; }
   if (!ghost.type) selectType(ctx.items[0].type); else emit('load:changed');
-}
-
-export function rotateGhost(k) {
-  if (!ghost.obj) return;
-  const ax = k === 'yl' || k === 'yr' ? new V3(0, 1, 0) : k === 'tx' ? new V3(1, 0, 0) : new V3(0, 0, 1);
-  const ang = k === 'yr' ? -Math.PI / 2 : Math.PI / 2;
-  ghost.q.premultiply(new Q().setFromAxisAngle(ax, ang)).normalize(); Snd.tone(760, .04, 'triangle', .06);
-  updateGhost();
 }

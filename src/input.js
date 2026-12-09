@@ -3,7 +3,7 @@ import { ctx } from './core/ctx.js';
 import { $ } from './core/util.js';
 import { Snd } from './systems/audio.js';
 import { canvas } from './render/stage.js';
-import { pointer, placeGhost, pickBack, selectType, rotateGhost, unloadAll } from './game/loading.js';
+import { pointer, placeGhost, pickBack, selectType, unloadAll } from './game/loading.js';
 import { cycleCam } from './game/camera.js';
 import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed } from './game/flow.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
@@ -29,8 +29,7 @@ export function bindInput() {
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if (ctx.state === 'load') {
-      if (k === 'q') rotateGhost('yl'); else if (k === 'e') rotateGhost('yr'); else if (k === 'r') rotateGhost('tx'); else if (k === 'f') rotateGhost('tz');
-      else if (k === 'escape') selectType(null);
+      if (k === 'escape') selectType(null);
     }
     if (ctx.state === 'drive' || ctx.state === 'arrive') {
       if (k === 'c') camCycle(); else if (k === 'x') { cycleSimSpeed(); Snd.click(); }
@@ -38,7 +37,6 @@ export function bindInput() {
     if (k === 'h' && !e.repeat) toggleVisibleDock();
   });
 
-  document.querySelectorAll('#rotBtns button').forEach(b => b.onclick = () => rotateGhost(b.dataset.rot));
   $('#btnGo').onclick = () => { Snd.click(); depart(); };
   $('#btnResetLoad').onclick = () => { Snd.click(); unloadAll(); };
   $('#btnBackMenu').onclick = () => { Snd.click(); unloadToMenu(); };

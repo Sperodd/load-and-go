@@ -64,7 +64,7 @@ export function startContract(idx) {
   controls.target.copy(cargoRoot.localToWorld(new V3(0, .8, 0)));
   camera.position.copy(cargoRoot.localToWorld(new V3(4.5, 5.5, -6.5)));
   controls.update();
-  ghost.q.identity(); selectType(ctx.items[0].type);
+  selectType(ctx.items[0].type);
 }
 
 export async function depart() {
