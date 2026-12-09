@@ -71,7 +71,7 @@ my_box: {
 
 ```js
 export const TRUCKS = [
-  { name: '1톤 소형 트럭', w: 1.9, l: 3.0, payload: 900, maxH: 2.1, wb: 2.8, cabLen: 1.7, bedY: 1.0, wheelR: .36 },
+  { name: '1톤 소형 트럭', w: 1.9, l: 3.0, payload: 900, wb: 2.8, cabLen: 1.7, bedY: 1.0, wheelR: .36 },
   ...
 ];
 ```
@@ -80,7 +80,6 @@ export const TRUCKS = [
 |---|---|
 | `w`, `l` | 적재함 너비·길이 (m) |
 | `payload` | 최대 적재 무게 (kg) |
-| `maxH` | 적재 높이 제한 (흰 선 상자) |
 | `wb` | 앞뒤 바퀴 사이 거리 |
 | `cabLen` | 운전석 길이 |
 | `bedY` | 적재함 바닥 높이 |

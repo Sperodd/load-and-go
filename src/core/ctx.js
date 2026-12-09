@@ -8,7 +8,7 @@ export const ctx = {
   curIdx: 0,          // index into CONTRACTS
   course: null,       // built course data (see world/course.js)
   courseG: null,      // THREE.Group holding the course scenery
-  truck: null,        // { spec, group, body, cargoRoot, bedFloor, loadVol, wheels }
+  truck: null,        // { spec, group, body, cargoRoot, bedFloor, wheels }
   items: [],          // cargo items of the current contract
   physics: { lw: null, eq: null, fw: null, colOwner: new Map(), solverIt: 1 },
   simSpeed: 1,

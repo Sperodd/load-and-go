@@ -47,6 +47,7 @@ export function selectType(type) {
 
 export const pointer = { ndc: new THREE.Vector2(), onCanvas: false };
 const ray = new THREE.Raycaster(), ray2 = new THREE.Raycaster();
+const RAY_TOP = 40;   // support rays start this high above the bed floor (above any stack)
 
 function supportList() {
   const l = [ctx.truck.bedFloor];
@@ -81,7 +82,7 @@ export function updateGhost() {
   let top = 0; const n = 4; const list = supportList();
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const sx = x - h.x + .02 + (2 * h.x - .04) * i / (n - 1), sz = z - h.z + .02 + (2 * h.z - .04) * j / (n - 1);
-    const o = cargoRoot.localToWorld(new V3(sx, T.maxH + 4, sz)); ray2.set(o, down);
+    const o = cargoRoot.localToWorld(new V3(sx, RAY_TOP, sz)); ray2.set(o, down);
     const hh = ray2.intersectObjects(list, true);
     if (hh.length) { const yl = cargoRoot.worldToLocal(hh[0].point.clone()).y; if (yl > top) top = yl; }
   }
@@ -89,7 +90,6 @@ export function updateGhost() {
   ghost.obj.position.set(x, y, z); ghost.obj.quaternion.copy(ghost.q); ghost.obj.visible = true; ghost.shown = true;
   ghost.ok = true; ghost.why = '';
   if (h.x > hw + .001 || h.z > hl + .001) { ghost.ok = false; ghost.why = '적재함보다 커서 실을 수 없어요'; }
-  else if (y + h.y > T.maxH + .001) { ghost.ok = false; ghost.why = '높이 제한 초과'; }
   else if (loadedMass() + def.mass > T.payload) { ghost.ok = false; ghost.why = '최대 적재량 초과'; }
   ghostMat.color.set(ghost.ok ? 0x3ccf7a : 0xff4d4d); ghostMat.emissive.set(ghost.ok ? 0x115522 : 0x551111);
 }

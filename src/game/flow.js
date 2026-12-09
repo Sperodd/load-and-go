@@ -58,8 +58,8 @@ export function startContract(idx) {
   createLocalWorld(); createFallenWorld(); prepareProfile();
   ctx.items = makeItems(CONTRACTS[idx]);
   ctx.state = 'load'; showScreen('#loadUI');
-  const { cargoRoot, loadVol } = ctx.truck;
-  loadVol.visible = true; controls.enabled = true;
+  const { cargoRoot } = ctx.truck;
+  controls.enabled = true;
   cargoRoot.updateMatrixWorld(true);
   controls.target.copy(cargoRoot.localToWorld(new V3(0, .8, 0)));
   camera.position.copy(cargoRoot.localToWorld(new V3(4.5, 5.5, -6.5)));
@@ -75,7 +75,7 @@ export async function depart() {
     const ok = await confirmBox('필수 화물이 남아 있어요', `${miss.map(i => i.def.emoji + ' ' + i.def.name).join(', ')}<br>필수 화물을 빼고 출발하면 <b>계약 실패</b>로 계약금을 받지 못합니다.`);
     if (!ok) return;
   }
-  selectType(null); ctx.truck.loadVol.visible = false; controls.enabled = false;
+  selectType(null); controls.enabled = false;
   resetDrive(); ctx.state = 'drive'; setSimSpeed(1);
   for (const it of items) if (it.state === 'loaded') { it.damage = 0; it.pend = 0; }
   showScreen('#driveUI'); buildRouteBar(); renderCargo();

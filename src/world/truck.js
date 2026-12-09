@@ -77,12 +77,8 @@ export function buildTruck() {
     wg.position.set(sd * (dual ? xR : xF), R, z); group.add(wg); wheels.push(wg);
   }
 
-  // ---- load-volume wireframe (height limit guide)
-  const loadVol = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(T.w, T.maxH, T.l)), new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: .45 }));
-  loadVol.position.y = T.maxH / 2; cargoRoot.add(loadVol);
-
   scene.add(group);
-  ctx.truck = { spec: T, group, body, cargoRoot, bedFloor, loadVol, wheels };
+  ctx.truck = { spec: T, group, body, cargoRoot, bedFloor, wheels };
   return ctx.truck;
 }
 

@@ -32,7 +32,7 @@ export function renderLoadStats() {
   $('#loadStats').innerHTML = `<div class="st">적재 무게<b>${m} / ${T.payload}kg</b><div class="bar"><i style="width:${Math.min(100, pct)}%;background:${pct > 90 ? 'var(--red)' : 'var(--green)'}"></i></div></div>
     <div class="st">실은 짐<b>${loaded.length} / ${items.length}개</b></div>
     <div class="st">예상 수입<b>${fmt(fee + (reqOK ? CONTRACTS[ctx.curIdx].base : 0))}</b><small style="opacity:.7">${reqOK ? '계약금 포함' : '필수 화물 미적재'}</small></div>
-    <div class="st">트럭<b>${T.name}</b><small style="opacity:.7">펜스 ${T.railH}m · 높이 제한 ${T.maxH}m</small></div>`;
+    <div class="st">트럭<b>${T.name}</b><small style="opacity:.7">펜스 ${T.railH}m</small></div>`;
 }
 
 export function renderGhostInfo() {
