@@ -13,7 +13,8 @@
 | 트럭 색상·디자인 | `src/world/truck.js` (맨 위 `PAINT`) |
 | 나무·바위·산·구름 모양 | `src/world/props.js` |
 | 주변 배치(나무·건물 밀도 등) | `src/world/scenery.js` |
-| 도로변 시설(표지판, 가로등, 가드레일) | `src/world/roadside.js` |
+| 도로변 시설(가로등, 가드레일, 커브 표지판) | `src/world/roadside.js` |
+| 기믹(방지턱·포트홀·강풍·비포장·눈길)의 세기·경고·표지판·모양 | `src/mechanics/<기믹>.js` 맨 위 상수 |
 | 도로·풀·모래 같은 텍스처 | `src/render/envTextures.js` |
 
 ---
@@ -111,6 +112,8 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 
 ```js
 { id: 'c5', title: '새 계약', client: '의뢰인 · 홍길동 님', desc: '설명', theme: 'hill', kmh: 40, base: 300000,
+  mechanic: 'rough',                                  // 대표 기믹 하나 (맵 1개 = 기믹 1개)
+  support: [],                                        // 꼭 필요한 보조 기믹만 (보통 비워 둠)
   pts: [[0, 0], [0, 50], [30, 90, 3], [80, 100, 5]],   // 길 모양: [x, z, 높이(선택)] 점들을 부드럽게 잇습니다
   bumps: [.2, .6],                                    // 과속방지턱 위치 (0 = 출발, 1 = 도착)
   potholes: [[.4, 1]],                                // 포트홀 [위치, 1=왼쪽 바퀴 / -1=오른쪽 바퀴]
@@ -129,6 +132,8 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 - 점 사이가 너무 급하게 꺾이면 도로가 어색해집니다. 점 간격을 30~50 m 정도로 두세요.
 - 바람 세기는 풍속의 제곱에 비례합니다. 풍속을 20% 줄이면 힘은 약 36% 줄어듭니다.
 - 계약은 목록 순서대로 하나씩 열립니다(앞 계약을 성공해야 다음이 열림).
+- **맵 1개 = 기믹 1개:** `mechanic`에 대표 기믹 하나를 적고, 그 밖에 쓰는 기믹은 `support`에 적습니다. 빠뜨리면 게임 시작 때 브라우저 콘솔에 경고가 뜹니다. 기믹 id는 `bump`, `pothole`, `wind`, `rough`, `snow`입니다(횡단보도는 장식이라 세지 않음).
+- 새 기믹을 만드는 방법과 규칙은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)에 있습니다.
 
 ---
 
@@ -196,6 +201,7 @@ localStorage.removeItem('loadgo_save_v1')   // 저장 초기화 (새로고침 �
 src/
   data/      ← 숫자와 목록 (주로 여기를 고치면 됩니다)
   world/     ← 코스·지형·도로·트럭·배경 모델 생성
+  mechanics/ ← 기믹 하나 = 파일 하나 (방지턱, 포트홀, 강풍, 비포장, 눈길, 횡단보도)
   render/    ← 렌더러, 조명, 하늘, 텍스처
   physics/   ← Rapier 물리 월드, 짐 시뮬레이션
   game/      ← 적재·주행·카메라·정산 등 게임 흐름
