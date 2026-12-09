@@ -3,13 +3,11 @@ import { $, fmt } from '../core/util.js';
 import { CONTRACTS } from '../data/contracts.js';
 import { UPGRADES } from '../data/progression.js';
 import { save } from '../systems/save.js';
+import { contractTags } from '../mechanics/index.js';
 
 function hazTags(c) {
   const t = [{ city: '🏙 시내', hill: '⛰ 언덕길', coast: '🌊 해안도로', snow: '❄ 눈길' }[c.theme]];
-  if (c.bumps?.length) t.push(`🚧 방지턱 ×${c.bumps.length}`);
-  if (c.potholes?.length) t.push(`🕳 포트홀 ×${c.potholes.length}`);
-  if (c.wind?.length) t.push('💨 강풍');
-  if (c.rough?.length) t.push('〰 비포장');
+  t.push(...contractTags(c));
   t.push(`⏱ ${c.kmh}km/h`);
   return t.map(x => `<span>${x}</span>`).join('');
 }

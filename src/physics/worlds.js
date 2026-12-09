@@ -12,6 +12,7 @@ import { save } from '../systems/save.js';
 import { scene } from '../render/stage.js';
 import { disposeObj } from '../render/textures.js';
 import { tanAt } from '../world/roadFrame.js';
+import { bedFriction } from '../mechanics/index.js';
 
 const P = ctx.physics;
 
@@ -23,7 +24,7 @@ export function createLocalWorld() {
   try { lw.integrationParameters.numSolverIterations = 8; P.solverIt = lw.integrationParameters.numSolverIterations || 1; } catch { }
   P.eq = new RAPIER.EventQueue(true); P.colOwner = new Map();
   const T = ctx.truck.spec, hw = T.w / 2, hl = T.l / 2;
-  const fr = MAT[save.upg.mat] * (ctx.course.snow ? .75 : 1);
+  const fr = MAT[save.upg.mat] * bedFriction(ctx.course);
   const fb = lw.createRigidBody(RAPIER.RigidBodyDesc.fixed());
   const add = (hx, hy, hz, x, y, z) => lw.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setFriction(fr).setRestitution(.05), fb);
   add(hw + .1, .1, hl + .1, 0, -.1, 0);                                         // floor

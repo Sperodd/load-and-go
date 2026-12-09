@@ -1,9 +1,11 @@
-// Road furniture: warning signs, crosswalk signs, wind socks, street lamps,
-// guardrails and snow delineator posts.
+// Road furniture: curve signs, street lamps, guardrails and snow delineator posts.
+// Mechanic signs and props (bump / rough / wind warnings, wind socks, crosswalk
+// signs) are built by their own files in src/mechanics/.
 import * as THREE from 'three';
 import { mat, getTex } from '../render/textures.js';
 import '../render/envTextures.js';
 import { ROAD_R, ROAD_S, placeOnRoad, frameAt, groundAt } from './roadFrame.js';
+import { buildRoadsideMechanics, mechData } from '../mechanics/index.js';
 
 const RS = ROAD_R + ROAD_S;
 
@@ -25,27 +27,10 @@ export function buildRoadside(C, group) {
     return g;
   };
 
-  for (const b of C.bumpS) sign(b - 24, -1, 'warnBump', .85, 1);
-  for (const r of C.roughS) sign(r[0] - 22, -1, 'warnRough', .85, 1);
+  // curves are road geometry, not a mechanic
   for (const c of C.curveWarn || []) sign(c - 32, -1, 'warnCurve', .85, 1);
 
-  // crosswalk signs on both sides, facing approaching traffic
-  for (const cw of C.crossS) {
-    for (const side of [-1, 1]) {
-      const g = sign(cw + (side < 0 ? -.3 : 4.3), side, 'crossSign', .7, .7);
-      if (side > 0) g.rotation.y += Math.PI;
-    }
-  }
-
-  // wind zones: warning sign + striped wind sock leaning downwind
-  for (const w of C.windS) {
-    sign(w[0] - 26, -1, 'warnWind', .85, 1);
-    const g = new THREE.Group();
-    const post = new THREE.Mesh(new THREE.CylinderGeometry(.05, .06, 5, 8), postM); post.position.y = 2.5; post.castShadow = true;
-    const sock = new THREE.Mesh(new THREE.CylinderGeometry(.32, .14, 1.6, 12, 1, true), new THREE.MeshStandardMaterial({ map: getTex('stripes'), side: THREE.DoubleSide, color: 0xffb0a0, roughness: .8 }));
-    sock.rotation.z = -Math.PI / 2 * w[3] * .9; sock.position.set(.8 * w[3], 4.75, 0); sock.castShadow = true;
-    g.add(post, sock); placeOnRoad(g, w[0] + 10, (RS + 1.2) * (w[3] > 0 ? -1 : 1)); group.add(g);
-  }
+  buildRoadsideMechanics(C, { sign, group, postM, RS });
 
   if (style === 'city') streetLamps(C, group, darkM);
   if (style === 'coast' || style === 'snow') guardrails(C, group, style);
@@ -56,7 +41,7 @@ export function buildRoadside(C, group) {
 function streetLamps(C, group, poleM) {
   const headM = mat(0xfff6d8, .3, 0, 0xfff0c0), capM = mat(0x2d3238, .5, .5);
   for (let s = 10, k = 0; s < C.L; s += 22, k++) {
-    if (C.crossS.some(c => Math.abs(s - c - 2) < 6)) continue;
+    if ((mechData(C, 'crosswalk') || []).some(c => Math.abs(s - c - 2) < 6)) continue;   // keep crossings clear
     const sd = k % 2 ? 1 : -1, g = new THREE.Group();
     const p = new THREE.Mesh(new THREE.CylinderGeometry(.07, .11, 6.2, 10), poleM); p.position.y = 3.1; p.castShadow = true;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .5, 10), poleM); base.position.y = .25;

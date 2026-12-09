@@ -5,20 +5,19 @@ import { V3, G, lerp, noise1 } from '../core/util.js';
 import { emit } from '../core/events.js';
 import { DRIVER, SUSP } from '../data/progression.js';
 import { save } from '../systems/save.js';
-import { Snd } from '../systems/audio.js';
-import { tanAt, frameAt, BUMP_LEN, BUMP_H, POT_LEN, POT_D } from '../world/roadFrame.js';
+import { tanAt } from '../world/roadFrame.js';
 import { setTruckPose } from '../world/truck.js';
 import { physStep } from '../physics/cargoSim.js';
+import { speedLimit, roadInput, truckAccel, onDrive } from '../mechanics/index.js';
 
-/** Precompute target speed per metre from curvature, bumps and accel limits. */
+/** Precompute target speed per metre from curvature, mechanics (bumps, rough, ...) and accel limits. */
 export function prepareProfile() {
   const C = ctx.course, dr = DRIVER[save.upg.driver];
   const N = Math.ceil(C.L) + 2, pr = new Float32Array(N), kap = new Float32Array(N), vmax = C.def.kmh / 3.6;
   for (let i = 0; i < N; i++) {
     const s = Math.min(i, C.L); const k = tanAt(s + 2).sub(tanAt(s - 2)).length() / 4; kap[i] = k;
     let v = vmax; if (k > 1e-4) v = Math.min(v, Math.sqrt(dr.lat / k));
-    for (const b of C.bumpS) if (s > b - 12 && s < b + 4) v = Math.min(v, 24 / 3.6);
-    for (const r of C.roughS) if (s > r[0] && s < r[1]) v = Math.min(v, vmax * .8);
+    v = Math.min(v, speedLimit(C, s, vmax));
     pr[i] = i >= C.L ? 0 : v;
   }
   pr[0] = 0;
@@ -38,18 +37,10 @@ function profAt(s) {
   return lerp(pr[i], pr[i + 1], s - i);
 }
 
-/** Vertical road displacement under a wheel (side ±1) at arc length s. */
+/** Vertical road displacement under a wheel (side ±1) at arc length s: mechanics + base asphalt texture. */
 export function roadIn(s, side) {
-  const C = ctx.course; let u = 0;
-  for (const b of C.bumpS) { const x = s - b; if (x > 0 && x < BUMP_LEN) u += BUMP_H * (1 - Math.cos(2 * Math.PI * x / BUMP_LEN)) / 2; }
-  for (const p of C.potS) { if (p.side !== side) continue; const x = s - p.s; if (x > 0 && x < POT_LEN) u -= POT_D * (1 - Math.cos(2 * Math.PI * x / POT_LEN)) / 2; }
-  for (const r of C.roughS) if (s > r[0] && s < r[1]) {
-    const e = Math.min(1, (s - r[0]) / 5, (r[1] - s) / 5);
-    u += e * r[2] * (noise1(s * 1.6, side * 7) + .6 * noise1(s * 4.3, side * 13 + 5));
-  }
-  u += .006 * noise1(s * .9, side * 3 + 1) + .003 * noise1(s * 3.1, side + 9);
-  if (C.snow) u += .008 * noise1(s * 1.3, side * 11);
-  return u;
+  const u = .006 * noise1(s * .9, side * 3 + 1) + .003 * noise1(s * 3.1, side + 9);
+  return u + roadInput(ctx.course, s, side);
 }
 
 export function resetDrive() {
@@ -85,7 +76,7 @@ export function driveStep(dt) {
   DS.aLong = aLong;
   const Tn = tanAt(s), k = tanAt(s + 1.5).sub(tanAt(s - 1.5)).multiplyScalar(1 / 3);
   const aW = Tn.clone().multiplyScalar(aLong).addScaledVector(k, v * v);
-  if (C.snow && v > 1) { const f = frameAt(s); aW.addScaledVector(f.left, 1.1 * noise1(DS.t * 1.5, 2) * Math.min(1, v / 8)); }
+  truckAccel(C, s, v, DS.t, aW);
   DS.aF.lerp(aW, 1 - Math.exp(-dt / .1));
   suspStep(dt);
   setTruckPose(s);
@@ -98,16 +89,9 @@ export function driveStep(dt) {
 
   const T = truck.spec; for (const w of truck.wheels) w.rotation.x += v * dt / T.wheelR;
 
-  // hazard warnings (once each)
+  // hazard warnings (once each) and per-step mechanic effects (sounds, ...)
   const warn = (key, cond, msg) => { if (cond && !DS.warned.has(key)) { DS.warned.add(key); emit('drive:warn', msg); } };
-  C.bumpS.forEach((b, i) => {
-    warn('b' + i, s > b - 32 && s < b, '🚧 과속방지턱!');
-    if (prevS + T.wb / 2 < b && s + T.wb / 2 >= b) Snd.thud(.7);
-    if (prevS - T.wb / 2 < b && s - T.wb / 2 >= b) Snd.thud(.6);
-  });
-  C.potS.forEach((p, i) => warn('p' + i, s > p.s - 25 && s < p.s, '🕳 포트홀 주의!'));
-  C.windS.forEach((w, i) => warn('w' + i, s > w[0] - 30 && s < w[0], '💨 강풍 구간 진입!'));
-  C.roughS.forEach((r, i) => warn('r' + i, s > r[0] - 25 && s < r[0], '〰 비포장 구간!'));
+  onDrive(C, { s, prevS, T, warn });
   C.curveWarn.forEach((c, i) => warn('c' + i, s > c - 30 && s < c, '↪ 급커브!'));
 }
 

@@ -1,30 +1,19 @@
-// One physics step of the cargo: body forces (pitch/roll, wind), contact
-// damage from force events, and fall-off detection.
+// One physics step of the cargo: body forces (pitch/roll, mechanics such as
+// wind), contact damage from force events, and fall-off detection.
 import { ctx, DS, DBG } from '../core/ctx.js';
-import { Q, noise1 } from '../core/util.js';
 import { emit } from '../core/events.js';
 import { WRAP } from '../data/progression.js';
 import { save } from '../systems/save.js';
 import { Snd } from '../systems/audio.js';
-import { aabbHalf, dropToWorld, removeLocal } from './worlds.js';
-
-const AIR_DENSITY = 1.2, DRAG_COEF = 1.15;
-
-/** Crosswind at arc length s and time t, or null outside wind zones. */
-export function windAt(s, t) {
-  for (const w of ctx.course.windS) if (s > w[0] && s < w[1]) {
-    const e = Math.min(1, (s - w[0]) / 15, (w[1] - s) / 15);
-    const gust = .62 + .3 * Math.sin(t * 1.3) + .35 * noise1(t * 1.1, 4);
-    return { v: w[2] * e * Math.max(.15, gust), dir: w[3] };
-  }
-  return null;
-}
+import { dropToWorld, removeLocal } from './worlds.js';
+import { cargoPre, cargoForce } from '../mechanics/index.js';
 
 let lastThud = 0;
 
 export function physStep(dt, driving) {
   const T = ctx.truck.spec, P = ctx.physics, items = ctx.items;
-  const wind = driving ? windAt(DS.s, DS.t) : null; DS.wind = wind ? wind.v : 0; DS.windDir = wind ? wind.dir : 0;
+  DS.wind = 0; DS.windDir = 0;
+  if (driving) cargoPre(ctx.course, DS.s, DS.t);
 
   // body forces
   for (const it of items) {
@@ -33,15 +22,7 @@ export function physStep(dt, driving) {
     const m = b.mass(), t = b.translation();
     const zt = t.z + T.bedZ; const fy = -m * (DS.pitchA * zt + DS.rollA * t.x);
     b.addForce({ x: 0, y: fy, z: 0 }, true);
-    if (wind) {
-      // only the part sticking out above the side rail catches the wind
-      const r = b.rotation(), h = aabbHalf(new Q(r.x, r.y, r.z, r.w), it.def.size);
-      const bot = Math.max(t.y - h.y, T.railH), top = t.y + h.y, eh = top - bot;
-      if (eh > 0) {
-        const F = .5 * AIR_DENSITY * wind.v * wind.v * DRAG_COEF * eh * 2 * h.z; DBG.wind[it.type] = Math.round(F);
-        b.addForceAtPoint({ x: F * wind.dir, y: 0, z: 0 }, { x: t.x, y: (bot + top) / 2, z: t.z }, true);
-      }
-    }
+    cargoForce(ctx.course, it, b, T);
   }
   P.lw.step(P.eq);
 

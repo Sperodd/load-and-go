@@ -1,11 +1,10 @@
-// Weather effects: falling snow around the camera and wind streaks.
+// Weather effects: falling snow around the camera (snow theme).
+// Mechanic effects (wind streaks, ...) live in src/mechanics/ and are updated from here.
 import * as THREE from 'three';
-import { ctx, DS } from '../core/ctx.js';
-import { clamp } from '../core/util.js';
 import { scene, camera } from '../render/stage.js';
-import { frameAt } from './roadFrame.js';
+import { mechanicsFX } from '../mechanics/index.js';
 
-let snowPts = null, windLines = null;
+let snowPts = null;
 
 export function setSnow(on) {
   if (on && !snowPts) {
@@ -29,28 +28,4 @@ function updateSnow(dt) {
   a.needsUpdate = true;
 }
 
-function setupWind() {
-  const n = 160, p = new Float32Array(n * 6);
-  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3));
-  windLines = new THREE.LineSegments(g, new THREE.LineBasicMaterial({ color: 0xffffff, transparent: true, opacity: 0, depthWrite: false }));
-  windLines.frustumCulled = false; windLines.userData.seeds = Array.from({ length: n }, () => [Math.random(), Math.random(), Math.random()]);
-  scene.add(windLines);
-}
-setupWind();
-
-function updateWindFX() {
-  const w = DS.wind, st = ctx.state;
-  windLines.material.opacity = (st === 'drive' || st === 'arrive') ? clamp(w / 22, 0, .55) : 0;
-  if (windLines.material.opacity <= 0) return;
-  const p = windLines.geometry.attributes.position.array, f = frameAt(DS.s), dir = f.left.clone().multiplyScalar(DS.windDir);
-  const t = DS.t; const seeds = windLines.userData.seeds;
-  for (let i = 0; i < seeds.length; i++) {
-    const [a, b, c] = seeds[i]; const ph = ((t * w * .08 + a) % 1) * 2 - 1;
-    const base = f.p.clone().addScaledVector(dir, ph * 25).addScaledVector(f.th, (b - .5) * 40); base.y += .5 + c * 6;
-    const e = base.clone().addScaledVector(dir, 1.2 + w * .06);
-    p.set([base.x, base.y, base.z, e.x, e.y, e.z], i * 6);
-  }
-  windLines.geometry.attributes.position.needsUpdate = true;
-}
-
-export function updateFX(dt) { updateSnow(dt); updateWindFX(dt); }
+export function updateFX(dt) { updateSnow(dt); mechanicsFX(dt); }

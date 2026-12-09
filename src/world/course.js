@@ -13,6 +13,9 @@ import { buildRoad } from './road.js';
 import { buildRoadside } from './roadside.js';
 import { buildScenery, sceneryCenter } from './scenery.js';
 import { setSnow } from './fx.js';
+import { parseMechanics, checkContracts } from '../mechanics/index.js';
+
+checkContracts(CONTRACTS);   // One Map = One Mechanic (docs/DEVELOPMENT.md)
 
 /** Route data derived from a contract definition (no meshes). */
 function makeCourseData(idx) {
@@ -21,12 +24,8 @@ function makeCourseData(idx) {
   const curve = new THREE.CatmullRomCurve3(pts, false, 'centripetal'); curve.arcLengthDivisions = 4000;
   const L = curve.getLength();
   return {
-    idx, def, curve, L, pts, TH: THEMES[def.theme], snow: !!def.snow, center: sceneryCenter(pts),
-    bumpS: (def.bumps || []).map(f => f * L),
-    potS: (def.potholes || []).map(([f, side]) => ({ s: f * L, side })),
-    roughS: (def.rough || []).map(([a, b, amp]) => [a * L, b * L, amp]),
-    windS: (def.wind || []).map(([a, b, v, dir]) => [a * L, b * L, v, dir]),
-    crossS: (def.crosswalks || []).map(f => f * L),
+    idx, def, curve, L, pts, TH: THEMES[def.theme], center: sceneryCenter(pts),
+    mech: parseMechanics(def, L),   // { [mechanic id]: course data }, see src/mechanics/
   };
 }
 

@@ -2,14 +2,14 @@
 import { ctx, DS } from '../core/ctx.js';
 import { $, G, clamp } from '../core/util.js';
 import { CONTRACTS } from '../data/contracts.js';
+import { routeZones, routeMarks } from '../mechanics/index.js';
 
 export function buildRouteBar() {
   const C = ctx.course, el = $('#routeMarks'); el.innerHTML = '';
   const pc = s => (s / C.L * 100).toFixed(2) + '%';
   const zone = (a, b, col) => el.insertAdjacentHTML('beforeend', `<div class="z" style="left:${pc(a)};width:${((b - a) / C.L * 100).toFixed(2)}%;background:${col}"></div>`);
-  for (const w of C.windS) zone(w[0], w[1], '#4fb3ff');
-  for (const r of C.roughS) zone(r[0], r[1], '#b07a45');
-  for (const b of C.bumpS) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(b)}">🚧</div>`);
+  for (const [a, b, col] of routeZones(C)) zone(a, b, col);
+  for (const [s, html] of routeMarks(C)) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(s)}">${html}</div>`);
   for (const c of C.curveWarn) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(c)};top:12px;font-size:10px">↪</div>`);
   $('#rtName').textContent = `🚚 ${CONTRACTS[ctx.curIdx].title}`;
 }
