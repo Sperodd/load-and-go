@@ -121,3 +121,19 @@ export function unloadAll() {
   for (const it of ctx.items) if (it.state === 'loaded') { removeLocal(it); it.state = 'inv'; }
   if (!ghost.type) selectType(ctx.items[0].type); else emit('load:changed');
 }
+
+/**
+ * Rotation API (kept for game logic, tests and future features).
+ * There is intentionally no player-facing UI or key binding for it.
+ *   'yl' / 'yr' : yaw ±90°   'tx' : tip forward (X axis)   'tz' : tip sideways (Z axis)
+ */
+export const ROTATIONS = ['yl', 'yr', 'tx', 'tz'];
+export function rotateGhost(k) {
+  if (!ghost.obj) return;
+  const ax = k === 'yl' || k === 'yr' ? new V3(0, 1, 0) : k === 'tx' ? new V3(1, 0, 0) : new V3(0, 0, 1);
+  const ang = k === 'yr' ? -Math.PI / 2 : Math.PI / 2;
+  ghost.q.premultiply(new Q().setFromAxisAngle(ax, ang)).normalize();
+  updateGhost();
+}
+/** Set the ghost orientation directly (e.g. from a saved layout). */
+export function setGhostRotation(q) { ghost.q.copy(q).normalize(); updateGhost(); }

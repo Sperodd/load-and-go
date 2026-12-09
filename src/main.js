@@ -12,7 +12,7 @@ import { updateFX } from './world/fx.js';
 import { physStep } from './physics/cargoSim.js';
 import { syncMesh } from './physics/worlds.js';
 import { driveStep, resetDrive } from './game/drive.js';
-import { updateGhost, placeGhost, selectType, ghost, pointer } from './game/loading.js';
+import { updateGhost, placeGhost, selectType, rotateGhost, ghost, pointer } from './game/loading.js';
 import { updateCamera, resetCamLook } from './game/camera.js';
 import { goMenu, startContract, depart, showResult, tickArrive } from './game/flow.js';
 import { updateFloaters, floater, updateMoney } from './ui/common.js';
@@ -95,8 +95,9 @@ window.__lg = {
   },
   pos: () => ctx.items.filter(i => i.body && i.state === 'loaded').map(i => { const t = i.body.translation(); return i.type + '@' + [t.x, t.y, t.z].map(v => v.toFixed(2)).join(','); }),
   settle(sec) { for (let i = 0; i < sec * 60; i++) { ctx.physics.lw.gravity = { x: 0, y: -G, z: 0 }; physStep(STEP, false); } for (const it of ctx.items) syncMesh(it); },
-  place(type, x, z) {
+  place(type, x, z, rots = '') {
     selectType(type);
+    for (const r of rots.split(',').filter(Boolean)) rotateGhost(r);
     camera.updateMatrixWorld();
     const v = ctx.truck.cargoRoot.localToWorld(new V3(x, 0, z)).project(camera);
     pointer.ndc.set(v.x, v.y); pointer.onCanvas = true; updateGhost();
