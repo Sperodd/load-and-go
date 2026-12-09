@@ -3,10 +3,13 @@ import { ctx } from './core/ctx.js';
 import { $ } from './core/util.js';
 import { Snd } from './systems/audio.js';
 import { canvas } from './render/stage.js';
-import { pointer, placeGhost, pickBack, selectType, unloadAll } from './game/loading.js';
+import { pointer, placeGhost, pickBack, selectType, unloadAll, rotateGhost } from './game/loading.js';
 import { cycleCam } from './game/camera.js';
 import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed } from './game/flow.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
+
+/** Keyboard shortcuts for rotating the held item (see ROTATIONS in loading.js). */
+const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
 
 function camCycle() { $('#btnCam').textContent = cycleCam(); Snd.click(); }
 
@@ -30,6 +33,7 @@ export function bindInput() {
     const k = e.key.toLowerCase();
     if (ctx.state === 'load') {
       if (k === 'escape') selectType(null);
+      else if (ROT_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { rotateGhost(ROT_KEYS[k]); Snd.click(); }
     }
     if (ctx.state === 'drive' || ctx.state === 'arrive') {
       if (k === 'c') camCycle(); else if (k === 'x') { cycleSimSpeed(); Snd.click(); }
