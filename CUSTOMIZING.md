@@ -63,6 +63,14 @@ my_box: {
   - `{ em: 0xffd77a }`: 스스로 빛나는 색
   - `DC` 또는 `{ d: 1 }`: 장식 전용. 화면에만 보이고 충돌 계산에서는 빠집니다. 작은 디테일에 쓰면 물리가 가벼워집니다.
   - 원기둥만: `{ rt, rb }` 로 위/아래 반지름을 다르게 해서 화분 같은 모양을 만듭니다.
+  - `{ w: 2 }`: 이 파츠의 밀도 배수. 무거운 아랫부분, 무거운 머리처럼 **무게중심**을 바꿉니다(총무게 `mass`는 그대로).
+  - `{ inv: 1 }`: 충돌만 하고 보이지 않는 파츠(예: 파이프 묶음 전체를 감싸는 상자). `{ glass: 1 }`: 반투명 유리. `{ liquid: 1 }`: 출렁이는 물 표면(어항).
+- 짐 전체에 줄 수 있는 물리 값(`src/data/itemsExtra.js` 참고):
+  - `fric`: 마찰(기본 0.55). 낮으면 잘 미끄러지고(철 파이프 0.22), 높으면 잘 버팁니다(쌀 포대 0.95).
+  - `rest`: 반발(기본 0.05). 높으면 잘 튑니다(타이어 0.4).
+  - `slosh: { share, freq, damp }`: 속에 든 액체. `share`는 무게 중 액체 비율, `freq`는 출렁임 진동수(Hz), `damp`는 잦아드는 정도.
+  - 이 값들로 적재 화면 목록의 특성 아이콘(🌊 ⚠ 🧊 🧲 ⚽ 🏀)이 자동으로 붙습니다.
+- 맵 6~15용 짐은 `src/data/itemsExtra.js`에 따로 있습니다. 같은 방식으로 거기에 추가해도 됩니다.
 - 새 짐을 게임에 등장시키려면 `contracts.js`의 계약 `items` 목록에도 추가해야 합니다(3장 참고).
 - 적재함 너비보다 긴 짐은 집을 때 자동으로 90° 돌아갑니다. Q/E/R/F로도 돌릴 수 있습니다.
 
@@ -121,21 +129,30 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
   wind: [[.7, .8, 12, 1]],                            // 강풍 [시작, 끝, 풍속 m/s, 방향 ±1]
   crosswalks: [.1, .9],                               // 횡단보도 위치
   stoplights: [.1],                                   // 신호등 위치 (빨간불 급정거). 같은 위치에 횡단보도도 넣으세요
+  tunnels: [[.3, .4, 2.9]],                           // 터널 [시작, 끝, 높이 제한 m(도로에서 천장까지)]
+  steep: [[.1, .3, .2]],                              // 급경사 [시작, 끝, 정차 위치(선택)]. 경사 자체는 pts의 높이로 만듭니다
+  rails: [.5],                                        // 철길 건널목 위치
+  rubble: [[.4, .5, .7]],                             // 돌길 [시작, 끝, 1 m당 돌 개수]
+  dunes: [[.1, .3, 6.5, .05]],                        // 모래 둔덕 [시작, 끝, 파장 m, 높이 m]
+  puddles: [[.2, -1, 3.2]],                           // 물웅덩이 [위치, 1=왼쪽 / -1=오른쪽 바퀴, 길이 m(선택)]
+  works: [[.6, .7, 3.4]],                             // 공사 구간 [시작, 끝, 차선 이동 m(선택)]
+  plates: [[.8, .9]],                                 // 복공판 [시작, 끝]
+  unlock: [{ cleared: 'c5' }, { upgrade: 'truck', level: 1 }, { stars: 10 }],   // 해금 조건 (없으면 앞 계약 성공)
   equipment: { strap: 4, divider: 2, pallet: 1 },     // 빌려 쓸 수 있는 장비 개수 (없으면 장비 패널이 안 나옴)
   guide: [['strap', '냉장고를 스트랩으로 묶기']],      // 적재 화면 체크리스트 [장비, 문구] (선택)
   items: [['sofa', 1, 1], ['box_m', 4, 2]],           // [짐 종류, 개수, 반드시 실어야 하는 개수]
 },
 ```
 
-- `theme`: `'city'`, `'hill'`, `'coast'`, `'snow'` 중 하나이고, 4장에서 새 테마를 추가할 수도 있습니다.
+- `theme`: `src/themes/`의 파일 이름(`'city'`, `'hill'`, `'coast'`, `'snow'`, `'downtown'`, `'underpass'`, `'orchard'`, `'temple'`, `'rainnight'`, `'construction'`, `'desert'`, `'snowfield'`, `'teahill'`, `'desertworks'`, `'cliff'`)이고, 4장에서 새 테마를 추가할 수도 있습니다.
 - 그 밖의 값:
   - `kmh`: 주행 속도
   - `base`: 기본 보수
   - `snow: true`: 눈길 미끄러짐
 - 점 사이가 너무 급하게 꺾이면 도로가 어색해집니다. 점 간격을 30~50 m 정도로 두세요.
 - 바람 세기는 풍속의 제곱에 비례합니다. 풍속을 20% 줄이면 힘은 약 36% 줄어듭니다.
-- 계약은 목록 순서대로 하나씩 열립니다(앞 계약을 성공해야 다음이 열림).
-- **맵 1개 = 기믹 1개:** `mechanic`에 대표 기믹 하나를 적고, 그 밖에 쓰는 기믹은 `support`에 적습니다. 빠뜨리면 게임 시작 때 브라우저 콘솔에 경고가 뜹니다. 기믹 id는 `bump`, `pothole`, `wind`, `rough`, `snow`, `stoplight`입니다(횡단보도는 장식이라 세지 않음).
+- 계약은 기본적으로 목록 순서대로 하나씩 열립니다(앞 계약을 성공해야 다음이 열림). `unlock`을 적으면 그 조건을 **모두** 만족해야 열립니다: `cleared`(계약 성공), `upgrade`+`level`(차고 업그레이드 단계, 키는 `progression.js`의 `UPGRADES`), `stars`(별 합계). 새 조건 종류는 `src/game/unlock.js`의 `REQUIREMENTS`에 추가합니다.
+- **맵 1개 = 기믹 1개:** `mechanic`에 대표 기믹 하나를 적고, 그 밖에 쓰는 기믹은 `support`에 적습니다. 빠뜨리면 게임 시작 때 브라우저 콘솔에 경고가 뜹니다. 기믹 id는 `bump`, `pothole`, `wind`, `rough`, `snow`, `stoplight`, `tunnel`, `steep`, `rail`, `rubble`, `dunes`, `rain`, `works`, `plates`입니다(횡단보도는 장식이라 세지 않음).
 - **장비:** 대여료와 세기(스트랩이 끊어지는 힘 `BREAK_N`, 팔레트 스프링 `SAG` 등)는 `src/equipment/<장비>.js` 맨 위 상수에 있습니다. 구조는 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 6장.
 - 새 기믹을 만드는 방법과 규칙은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)에 있습니다.
 

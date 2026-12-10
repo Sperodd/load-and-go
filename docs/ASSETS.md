@@ -40,6 +40,25 @@
 | bookshelf | 책장 | 📚 | 나무 | 35 | 600 | impactWood_medium | impactPlank_medium | impactWood_heavy | ✅ 사용 중 |
 | mirror | 전신 거울 | 🪞 | 나무 틀 + 유리 | 8 | 70 | impactWood_light | impactGlass_light | impactGlass_medium | ✅ 사용 중 |
 | piano | 업라이트 피아노 | 🎹 | 나무 + 금속 현 | 220 | 1,500 | impactPunch_heavy | impactWood_heavy | impactWood_heavy | ✅ 사용 중 |
+| server | 서버 랙 | 🗄️ | 금속 | 140 | 1,400 | impactMetal_heavy | impactMetal_medium | impactGlass_medium | ✅ 사용 중 |
+| copier | 복합기 | 🖨️ | 플라스틱 + 금속 | 90 | 900 | impactPlank_medium | impactPlank_medium | impactGlass_medium | ✅ 사용 중 |
+| glass | 판유리 | 🪟 | 유리 + 나무 틀 | 40 | 320 | impactWood_light | impactGlass_light | impactGlass_medium | ✅ 사용 중 |
+| pipes | 철 파이프 묶음 | 🔩 | 강철 | 130 | 6,000 | impactMetal_heavy | impactMetal_heavy | impactMetal_heavy | ✅ 사용 중 |
+| gas | LPG 가스통 | 🧯 | 강철 + 가스 | 48 | 3,000 | impactMetal_medium | impactMetal_medium | impactMetal_heavy | ✅ 사용 중 |
+| tires | 타이어 더미 | 🛞 | 고무 | 36 | 5,000 | impactSoft_heavy | impactSoft_medium | impactSoft_heavy | ✅ 사용 중 |
+| drum | 기름 드럼통 | 🛢️ | 강철 + 기름 | 180 | 2,600 | impactMetal_heavy | impactMetal_heavy | impactMetal_heavy | ✅ 사용 중 |
+| watertank | 물탱크 | 💧 | 플라스틱 + 물 | 230 | 1,300 | impactSoft_heavy | impactSoft_heavy | impactSoft_heavy | ✅ 사용 중 |
+| fishtank | 대형 어항 | 🐠 | 유리 + 물 | 90 | 600 | impactPlank_medium | impactGlass_light | impactGlass_medium | ✅ 사용 중 |
+| eggs | 계란 상자 | 🥚 | 종이 + 계란 | 9 | 45 | impactSoft_medium | impactGlass_light | impactSoft_heavy | ✅ 사용 중 |
+| melon | 수박 | 🍉 | 과일 | 7 | 260 | impactSoft_medium | impactSoft_medium | impactPunch_heavy | ✅ 사용 중 |
+| rice | 쌀 포대 | 🌾 | 포대 | 20 | 3,500 | impactSoft_heavy | impactSoft_heavy | impactSoft_heavy | ✅ 사용 중 |
+| onggi | 장독 | 🏺 | 옹기 | 55 | 230 | impactWood_medium | impactGlass_light | impactGlass_medium | ✅ 사용 중 |
+| lantern | 석등 | 🏮 | 돌 | 170 | 1,700 | impactPunch_heavy | impactWood_heavy | impactPunch_heavy | ✅ 사용 중 |
+| giwa | 기와 묶음 | 🧱 | 기와(점토) | 65 | 650 | impactWood_medium | impactGlass_light | impactGlass_medium | ✅ 사용 중 |
+| vending | 자판기 | 🥤 | 금속 + 유리 | 270 | 1,500 | impactMetal_heavy | impactMetal_medium | impactGlass_medium | ✅ 사용 중 |
+| skis | 스키 묶음 | 🎿 | 나무·플라스틱 | 14 | 420 | impactWood_light | impactPlank_medium | impactWood_heavy | ✅ 사용 중 |
+| kayak | 카약 | 🛶 | 플라스틱 | 26 | 550 | impactPlank_medium | impactPlank_medium | impactWood_heavy | ✅ 사용 중 |
+| cake | 웨딩 케이크 | 🎂 | 케이크 | 8 | 80 | impactSoft_medium | impactSoft_medium | impactSoft_heavy | ✅ 사용 중 |
 
 **공통 소리 (화물 종류와 상관없음)**
 
@@ -86,6 +105,11 @@
 | 비포장 구간 (덜컹거림) | — | ⬜ 계획 |
 | 강풍 구간 (바람 소리) | — | ⬜ 계획 |
 | 눈길 (타이어 뽀드득) | — | ⬜ 계획 |
+| 철길 레일 (바퀴마다) | `Snd.thud()` 합성 | ✅ 사용 중 |
+| 건널목 경보 | 합성음(땡땡) | ✅ 사용 중 |
+| 복공판 이음매 | impactMetal_medium | ✅ 사용 중 |
+| 물웅덩이 | impactSoft_heavy | ✅ 사용 중 |
+| 터널·급경사·돌길·모래 둔덕·공사 구간 | — | ⬜ 계획 |
 
 ### 3.2 테마별 분위기
 
@@ -97,6 +121,16 @@
 | coast 🌊 해안도로 | 강한 햇빛, 해변 | Happy Clappy Loop | 파도, 갈매기 | 음악 ✅ / 환경음 ⬜ |
 | snow ❄ 설산 | 흐림, 눈 | Happy Clappy Loop | 눈바람 | 음악 ✅ / 환경음 ⬜ |
 | downtown 🌇 카페거리 | 노을, 구도심 상가 | Happy Clappy Loop | 거리 소음, 놀이공원 | 음악 ✅ / 환경음 ⬜ |
+| underpass 🌁 고가도로 도심 | 흐린 도심, 고가도로 | Happy Clappy Loop | 고가 위 차량 소음 | 음악 ✅ / 환경음 ⬜ |
+| orchard 🍎 기찻길 과수원 | 늦여름 들판 | Happy Clappy Loop | 건널목 땡땡(합성 ✅), 기차 소리 | 음악 ✅ / 환경음 일부 ✅ |
+| temple 🍁 단풍 산사길 | 가을 산사 | Happy Clappy Loop | 풍경 소리, 목탁 | 음악 ✅ / 환경음 ⬜ |
+| rainnight 🌧 비 오는 밤거리 | 밤, 비, 네온 | Happy Clappy Loop | 빗소리, 물 튀는 소리(웅덩이 ✅) | 음악 ✅ / 환경음 일부 ✅ |
+| construction 🏗 신도시 공사장 | 공사판 | Happy Clappy Loop | 굴착기, 망치 | 음악 ✅ / 환경음 ⬜ |
+| desert 🏜 사막 오아시스 | 뜨거운 사막 | Happy Clappy Loop | 모래바람 | 음악 ✅ / 환경음 ⬜ |
+| snowfield 🌨 눈보라 고원 | 눈보라 | Happy Clappy Loop | 눈바람, 풍력발전기 | 음악 ✅ / 환경음 ⬜ |
+| teahill 🍵 비 내리는 녹차밭 | 안개 낀 봄비 | Happy Clappy Loop | 빗소리, 새소리 | 음악 ✅ / 환경음 ⬜ |
+| desertworks 🛢 사막 플랜트 | 사막 공사판 | Happy Clappy Loop | 플랜트 소음, 불꽃 | 음악 ✅ / 환경음 ⬜ |
+| cliff 🌊 해안 절벽길 | 바다 절벽 | Happy Clappy Loop | 파도, 터널 울림 | 음악 ✅ / 환경음 ⬜ |
 
 > 배경음악은 첫 클릭 때 시작해서 모든 화면에서 계속 반복됩니다(최대 볼륨 `Snd.bgmVol`, 실제 볼륨은 설정 패널의 배경음악 값). 지금은 곡이 하나라 모든 테마가 같은 곡을 씁니다. 테마마다 다른 곡을 넣고 싶으면 이 표의 칸만 바꿔 두고 나중에 코드에 반영하면 됩니다.
 
