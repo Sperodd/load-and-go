@@ -111,7 +111,7 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 계약 하나가 코스 하나입니다. 기존 항목을 복사해서 고치는 방법이 가장 쉽습니다.
 
 ```js
-{ id: 'c5', title: '새 계약', client: '의뢰인 · 홍길동 님', desc: '설명', theme: 'hill', kmh: 40, base: 300000,
+{ id: 'c6', title: '새 계약', client: '의뢰인 · 홍길동 님', desc: '설명', theme: 'hill', kmh: 40, base: 300000,
   mechanic: 'rough',                                  // 대표 기믹 하나 (맵 1개 = 기믹 1개)
   support: [],                                        // 꼭 필요한 보조 기믹만 (보통 비워 둠)
   pts: [[0, 0], [0, 50], [30, 90, 3], [80, 100, 5]],   // 길 모양: [x, z, 높이(선택)] 점들을 부드럽게 잇습니다
@@ -120,6 +120,9 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
   rough: [[.5, .6, .03]],                             // 비포장 [시작, 끝, 흔들림 크기]
   wind: [[.7, .8, 12, 1]],                            // 강풍 [시작, 끝, 풍속 m/s, 방향 ±1]
   crosswalks: [.1, .9],                               // 횡단보도 위치
+  stoplights: [.1],                                   // 신호등 위치 (빨간불 급정거). 같은 위치에 횡단보도도 넣으세요
+  equipment: { strap: 4, divider: 2, pallet: 1 },     // 빌려 쓸 수 있는 장비 개수 (없으면 장비 패널이 안 나옴)
+  guide: [['strap', '냉장고를 스트랩으로 묶기']],      // 적재 화면 체크리스트 [장비, 문구] (선택)
   items: [['sofa', 1, 1], ['box_m', 4, 2]],           // [짐 종류, 개수, 반드시 실어야 하는 개수]
 },
 ```
@@ -132,7 +135,8 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 - 점 사이가 너무 급하게 꺾이면 도로가 어색해집니다. 점 간격을 30~50 m 정도로 두세요.
 - 바람 세기는 풍속의 제곱에 비례합니다. 풍속을 20% 줄이면 힘은 약 36% 줄어듭니다.
 - 계약은 목록 순서대로 하나씩 열립니다(앞 계약을 성공해야 다음이 열림).
-- **맵 1개 = 기믹 1개:** `mechanic`에 대표 기믹 하나를 적고, 그 밖에 쓰는 기믹은 `support`에 적습니다. 빠뜨리면 게임 시작 때 브라우저 콘솔에 경고가 뜹니다. 기믹 id는 `bump`, `pothole`, `wind`, `rough`, `snow`입니다(횡단보도는 장식이라 세지 않음).
+- **맵 1개 = 기믹 1개:** `mechanic`에 대표 기믹 하나를 적고, 그 밖에 쓰는 기믹은 `support`에 적습니다. 빠뜨리면 게임 시작 때 브라우저 콘솔에 경고가 뜹니다. 기믹 id는 `bump`, `pothole`, `wind`, `rough`, `snow`, `stoplight`입니다(횡단보도는 장식이라 세지 않음).
+- **장비:** 대여료와 세기(스트랩이 끊어지는 힘 `BREAK_N`, 팔레트 스프링 `SAG` 등)는 `src/equipment/<장비>.js` 맨 위 상수에 있습니다. 구조는 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 6장.
 - 새 기믹을 만드는 방법과 규칙은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)에 있습니다.
 
 ---
@@ -195,6 +199,9 @@ export default {
 ```js
 __lg.startContract(1)          // 2번 계약 바로 시작 (0부터 셈)
 __lg.place('sofa', 0, 0)       // 적재함 (x, z) 위치에 짐 놓기
+__lg.equip('strap', 'sofa', null, 1)   // 소파를 앞뒤 방향 스트랩으로 묶기 (장비가 있는 맵)
+__lg.equip('divider', 0, .5, 0)        // (x, z)에 가로 칸막이 세우기
+__lg.equipList()               // 설치한 장비와 스트랩 장력 보기
 __lg.save.money = 5000000      // 돈 바꾸기 (화면 갱신은 다음 동작 때)
 __lg.save.upg.truck = 2        // 5톤 트럭으로 (다음 계약 시작 시 적용)
 localStorage.removeItem('loadgo_save_v1')   // 저장 초기화 (새로고침 후 처음부터)
@@ -208,7 +215,8 @@ localStorage.removeItem('loadgo_save_v1')   // 저장 초기화 (새로고침 �
 src/
   data/      ← 숫자와 목록 (주로 여기를 고치면 됩니다)
   world/     ← 코스·지형·도로·트럭·배경 모델 생성
-  mechanics/ ← 기믹 하나 = 파일 하나 (방지턱, 포트홀, 강풍, 비포장, 눈길, 횡단보도)
+  mechanics/ ← 기믹 하나 = 파일 하나 (방지턱, 포트홀, 강풍, 비포장, 눈길, 신호등, 횡단보도)
+  equipment/ ← 장비 하나 = 파일 하나 (고정 스트랩, 임시 칸막이, 완충 팔레트)
   themes/    ← 테마 하나 = 파일 하나 (시내, 언덕, 해안, 설산)
   render/    ← 렌더러, 조명, 하늘, 텍스처
   physics/   ← Rapier 물리 월드, 짐 시뮬레이션
