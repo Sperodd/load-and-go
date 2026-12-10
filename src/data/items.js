@@ -1,7 +1,9 @@
 // Cargo catalogue. Each item is a list of primitive parts used both for the
 // visual mesh and (unless `d: 1` = decor) for the physics colliders.
 //   mass  kg · value  won · str  crush strength (N) before damage starts
+// More cargo with special physics (liquids, rolling, top-heavy, slippery): itemsExtra.js.
 import * as THREE from 'three';
+import { EXTRA_ITEMS, EXTRA_SOUNDS } from './itemsExtra.js';
 
 const COL = { wood: 0xb07a45, woodD: 0x6b4423, white: 0xf1f1ec, black: 0x18181d, metal: 0xa3abb5, fabric: 0x4f7cac, fabricD: 0x3b6191, green: 0x4f9a3c, terra: 0xc0623b, cream: 0xf3e6c4 };
 const B = (w, h, d, x, y, z, c, o = {}) => ({ t: 'box', s: [w, h, d], p: [x, y, z], c, ...o });
@@ -86,24 +88,43 @@ const SOUNDS = {
   piano:     { place: PUNCH, hit: WOOD_H, brk: WOOD_H },
 };
 const DEFAULT_SND = { place: SOFT_M, hit: SOFT_M, brk: SOFT_H };
+Object.assign(ITEMS, EXTRA_ITEMS); Object.assign(SOUNDS, EXTRA_SOUNDS);
 
-// Preprocess: centre colliders on the origin, derive size / density / delivery fee.
+// Preprocess: centre colliders on the origin, derive size / density (weighted by part w) /
+// centre of gravity / delivery fee / the traits shown to the player.
 for (const [k, d] of Object.entries(ITEMS)) {
   d.key = k; d.snd = SOUNDS[k] || DEFAULT_SND;
-  const bb = new THREE.Box3(); let vol = 0;
+  const bb = new THREE.Box3(), com = new THREE.Vector3(); let vol = 0, wvol = 0;
   for (const p of d.parts) {
     if (p.t === 'cyl') p.R = Math.max(p.rt ?? p.r, p.rb ?? p.r);
     if (p.d) continue;
-    const [x, y, z] = p.p; let hx, hy, hz;
-    if (p.t === 'box') { [hx, hy, hz] = p.s.map(v => v / 2); vol += p.s[0] * p.s[1] * p.s[2]; }
+    const [x, y, z] = p.p; let hx, hy, hz, v;
+    if (p.t === 'box') { [hx, hy, hz] = p.s.map(v => v / 2); v = p.s[0] * p.s[1] * p.s[2]; }
     else if (p.t === 'cyl') {
-      const r = p.R; vol += Math.PI * r * r * p.h;
+      const r = p.R; v = Math.PI * r * r * p.h;
       if (p.axis === 'x') { hx = p.h / 2; hy = r; hz = r; } else if (p.axis === 'z') { hx = r; hy = r; hz = p.h / 2; } else { hx = r; hy = p.h / 2; hz = r; }
-    } else { hx = hy = hz = p.r; vol += 4 / 3 * Math.PI * p.r ** 3; }
+    } else { hx = hy = hz = p.r; v = 4 / 3 * Math.PI * p.r ** 3; }
+    vol += v; wvol += v * (p.w ?? 1); com.addScaledVector(new THREE.Vector3(x, y, z), v * (p.w ?? 1));
     bb.expandByPoint(new THREE.Vector3(x - hx, y - hy, z - hz)); bb.expandByPoint(new THREE.Vector3(x + hx, y + hy, z + hz));
   }
   const c = bb.getCenter(new THREE.Vector3()); d.size = bb.getSize(new THREE.Vector3());
   for (const p of d.parts) p.p = [p.p[0] - c.x, p.p[1] - c.y, p.p[2] - c.z];
-  d.density = d.mass / vol;
+  d.density = d.mass / wvol;                                  // collider density = d.density × part w
+  d.com = com.multiplyScalar(1 / wvol).sub(c);                // centre of gravity relative to the box centre
   d.fee = Math.max(3000, Math.round(d.value * 0.06 / 1000) * 1000);
+  d.traits = traitsOf(d);
+}
+
+/** Short labels for what makes an item tricky (loading HUD). */
+function traitsOf(d) {
+  const t = [], solid = d.parts.filter(p => !p.d);
+  if (d.slosh) t.push('🌊 액체가 출렁임');
+  if (d.com.y > d.size.y * .08 && d.size.y > d.size.x && d.size.y > .9) t.push('⚠ 무게중심 높음');
+  else if (d.size.y > 1.2 && Math.min(d.size.x, d.size.z) < d.size.y * .4) t.push('⚠ 쉽게 넘어짐');
+  if ((d.fric ?? .55) < .4) t.push('🧊 잘 미끄러짐');
+  if ((d.fric ?? .55) > .85) t.push('🧲 잘 안 미끄러짐');
+  if (solid.every(p => p.t === 'sph')) t.push('⚽ 굴러다님');
+  else if (solid.every(p => p.t === 'cyl' && !p.axis)) t.push('🛞 넘어지면 구름');
+  if ((d.rest ?? .05) > .25) t.push('🏀 잘 튐');
+  return t;
 }

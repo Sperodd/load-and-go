@@ -9,6 +9,7 @@ import { Snd } from '../systems/audio.js';
 import { dropToWorld, removeLocal } from './worlds.js';
 import { cargoPre, cargoForce } from '../mechanics/index.js';
 import { equipStep, detachItem } from '../equipment/index.js';
+import { sloshForce } from './slosh.js';
 
 let lastThud = 0;
 
@@ -19,12 +20,13 @@ export function physStep(dt, driving) {
 
   // body forces
   for (const it of items) {
-    if (it.state !== 'loaded') continue; const b = it.body; b.resetForces(true);
+    if (it.state !== 'loaded') continue; const b = it.body; b.resetForces(true); b.resetTorques(true);
     if (!driving) continue;
     const m = b.mass(), t = b.translation();
     const zt = t.z + T.bedZ; const fy = -m * (DS.pitchA * zt + DS.rollA * t.x);
     b.addForce({ x: 0, y: fy, z: 0 }, true);
     cargoForce(ctx.course, it, b, T);
+    if (it.def.slosh) sloshForce(it, b, dt);
   }
   equipStep(dt, driving);   // straps pull, pallet springs push (also while loading)
   P.lw.step(P.eq);

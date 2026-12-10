@@ -19,7 +19,7 @@ export function renderInv(onSelect, onEquip) {
     const all = items.filter(i => i.type === t), left = all.filter(i => i.state === 'inv'), d = ITEMS[t];
     const reqLeft = left.filter(i => i.required).length;
     const r = document.createElement('div'); r.className = 'row' + (ghost.type === t ? ' sel' : '') + (left.length ? '' : ' done');
-    r.innerHTML = `<div class="em">${d.emoji}</div><div class="nm"><b>${d.name}</b><small>${d.mass}kg · ${fragTxt(d.str)} · 운송료 ${fmt(d.fee)}</small>${reqLeft ? `<div class="req">★ 필수 ${reqLeft}개 남음</div>` : ''}</div><div class="cnt">${left.length}<small style="opacity:.6">/${all.length}</small></div>`;
+    r.innerHTML = `<div class="em">${d.emoji}</div><div class="nm"><b>${d.name}</b><small>${d.mass}kg · ${fragTxt(d.str)} · 운송료 ${fmt(d.fee)}</small>${d.traits.length ? `<div class="traits">${d.traits.join(" · ")}</div>` : ""}${reqLeft ? `<div class="req">★ 필수 ${reqLeft}개 남음</div>` : ''}</div><div class="cnt">${left.length}<small style="opacity:.6">/${all.length}</small></div>`;
     r.onclick = () => { if (left.length) onSelect(ghost.type === t ? null : t); };
     el.appendChild(r);
   }
@@ -70,5 +70,5 @@ export function renderGhostInfo() {
   }
   if (!ghost.type) { el.classList.add('hide'); return; }
   const d = ITEMS[ghost.type]; el.classList.remove('hide');
-  el.innerHTML = `<b>${d.emoji} ${d.name}</b><br>${d.size.x.toFixed(2)}×${d.size.y.toFixed(2)}×${d.size.z.toFixed(2)}m<br>${d.mass}kg · ${fragTxt(d.str)}<br>물건 가치 ${fmt(d.value)}`;
+  el.innerHTML = `<b>${d.emoji} ${d.name}</b><br>${d.size.x.toFixed(2)}×${d.size.y.toFixed(2)}×${d.size.z.toFixed(2)}m<br>${d.mass}kg · ${fragTxt(d.str)}<br>물건 가치 ${fmt(d.value)}${d.traits.length ? "<br>" + d.traits.join("<br>") : ""}`;
 }
