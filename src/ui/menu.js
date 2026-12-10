@@ -5,6 +5,7 @@ import { UPGRADES } from '../data/progression.js';
 import { save } from '../systems/save.js';
 import { contractTags } from '../mechanics/index.js';
 import { THEMES } from '../themes/index.js';
+import { lockState } from '../game/unlock.js';
 
 function hazTags(c) {
   const t = [THEMES[c.theme]?.tag];
@@ -13,16 +14,21 @@ function hazTags(c) {
   return t.map(x => `<span>${x}</span>`).join('');
 }
 
+/** Locked card overlay: every requirement with a tick when it is already met. */
+function lockHtml(reqs) {
+  return `<div class="lock"><div><b>🔒 해금 조건</b>${reqs.map(r => `<div class="lreq${r.ok ? ' ok' : ''}">${r.ok ? '✅' : '⬜'} ${r.text}</div>`).join('')}</div></div>`;
+}
+
 /** @param onPick (index) => void */
 export function renderContracts(onPick) {
   const el = $('#contracts'); el.innerHTML = '';
   CONTRACTS.forEach((c, i) => {
-    const unlocked = i === 0 || save.cleared[CONTRACTS[i - 1].id]; const stars = save.best[c.id] || 0;
+    const lock = lockState(i), unlocked = lock.open; const stars = save.best[c.id] || 0;
     const n = c.items.reduce((a, x) => a + x[1], 0);
     const d = document.createElement('div'); d.className = 'card' + (unlocked ? '' : ' locked');
     d.innerHTML = `<div class="cardTop"><span class="cnum">계약 #${i + 1}</span><span class="stars">${'★'.repeat(stars)}${'☆'.repeat(3 - stars)}</span></div>
       <h3>${c.title}</h3><div class="client">${c.client}</div><p>${c.desc}</p><div class="tags">${hazTags(c)}</div>
-      <div class="cardFoot"><span>계약금 <b>${fmt(c.base)}</b></span><span>화물 ${n}개</span></div>${unlocked ? '' : '<div class="lock">🔒 이전 계약을 성공하면 열려요</div>'}`;
+      <div class="cardFoot"><span>계약금 <b>${fmt(c.base)}</b></span><span>화물 ${n}개</span></div>${unlocked ? '' : lockHtml(lock.reqs)}`;
     if (unlocked) d.onclick = () => onPick(i);
     el.appendChild(d);
   });
