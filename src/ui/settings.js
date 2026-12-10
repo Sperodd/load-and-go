@@ -5,6 +5,7 @@ import { ctx } from '../core/ctx.js';
 import { $ } from '../core/util.js';
 import { Snd } from '../systems/audio.js';
 import { confirmBox } from './common.js';
+import { openWelcome } from './welcome.js';
 
 const IN_STAGE = ['load', 'drive', 'arrive'];
 let onExit = () => {};
@@ -24,6 +25,7 @@ export function initSettings(exitStage) {
   $('#btnSettings').onclick = () => { Snd.init(); Snd.click(); settingsOpen() ? closeSettings() : openSettings(); };
   $('#setResume').onclick = () => { Snd.click(); closeSettings(); };
   $('#setExit').onclick = exitAsk;
+  $('#setTutorial').onclick = () => { Snd.click(); closeSettings(); openWelcome(); };
   $('#settings').addEventListener('pointerdown', e => { if (e.target.id === 'settings') closeSettings(); });   // click outside
 }
 
@@ -32,6 +34,7 @@ export function openSettings() {
   ctx.paused = inStage;
   $('#setPause').classList.toggle('hide', !inStage);
   $('#setExit').classList.toggle('hide', !inStage);
+  $('#setTutorial').classList.toggle('hide', inStage);   // only from the contract board / garage
   $('#settings').classList.remove('hide');
   if (inStage) Snd.engine(false, 0, 0);
 }

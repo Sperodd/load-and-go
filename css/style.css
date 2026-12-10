@@ -184,3 +184,48 @@ td.r,th.r{text-align:right}
 .setRow input[type=range]::-moz-range-thumb{width:14px;height:14px;border-radius:50%;background:var(--cream);border:3px solid var(--or)}
 .setNote{font-size:12px;opacity:.65;line-height:1.5;margin:4px 2px 0}
 .spanel .rbtns{margin-top:18px}
+/* first-visit welcome (src/ui/welcome.js): two pages that slide; the panel takes each page's height */
+#welcome{background:rgba(5,8,18,.55);backdrop-filter:blur(3px);z-index:70;pointer-events:auto;padding:16px;animation:wcFade .25s ease-out}
+#welcome.closing{animation:wcFade .22s ease-in reverse forwards}
+@keyframes wcFade{from{opacity:0}}
+.wcPanel{position:relative;width:min(560px,94vw);max-height:92vh;display:flex;flex-direction:column;padding:26px 28px 20px;border:1px solid rgba(255,138,31,.35);animation:wcPop .3s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes wcPop{from{transform:translateY(16px) scale(.96);opacity:0}}
+.wcSkip{position:absolute;top:12px;right:12px;width:34px;height:34px;padding:0;font-size:15px;background:rgba(255,255,255,.08);box-shadow:none;z-index:2}
+.wcTrack{overflow:hidden;transition:height .35s ease;flex:0 0 auto}
+.wcSlide{display:flex;width:200%;align-items:flex-start;transition:transform .4s cubic-bezier(.4,.1,.2,1)}
+.wcPanel[data-page="1"] .wcSlide{transform:translateX(-50%)}
+.wcPage{width:50%;padding:0 6px;transition:opacity .3s;max-height:calc(92vh - 130px);overflow-y:auto;scrollbar-width:thin}
+.wcPanel[data-page="0"] .wcPage:nth-child(2),.wcPanel[data-page="1"] .wcPage:nth-child(1){opacity:0}
+.wcPanel.noAnim .wcSlide,.wcPanel.noAnim .wcTrack,.wcPanel.noAnim .wcPage{transition:none}
+.wcPage h2{font-size:24px;font-weight:900;text-align:center;margin-bottom:12px;line-height:1.3}
+.wcPage h2 .logo{font-size:26px;text-shadow:0 3px 0 #a85400}
+.wcLead{text-align:center;font-size:16px;font-weight:800;color:var(--or2);margin-bottom:10px}
+.wcText{font-size:14.5px;line-height:1.7;color:#dfe5f6;text-align:center;margin-bottom:16px}
+.wcText b{color:var(--yellow)}
+/* a tiny road scene: the truck bobs along and the box on it wobbles (= keep it balanced) */
+.wcScene{position:relative;height:74px;margin:0 auto 10px;width:220px;overflow:hidden}
+.wcRoad{position:absolute;left:0;right:0;bottom:8px;height:6px;border-radius:3px;background:repeating-linear-gradient(90deg,var(--or2) 0 18px,transparent 18px 34px);opacity:.55;animation:wcRoad .6s linear infinite}
+@keyframes wcRoad{to{background-position:-34px 0}}
+.wcTruck{position:absolute;left:50%;bottom:12px;font-size:46px;line-height:1;transform:translateX(-50%) scaleX(-1);animation:wcBob .5s ease-in-out infinite alternate}
+.wcBox{position:absolute;left:calc(50% - 22px);bottom:44px;font-size:24px;line-height:1;transform-origin:50% 100%;animation:wcWobble 1.6s ease-in-out infinite}
+@keyframes wcBob{to{transform:translateX(-50%) scaleX(-1) translateY(-3px)}}
+@keyframes wcWobble{0%,100%{transform:rotate(-9deg) translateY(-2px)}50%{transform:rotate(9deg) translateY(-2px)}}
+.wcMobile{display:flex;align-items:center;gap:12px;background:rgba(255,210,63,.1);border:1px dashed rgba(255,210,63,.5);border-radius:12px;padding:11px 14px;font-size:13.5px;line-height:1.55}
+.wcMobile b{color:var(--yellow)}
+.wcMobIco{font-size:26px;flex-shrink:0}
+.wcTips{list-style:none;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.wcTips li{display:flex;gap:10px;align-items:flex-start;background:rgba(255,255,255,.06);border-radius:12px;padding:12px}
+.wcIco{flex-shrink:0;width:42px;height:42px;display:grid;place-items:center;font-size:23px;border-radius:11px;background:linear-gradient(180deg,rgba(255,181,77,.25),rgba(255,138,31,.12));border:1px solid rgba(255,138,31,.35)}
+.wcTips b{font-size:14.5px;color:var(--or2)}
+.wcTips p{font-size:12.8px;line-height:1.5;opacity:.88;margin-top:3px}
+.wcFoot{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:18px;flex-shrink:0}
+.wcDots{display:flex;gap:6px}
+.wcDots i{width:8px;height:8px;border-radius:4px;background:rgba(255,255,255,.25);transition:width .3s,background .3s}
+.wcDots i.on{width:22px;background:var(--or)}
+.wcBtns{display:flex;gap:10px}
+.wcBtns button{font-size:16px;padding:11px 20px}
+.wcPanel[data-page="0"] .wcP1,.wcPanel[data-page="1"] .wcP0{display:none}
+.wcBtns button:focus-visible,.wcSkip:focus-visible{outline:3px solid var(--yellow);outline-offset:2px}
+@media (max-width:560px){.wcTips{grid-template-columns:1fr}}
+@media (max-height:640px){.wcPanel{padding:18px 20px 14px}.wcScene{height:56px}.wcTruck{font-size:36px}.wcBox{bottom:34px;font-size:20px;left:calc(50% - 18px)}.wcPage h2{font-size:21px;margin-bottom:8px}.wcText{margin-bottom:10px}.wcFoot{margin-top:12px}}
+.setLink{width:100%;margin:2px 0 0;background:rgba(255,255,255,.06);box-shadow:none;font-size:13.5px}

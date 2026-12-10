@@ -19,6 +19,7 @@ import { goMenu, startContract, depart, showResult, tickArrive } from './game/fl
 import { updateFloaters, floater, updateMoney } from './ui/common.js';
 import { updateDriveText, drawG } from './ui/driveHud.js';
 import { bindInput } from './input.js';
+import { initWelcome } from './ui/welcome.js';
 
 const MAX_STEPS = 16;
 let acc = 0, last = performance.now(), hudT = 0;
@@ -77,6 +78,7 @@ buildCourse(0); buildTruck(); resetDrive(); setTruckPose(0);
 resetCamLook(ctx.truck.group.position);
 $('#loading').classList.add('hide');
 updateMoney(); goMenu();
+initWelcome();
 requestAnimationFrame(frame);
 
 // ---- debug / test hooks (used for automated balance checks)
