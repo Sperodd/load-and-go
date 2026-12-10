@@ -156,6 +156,43 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 - **장비:** 대여료와 세기(스트랩이 끊어지는 힘 `BREAK_N`, 팔레트 스프링 `SAG` 등)는 `src/equipment/<장비>.js` 맨 위 상수에 있습니다. 구조는 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md) 6장.
 - 새 기믹을 만드는 방법과 규칙은 [docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)에 있습니다.
 
+### 3.1 계약에 실을 짐 바꾸기
+
+계약마다 실을 짐은 그 계약의 `items` 한 줄로 정합니다. 저장하고 새로고침하면 바로 바뀝니다.
+
+```js
+items: [['tv', 1, 1], ['mattress', 1, 1], ['box_m', 3, 2], ['box_s', 4, 0]],
+//       [짐 종류, 개수, 그중 필수 개수]
+```
+
+- **짐 종류:** 아래 표의 영어 이름
+- **개수:** 그 계약에서 실을 수 있는 수
+- **필수 개수:** 반드시 실어야 하는 수(적재 화면에서 ★ 표시). `0`이면 선택입니다. 필수 짐을 하나라도 빼고 출발하면 **계약 실패**입니다.
+
+예: 1번 「원룸 이사」에서 TV 대신 피아노를 필수로 싣게 하기
+
+```js
+items: [['piano', 1, 1], ['mattress', 1, 1], ['box_m', 3, 2], ['box_s', 4, 0], ...],
+```
+
+**쓸 수 있는 짐 이름**
+
+| 기본 (`src/data/items.js`) | 추가 (`src/data/itemsExtra.js`) |
+|---|---|
+| `box_s` 작은 박스, `box_m` 중간 박스, `box_l` 큰 박스, `fragile` 그릇 박스 | `server` 서버 랙, `copier` 복합기, `glass` 판유리 |
+| `chair` 의자, `lamp` 스탠드 조명, `tv` TV, `plant` 화분 | `pipes` 철 파이프 묶음, `gas` LPG 가스통, `tires` 타이어 더미, `drum` 기름 드럼통 |
+| `mattress` 매트리스, `sofa` 3인 소파, `fridge` 냉장고, `table` 식탁 | `watertank` 물탱크, `fishtank` 대형 어항, `eggs` 계란 상자, `melon` 수박 |
+| `wardrobe` 옷장, `washer` 세탁기, `bookshelf` 책장, `mirror` 전신 거울, `piano` 업라이트 피아노 | `rice` 쌀 포대, `onggi` 장독, `lantern` 석등, `giwa` 기와 묶음 |
+| | `vending` 자판기, `skis` 스키 묶음, `kayak` 카약, `cake` 웨딩 케이크 |
+
+> 새 짐을 만들면(1장) 이 표에도 한 줄 추가해 주세요.
+
+**고칠 때 주의할 것**
+- 필수 개수는 개수보다 클 수 없습니다. 짐 이름에 오타가 있으면 그 짐은 나오지 않습니다.
+- **트럭에 다 들어가는지 확인하세요.** 1톤 트럭은 900 kg까지입니다. 무거운 짐을 필수로 넣으면 기본 트럭으로는 깰 수 없는 계약이 될 수 있습니다. 그럴 땐 `unlock`에 트럭 업그레이드 조건을 걸어 두세요.
+- **맵의 대표 기믹과 맞추세요.** 강풍 맵에는 키 큰 짐, 방지턱 맵에는 깨지기 쉬운 짐처럼, 그 맵이 시험하는 약점을 가진 짐을 필수로 넣습니다([docs/DEVELOPMENT.md](docs/DEVELOPMENT.md)).
+- 고친 뒤에는 [GDD](docs/GDD.md) 8장 계약 표의 "필수 화물" 칸도 맞춰 두세요.
+
 ---
 
 ## 4. 환경 테마 — `src/themes/<테마>.js`
