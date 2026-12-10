@@ -69,7 +69,7 @@ export function buildRoad(C, group) {
       const curbM = texMat('concrete', { roughness: .85, side: THREE.DoubleSide });
       add(buildStrip([{ o: sd * R, dy: 0, u: 0 }, { o: sd * R, dy: h, u: .1 }], s0, s1, { vScale: 2 }), curbM);
       add(buildStrip(cols([{ o: R, dy: h, u: 0 }, { o: R + .2, dy: h, u: .2 }]), s0, s1, { vScale: 2 }), curbM, { solid: true });
-      add(buildStrip(cols([{ o: R + .2, dy: h, u: 0 }, { o: RS, dy: h, u: (S - .2) / 2 }]), s0, s1, { vScale: 2 }), texMat('pavers', { roughness: .88 }), { solid: true });
+      add(buildStrip(cols([{ o: R + .2, dy: h, u: 0 }, { o: RS, dy: h, u: (S - .2) / 2 }]), s0, s1, { vScale: 2 }), texMat('pavers', { roughness: .88, color: SH.tint ?? 0xffffff }), { solid: true });
       add(buildStrip([{ o: sd * RS, dy: h, u: 0 }, { o: sd * RS, dy: -.45, u: .3 }], s0, s1, { vScale: 2 }), curbM);
       verge(sd, RS, h - .03);
     } else if (SH.kind === 'flat') {

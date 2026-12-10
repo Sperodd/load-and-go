@@ -77,8 +77,9 @@ export function buildCourse(idx) {
   setSnow(!!TH.snow);
 }
 
-/** Per-frame course animation (sea swell). */
+/** Per-frame course animation (sea swell, landmarks such as a turning Ferris wheel). */
 export function updateCourse(now) {
   const C = ctx.course;
   if (C?.sea) C.sea.position.y = -.7 + Math.sin(now / 1400) * .05;
+  for (const f of C?.anims || []) f(now);
 }

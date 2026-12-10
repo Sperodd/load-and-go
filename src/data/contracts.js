@@ -33,7 +33,7 @@ export const CONTRACTS = [
     pts: [[0, 0, 0], [0, 40, 0], [10, 80, 2], [45, 95, 4], [70, 80, 6], [65, 50, 7], [90, 30, 8], [125, 40, 8], [135, 75, 8], [115, 105, 7], [120, 140, 5], [155, 155, 3], [190, 140, 2]],
     bumps: [.25, .6], rough: [[.3, .48, .035], [.7, .85, .045]],
     items: [['piano', 1, 1], ['fridge', 1, 1], ['sofa', 1, 0], ['bookshelf', 2, 0], ['box_m', 4, 2], ['fragile', 3, 0], ['plant', 2, 0], ['chair', 2, 0], ['table', 1, 0]] },
-  { id: 'c5', title: '시내 카페 납품', client: '의뢰인 · 카페 「모퉁이」 사장님', desc: '신호등이 많은 시내라 급정거가 잦아요. 새 장비로 짐을 단단히 고정해 보세요!', theme: 'city', kmh: 45, base: 450000,
+  { id: 'c5', title: '시내 카페 납품', client: '의뢰인 · 카페 「모퉁이」 사장님', desc: '노을 지는 구도심 카페거리. 신호등이 많아 급정거가 잦아요. 새 장비로 짐을 단단히 고정해 보세요!', theme: 'downtown', kmh: 45, base: 450000,
     mechanic: 'stoplight', support: ['bump'],
     // first map with equipment: it teaches all three tools
     equipment: { strap: 6, divider: 2, pallet: 2 },

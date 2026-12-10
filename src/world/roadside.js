@@ -7,6 +7,7 @@ import { mat, getTex } from '../render/textures.js';
 import '../render/envTextures.js';
 import { ROAD_R, ROAD_S, placeOnRoad, frameAt, groundAt } from './roadFrame.js';
 import { buildRoadsideMechanics, mechData } from '../mechanics/index.js';
+import { classicLamp, bunting } from './landmarks.js';
 
 const RS = ROAD_R + ROAD_S;
 
@@ -33,16 +34,21 @@ export function buildRoadside(C, group) {
 
   buildRoadsideMechanics(C, { sign, group, postM, RS });
 
-  if (RSD.lamps) streetLamps(C, group, darkM);
+  if (RSD.lamps) streetLamps(C, group, darkM, RSD.lamps.style);
+  if (RSD.bunting) buntings(C, group, RSD.bunting);
   if (RSD.guardrail) guardrails(C, group, RSD.guardrail);
   if (RSD.delineators) delineators(C, group);
 }
 
-/** Street lamps on the sidewalk, alternating sides. */
-function streetLamps(C, group, poleM) {
+/** Street lamps on the sidewalk, alternating sides. style 'classic' = cast-iron posts with a globe, in pairs. */
+function streetLamps(C, group, poleM, style) {
   const headM = mat(0xfff6d8, .3, 0, 0xfff0c0), capM = mat(0x2d3238, .5, .5);
   for (let s = 10, k = 0; s < C.L; s += 22, k++) {
     if ((mechData(C, 'crosswalk') || []).some(c => Math.abs(s - c - 2) < 6)) continue;   // keep crossings clear
+    if (style === 'classic') {
+      for (const sd of [1, -1]) { const g = classicLamp(); placeOnRoad(g, s, sd * (RS - .45)); group.add(g); }
+      continue;
+    }
     const sd = k % 2 ? 1 : -1, g = new THREE.Group();
     const p = new THREE.Mesh(new THREE.CylinderGeometry(.07, .11, 6.2, 10), poleM); p.position.y = 3.1; p.castShadow = true;
     const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .5, 10), poleM); base.position.y = .25;
@@ -95,4 +101,13 @@ function delineators(C, group) {
     d.position.set(x, y + 1.35, z); d.updateMatrix(); wh.setMatrixAt(i, d.matrix);
   });
   red.castShadow = true; group.add(red, wh);
+}
+
+/** Pennant strings across the road every `every` m, kept clear of crossings and signals. */
+function buntings(C, group, { every = 36, colors }) {
+  const busy = [...(mechData(C, 'crosswalk') || []), ...(mechData(C, 'stoplight') || [])];
+  for (let s = 18, k = 0; s < C.L - 10; s += every, k++) {
+    if (busy.some(c => Math.abs(s - c - 2) < 9)) continue;
+    const g = bunting(RS * 2 - .6, colors, k + 1); placeOnRoad(g, s, 0); group.add(g);   // local x runs across the road
+  }
 }

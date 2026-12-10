@@ -12,19 +12,20 @@
 // id, tag                   id used by contracts · contract card tag ('🏙 시내')
 // top, bot                  sky gradient colours (bot is also the fog colour)
 // fog [near, far]           fog distance (m)
-// sun, hemi [sky, ground, intensity]   light
+// sun, sunColor, hemi [sky, ground, intensity]   light (sunColor optional, warm for sunsets)
 // sea, snow                 true = sea plane around the land · falling snow
 // terrain                   amp, freq, slopeW, follow, base, cols   (world/terrain.js)
 // road                      tex, tint, shoulder, roughTex           (world/road.js)
-// roadside                  lamps, guardrail, delineators           (world/roadside.js)
-// scenery                   blocks, houses, rocks, trees, mountains (world/scenery.js)
+// roadside                  lamps, guardrail, delineators, bunting  (world/roadside.js)
+// scenery                   blocks, houses, rocks, trees, shrubs, landmarks, mountains (world/scenery.js)
 // Each field is described in detail at the top of src/themes/city.js.
 import city from './city.js';
 import hill from './hill.js';
 import coast from './coast.js';
 import snow from './snow.js';
+import downtown from './downtown.js';
 
-export const THEMES = Object.fromEntries([city, hill, coast, snow].map(t => [t.id, t]));
+export const THEMES = Object.fromEntries([city, hill, coast, snow, downtown].map(t => [t.id, t]));
 
 /** Warn once at startup about contracts that name an unknown theme. */
 export function checkThemes(contracts) {

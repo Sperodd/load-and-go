@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { V3, rngOf } from '../core/util.js';
 import { mat, getTex, textTex } from '../render/textures.js';
 import { ROAD_R, ROAD_S, frameAt, placeOnRoad } from './roadFrame.js';
+import { LANDMARKS, shopHouse } from './landmarks.js';
 import { broadleafGeo, broadleafTrunkGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, PALM_H, PALM_BEND, bushGeo, fernGeo, grassTuftGeo, rockGeo, cloudGeo, mountainRing } from './props.js';
 
 const RS = ROAD_R + ROAD_S;
@@ -31,7 +32,19 @@ export function buildScenery(C, group, rng) {
     g.add(wall, roof, door); placeOnRoad(g, s, off, 0, face); group.add(g);
   };
   house(-4, RS + 7, 8, 7, 4.5, 0xf2e3c6, 0x8c3b2a, -Math.PI / 2);
-  house(C.L + 2, -(RS + 7), 9, 8, 5, 0xfdf6e8, 0x2f6f9a, Math.PI / 2);
+  const LM = SC.landmarks || [];
+  if (!LM.some(l => l.at === 'finish')) house(C.L + 2, -(RS + 7), 9, 8, 5, 0xfdf6e8, 0x2f6f9a, Math.PI / 2);
+
+  // ---- landmarks from the theme (src/world/landmarks.js), facing the road; scatter keeps clear of them
+  //   { kind, at: 0..1 along the route | 'finish' (replaces the client house), side: 1 left / -1 right, dist: m beyond the shoulder, clear: m }
+  const clear = [];
+  for (const l of LM) {
+    const g = LANDMARKS[l.kind](l), s = l.at === 'finish' ? C.L + 2 : l.at * C.L, side = l.at === 'finish' ? -1 : l.side;
+    placeOnRoad(g, s, side * (RS + l.dist), 0, side > 0 ? -Math.PI / 2 : Math.PI / 2);
+    group.add(g); if (g.userData.update) (C.anims ||= []).push(g.userData.update);
+    clear.push([g.position.x, g.position.z, l.clear ?? 12]);
+  }
+  const inClear = (x, z) => clear.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 
   // ---- scatter
   const crowns = [], rocks = [];
@@ -45,10 +58,16 @@ export function buildScenery(C, group, rng) {
     if (nearRoad(x, z, RS + 2.5)) continue;
     const y = H(x, z);
     if (TH.sea && y < -.4) continue;
+    if (clear.length && inClear(x, z)) continue;
     if (SC.blocks && rng() < SC.blocks.chance && dist > 9) {
       if (s < 30 || s > C.L - 15) continue;
       const w = 6 + rng() * 9, d = 6 + rng() * 8, h = 6 + rng() * 20;
       if (nearRoad(x, z, RS + Math.max(w, d) * .7)) continue;
+      if (SC.blocks.style === 'shops') {                 // shop houses, front to the road
+        const g = shopHouse({ w, d, h: Math.min(h, SC.blocks.maxH ?? 14), seed: Math.floor(rng() * 1e6), walls: SC.blocks.colors, awnings: SC.blocks.awnings });
+        g.position.set(x, y, z); g.rotation.y = Math.atan2(f.th.x, f.th.z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(g);
+        continue;
+      }
       const tx = getTex('windows').clone(); tx.needsUpdate = true; tx.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h + 3, d), new THREE.MeshStandardMaterial({ map: tx, color: pick(SC.blocks.colors), roughness: .85 }));
       m.position.set(x, y + (h + 3) / 2 - 3, z); m.rotation.y = Math.atan2(f.th.x, f.th.z); m.castShadow = m.receiveShadow = true; group.add(m);

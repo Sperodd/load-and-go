@@ -63,7 +63,8 @@ export function applyEnv(TH) {
   for (const m of [skyMat, envSkyMat]) { m.uniforms.top.value.set(TH.top); m.uniforms.bot.value.set(TH.bot); }
   scene.fog = new THREE.Fog(TH.bot, TH.fog[0], TH.fog[1]);
   hemi.color.set(TH.hemi[0]); hemi.groundColor.set(TH.hemi[1]); hemi.intensity = TH.hemi[2] * .6;
-  sun.intensity = TH.sun;
+  sun.intensity = TH.sun; sun.color.set(TH.sunColor ?? 0xfff0d8);
+  for (const m of [skyMat, envSkyMat]) m.uniforms.sunCol.value.set(TH.sunColor ?? 0xfff2d6);
   envGround.material.color.set(TH.hemi[1]);
   if (envRT) envRT.dispose();
   envRT = pmrem.fromScene(envScene, .04);   // low-intensity fill: hemi + sun still do most of the lighting

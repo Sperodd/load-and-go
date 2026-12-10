@@ -20,20 +20,22 @@ export default {
 
   // ---- road surface (world/road.js)
   //   tex, tint   asphalt texture key and colour
-  //   shoulder    { kind: 'sidewalk' }                       kerb + paver sidewalk (15 cm up)
+  //   shoulder    { kind: 'sidewalk', tint }                 kerb + paver sidewalk (15 cm up), tint optional
   //               { kind: 'flat', tex, tint }                 flat strip of a texture (gravel, concrete)
   //               { kind: 'snowbank' }                        packed snow + ploughed snowbank
   //   roughTex    texture of rough-road patches (default 'dirtRoad')
   road: { tex: 'asphalt', tint: 0xfff1e0, shoulder: { kind: 'sidewalk' } },
 
   // ---- roadside furniture (world/roadside.js)
-  //   lamps        street lamps on the sidewalk
+  //   lamps        street lamps on the sidewalk (true, or { style: 'classic' } for cast-iron globe lamps in pairs)
   //   guardrail    { postColor }  steel guardrail on both sides
   //   delineators  red / white posts marking the road edge
+  //   bunting      { every, colors }  pennant strings across the road (src/world/landmarks.js)
   roadside: { lamps: true },
 
   // ---- scenery beyond the road (world/scenery.js); chances are per scatter spot, checked in this order
   //   blocks     { chance, colors }        office blocks with window texture (not near start / finish)
+  //              + style: 'shops', awnings, maxH → brick shop houses with awnings and signs instead
   //   houses     { chance, walls, roofs }  small houses with pyramid roofs
   //   rocks      { chance, color }
   //   trees      { palm: true, greens, clump }  or  { broadleaf, conifer, coniferAbove, snowCaps }
@@ -42,6 +44,8 @@ export default {
   //   shrubs     { kind: 'bush' | 'fern', greens, density, atTrees, grass }   undergrowth (optional)
   //              density: shrubs per 3 m of road, atTrees: share of trees with a shrub at their foot,
   //              grass: colour of beach-grass tufts (optional)
+  //   landmarks  [{ kind, at, side, dist, clear }]   one-off structures from src/world/landmarks.js (ferris, clocktower, cafe)
+  //              at 0..1 along the route or 'finish' (replaces the client house), dist m beyond the shoulder, clear m kept free
   //   mountains  { cols: { foot, rock, snow }, far: { height, snowLine }, near: { height, snowLine } | null }
   scenery: {
     blocks: { chance: .45, colors: [0xe8d7c0, 0xc9d6e3, 0xf0c9a8, 0xd9e4cf, 0xbfc6d1, 0xf3e1a6] },
