@@ -1,4 +1,5 @@
-// Loading phase: item list, ghost preview placement and pick-back.
+// Loading phase: item list, ghost preview placement and pick-back, and holding /
+// using equipment (straps, dividers, pallets: src/equipment/).
 import * as THREE from 'three';
 import { ctx } from '../core/ctx.js';
 import { V3, Q, clamp } from '../core/util.js';
@@ -9,6 +10,7 @@ import { camera } from '../render/stage.js';
 import { buildItemVisual } from '../render/itemVisual.js';
 import { disposeObj } from '../render/textures.js';
 import { createBody, removeLocal, aabbHalf, syncMesh } from '../physics/worlds.js';
+import { tool, selectTool, rotateTool, updateTool, useTool, removeEquipAt, detachItem, clearEquip, equipBlocks } from '../equipment/index.js';
 
 let nextId = 1;
 export function makeItems(contract) {
@@ -18,6 +20,7 @@ export function makeItems(contract) {
   return out;
 }
 export function clearItems() {
+  clearEquip();
   for (const it of ctx.items) if (it.mesh) { it.mesh.parent?.remove(it.mesh); disposeObj(it.mesh); }
   ctx.items = [];
 }
@@ -38,11 +41,17 @@ function autoOrientation(def) {
 }
 
 export function selectType(type) {
+  if (type) selectTool(null);
   if (ghost.obj) { ghost.obj.parent?.remove(ghost.obj); ghost.obj.traverse(o => o.geometry?.dispose()); ghost.obj = null; }
   ghost.type = type || null;
   if (ghost.type) ghost.q.copy(autoOrientation(ITEMS[ghost.type]));
   if (ghost.type) { ghost.obj = buildItemVisual(ITEMS[type], ghostMat); ghost.obj.visible = false; ctx.truck.cargoRoot.add(ghost.obj); }
   emit('load:changed');
+}
+
+/** Hold a piece of equipment (or null). Drops any held cargo item. */
+export function selectEquip(id) {
+  selectType(null); selectTool(id); emit('load:changed');
 }
 
 export const pointer = { ndc: new THREE.Vector2(), onCanvas: false };
@@ -57,7 +66,9 @@ function supportList() {
 
 /** Recompute ghost position from the pointer ray and validate it. */
 export function updateGhost() {
-  if (ctx.state !== 'load' || !ghost.obj) return;
+  if (ctx.state !== 'load') return;
+  if (tool.id) { ray.setFromCamera(pointer.ndc, camera); updateTool(ray, pointer.onCanvas); return; }
+  if (!ghost.obj) return;
   const { cargoRoot, spec: T } = ctx.truck;
   ghost.shown = false; ghost.obj.visible = false;
   if (!pointer.onCanvas) return;
@@ -91,10 +102,12 @@ export function updateGhost() {
   ghost.ok = true; ghost.why = '';
   if (h.x > hw + .001 || h.z > hl + .001) { ghost.ok = false; ghost.why = '적재함보다 커서 실을 수 없어요'; }
   else if (loadedMass() + def.mass > T.payload) { ghost.ok = false; ghost.why = '최대 적재량 초과'; }
+  else { const why = equipBlocks({ c: new V3(x, y, z), h }); if (why) { ghost.ok = false; ghost.why = why; } }
   ghostMat.color.set(ghost.ok ? 0x3ccf7a : 0xff4d4d); ghostMat.emissive.set(ghost.ok ? 0x115522 : 0x551111);
 }
 
 export function placeGhost() {
+  if (tool.id) { useTool(); return; }
   if (!ghost.obj || !ghost.shown) return;
   if (!ghost.ok) { emit('toast', { msg: '🚫 ' + ghost.why, cls: 'bad' }); return; }
   const it = ctx.items.find(i => i.type === ghost.type && i.state === 'inv'); if (!it) return;
@@ -110,14 +123,17 @@ export function placeGhost() {
 export function pickBack() {
   ray.setFromCamera(pointer.ndc, camera);
   const list = ctx.items.filter(i => i.state === 'loaded').map(i => i.mesh);
-  const hits = ray.intersectObjects(list, true); if (!hits.length) return;
+  const hits = ray.intersectObjects(list, true);
+  if (removeEquipAt(ray, hits.length ? hits[0].distance + .02 : Infinity)) return;   // whichever is nearer: equipment or cargo
+  if (!hits.length) return;
   let o = hits[0].object; while (o && !o.userData.item) o = o.parent; if (!o) return;
-  const it = o.userData.item; removeLocal(it); it.state = 'inv'; it.damage = 0;
+  const it = o.userData.item; detachItem(it); removeLocal(it); it.state = 'inv'; it.damage = 0;
   Snd.play('impactGeneric_light', .8);
   if (!ghost.type) selectType(it.type); else emit('load:changed');
 }
 
 export function unloadAll() {
+  clearEquip();
   for (const it of ctx.items) if (it.state === 'loaded') { removeLocal(it); it.state = 'inv'; }
   if (!ghost.type) selectType(ctx.items[0].type); else emit('load:changed');
 }
@@ -128,6 +144,7 @@ export function unloadAll() {
  */
 export const ROTATIONS = ['yl', 'yr', 'tx', 'tz'];
 export function rotateGhost(k) {
+  if (tool.id) { if (k === 'yl' || k === 'yr') rotateTool(); updateGhost(); return; }
   if (!ghost.obj) return;
   const ax = k === 'yl' || k === 'yr' ? new V3(0, 1, 0) : k === 'tx' ? new V3(1, 0, 0) : new V3(0, 0, 1);
   const ang = k === 'yr' ? -Math.PI / 2 : Math.PI / 2;

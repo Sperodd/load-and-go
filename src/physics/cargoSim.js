@@ -1,5 +1,6 @@
 // One physics step of the cargo: body forces (pitch/roll, mechanics such as
-// wind), contact damage from force events, and fall-off detection.
+// wind, equipment such as straps and pallet springs), contact damage from force
+// events, and fall-off detection.
 import { ctx, DS, DBG } from '../core/ctx.js';
 import { emit } from '../core/events.js';
 import { WRAP } from '../data/progression.js';
@@ -7,6 +8,7 @@ import { save } from '../systems/save.js';
 import { Snd } from '../systems/audio.js';
 import { dropToWorld, removeLocal } from './worlds.js';
 import { cargoPre, cargoForce } from '../mechanics/index.js';
+import { equipStep, detachItem } from '../equipment/index.js';
 
 let lastThud = 0;
 
@@ -24,6 +26,7 @@ export function physStep(dt, driving) {
     b.addForce({ x: 0, y: fy, z: 0 }, true);
     cargoForce(ctx.course, it, b, T);
   }
+  equipStep(dt, driving);   // straps pull, pallet springs push (also while loading)
   P.lw.step(P.eq);
 
   // contact damage: sum force per pair of bodies
@@ -47,8 +50,8 @@ export function physStep(dt, driving) {
   for (const it of items) {
     if (it.state !== 'loaded') continue; const t = it.body.translation();
     if (t.y < -.7 || Math.abs(t.x) > T.w / 2 + 1.5 || Math.abs(t.z) > T.l / 2 + 3) {
-      if (driving) dropToWorld(it);
-      else { removeLocal(it); it.state = 'inv'; emit('item:unloaded', it); }
+      if (driving) { it.state = 'lost'; detachItem(it); dropToWorld(it); }
+      else { detachItem(it); removeLocal(it); it.state = 'inv'; emit('item:unloaded', it); }
     }
   }
 }

@@ -3,7 +3,7 @@ import { ctx } from './core/ctx.js';
 import { $ } from './core/util.js';
 import { Snd } from './systems/audio.js';
 import { canvas } from './render/stage.js';
-import { pointer, placeGhost, pickBack, selectType, unloadAll, rotateGhost } from './game/loading.js';
+import { pointer, placeGhost, pickBack, selectEquip, unloadAll, rotateGhost } from './game/loading.js';
 import { cycleCam } from './game/camera.js';
 import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed } from './game/flow.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
@@ -32,7 +32,7 @@ export function bindInput() {
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if (ctx.state === 'load') {
-      if (k === 'escape') selectType(null);
+      if (k === 'escape') selectEquip(null);       // drops a held item or tool
       else if (ROT_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { rotateGhost(ROT_KEYS[k]); Snd.play('impactGeneric_light', .6); }
     }
     if (ctx.state === 'drive' || ctx.state === 'arrive') {

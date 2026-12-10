@@ -11,8 +11,9 @@ import { buildTruck, setTruckPose } from './world/truck.js';
 import { updateFX } from './world/fx.js';
 import { physStep } from './physics/cargoSim.js';
 import { syncMesh } from './physics/worlds.js';
+import { syncEquip, tool, selectTool, updateTool, useTool } from './equipment/index.js';
 import { driveStep, resetDrive } from './game/drive.js';
-import { updateGhost, placeGhost, selectType, rotateGhost, ghost, pointer } from './game/loading.js';
+import { updateGhost, placeGhost, selectType, selectEquip, rotateGhost, ghost, pointer } from './game/loading.js';
 import { updateCamera, resetCamLook } from './game/camera.js';
 import { goMenu, startContract, depart, showResult, tickArrive } from './game/flow.js';
 import { updateFloaters, floater, updateMoney } from './ui/common.js';
@@ -35,6 +36,7 @@ function simulate(dt) {
   }
   if (n >= MAX_STEPS) acc = 0;
   for (const it of ctx.items) if (it.state === 'loaded' || it.state === 'lost') syncMesh(it);
+  syncEquip();
 }
 
 /** Damage feedback (floating numbers + tint) is batched every 0.35 s. */
@@ -90,13 +92,14 @@ window.__lg = {
       if (ctx.state === 'arrive' && tickArrive(STEP)) break;
     }
     for (const it of ctx.items) if (it.state === 'loaded' || it.state === 'lost') syncMesh(it);
+    syncEquip();
     return {
       state: ctx.state, s: +DS.s.toFixed(1), peakG: +peakG.toFixed(2), peakV: +peakV.toFixed(2), ev: DBG.ev,
       items: ctx.items.filter(i => i.state !== 'inv').map(i => i.type + ':' + (i.state === 'lost' ? 'LOST' : i.broken ? 'BROKEN' : Math.round(i.damage * 100) + '%') + '/' + Math.round(i.maxLoad || 0)).join(' '),
     };
   },
   pos: () => ctx.items.filter(i => i.body && i.state === 'loaded').map(i => { const t = i.body.translation(); return i.type + '@' + [t.x, t.y, t.z].map(v => v.toFixed(2)).join(','); }),
-  settle(sec) { for (let i = 0; i < sec * 60; i++) { ctx.physics.lw.gravity = { x: 0, y: -G, z: 0 }; physStep(STEP, false); } for (const it of ctx.items) syncMesh(it); },
+  settle(sec) { for (let i = 0; i < sec * 60; i++) { ctx.physics.lw.gravity = { x: 0, y: -G, z: 0 }; physStep(STEP, false); } for (const it of ctx.items) syncMesh(it); syncEquip(); },
   place(type, x, z, rots = '') {
     selectType(type);
     for (const r of rots.split(',').filter(Boolean)) rotateGhost(r);
@@ -105,8 +108,26 @@ window.__lg = {
     pointer.ndc.set(v.x, v.y); pointer.onCanvas = true; updateGhost();
     const ok = ghost.ok, why = ghost.why; placeGhost(); return ok ? 'ok' : why;
   },
-  showResult,
-  /** Render one frame synchronously (rAF is paused while the tab is hidden). */
+  /**
+   * Use equipment like a player would. Floor tools: equip('divider', x, z, rot).
+   * Item tools: equip('strap', item, null, rot) with a loaded item (or its type). Returns 'ok' or the reason.
+   */
+  equip(id, a, b, rot = 0) {
+    selectEquip(id); if (!tool.id) return '재고 없음';
+    tool.rot = rot;
+    const it = typeof a === 'string' ? ctx.items.find(i => i.type === a && i.state === 'loaded') : a;
+    let target;
+    if (it && typeof it === 'object') { const t = it.body.translation(); target = new V3(t.x, t.y, t.z); } else target = new V3(a, 0, b);
+    camera.updateMatrixWorld();
+    const v = ctx.truck.cargoRoot.localToWorld(target).project(camera);
+    pointer.ndc.set(v.x, v.y); pointer.onCanvas = true;
+    const ray = new THREE.Raycaster(); ray.setFromCamera(pointer.ndc, camera); updateTool(ray, true);
+    const plan = tool.plan; if (!plan) { selectTool(null); return '대상 없음'; }
+    if (it && plan.item && plan.item !== it) { selectTool(null); return '다른 짐이 가려요'; }
+    const why = plan.ok ? 'ok' : plan.why; useTool(); selectEquip(null); return why;
+  },
+  equipList: () => ctx.equip.map(e => e.id + (e.item ? ':' + e.item.type : '') + (e.maxTension ? '/' + Math.round(e.maxTension) + 'N' : '')),
+  showResult,  /** Render one frame synchronously (rAF is paused while the tab is hidden). */
   frame(dt = 1 / 60) { last = performance.now() - dt * 1000; tick(performance.now()); },
   /** Render the 3D view at w×h and POST it as JPEG to a local dev receiver. */
   async shot(name = 'shot.jpg', w = 1280, h = 720, url = 'http://127.0.0.1:8766/') {

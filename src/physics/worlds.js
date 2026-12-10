@@ -25,7 +25,7 @@ export function createLocalWorld() {
   P.eq = new RAPIER.EventQueue(true); P.colOwner = new Map();
   const T = ctx.truck.spec, hw = T.w / 2, hl = T.l / 2;
   const fr = MAT[save.upg.mat] * bedFriction(ctx.course);
-  const fb = lw.createRigidBody(RAPIER.RigidBodyDesc.fixed());
+  const fb = P.bed = lw.createRigidBody(RAPIER.RigidBodyDesc.fixed()); P.bedFriction = fr;   // equipment (dividers, pallets) attaches to the bed body
   const add = (hx, hy, hz, x, y, z) => lw.createCollider(RAPIER.ColliderDesc.cuboid(hx, hy, hz).setTranslation(x, y, z).setFriction(fr).setRestitution(.05), fb);
   add(hw + .1, .1, hl + .1, 0, -.1, 0);                                         // floor
   add(.04, T.railH / 2, hl + .08, hw + .04, T.railH / 2, 0);                    // side rails

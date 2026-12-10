@@ -10,7 +10,8 @@ export const ctx = {
   courseG: null,      // THREE.Group holding the course scenery
   truck: null,        // { spec, group, body, cargoRoot, bedFloor, wheels }
   items: [],          // cargo items of the current contract
-  physics: { lw: null, eq: null, fw: null, colOwner: new Map(), solverIt: 1 },
+  equip: [],          // equipment pieces in the truck bed (see equipment/index.js)
+  physics: { lw: null, eq: null, fw: null, bed: null, bedFriction: 1, colOwner: new Map(), solverIt: 1 },
   simSpeed: 1,
   camMode: 0,
 };

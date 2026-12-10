@@ -11,18 +11,28 @@ import { buildCourse } from '../world/course.js';
 import { buildTruck, setTruckPose } from '../world/truck.js';
 import { createLocalWorld, createFallenWorld } from '../physics/worlds.js';
 import { prepareProfile, resetDrive } from './drive.js';
-import { makeItems, clearItems, selectType, ghost } from './loading.js';
+import { makeItems, clearItems, selectType, selectEquip, ghost } from './loading.js';
+import { equipCost, usedCount, EQUIP_BY_ID } from '../equipment/index.js';
 import { resetCamLook } from './camera.js';
 import { settle } from './settlement.js';
 import { showScreen, updateMoney, toast, floater, confirmBox, hideConfirm } from '../ui/common.js';
 import { renderContracts, renderGarage } from '../ui/menu.js';
-import { renderInv, renderLoadStats, renderGhostInfo } from '../ui/loadHud.js';
+import { renderInv, renderLoadStats, renderGhostInfo, guideDone } from '../ui/loadHud.js';
 import { buildRouteBar, renderCargo } from '../ui/driveHud.js';
 import { renderResult } from '../ui/result.js';
 
 // ---- simulation → UI wiring
-export function refreshLoadUI() { renderInv(pickType); renderLoadStats(); renderGhostInfo(); }
+export function refreshLoadUI() { renderInv(pickType, pickEquip); renderLoadStats(); renderGhostInfo(); guideCheer(); }
 function pickType(t) { Snd.click(); selectType(t); }
+function pickEquip(id) { Snd.click(); selectEquip(id); }
+
+/** One cheer when the contract's equipment checklist is completed. */
+let guideCheered = true;
+function guideCheer() {
+  if (ctx.state !== 'load' || !CONTRACTS[ctx.curIdx].guide) return;
+  if (!guideDone()) guideCheered = false;
+  else if (!guideCheered) { guideCheered = true; toast('✅ 장비 사용법을 모두 익혔어요! 이제 출발해 보세요', 'good'); }
+}
 
 on('load:changed', refreshLoadUI);
 on('toast', ({ msg, cls }) => toast(msg, cls));
@@ -30,6 +40,7 @@ on('item:lost', it => { toast(`${it.def.emoji} ${it.def.name} 낙하!`, 'bad'); 
 on('item:unloaded', it => { toast(`${it.def.emoji} ${it.def.name}이(가) 떨어져서 다시 내렸어요`, 'warn'); refreshLoadUI(); });
 on('item:broken', it => { tintItem(it); floater(it, '💥 파손!'); toast(`💥 ${it.def.name} 파손!`, 'bad'); Snd.play(it.def.snd.brk); });
 on('drive:warn', msg => { toast(msg, 'warn'); Snd.warn(); });
+on('equip:broken', ({ tool }) => { toast(`💥 ${tool.emoji} ${tool.name}이(가) 끊어졌어요!`, 'bad'); Snd.play('impactPunch_heavy'); });
 on('drive:arrive', () => toast('🏁 도착! 짐 상태를 확인하는 중…', 'good'));
 
 // ---- screens
@@ -71,6 +82,11 @@ export async function depart() {
   const items = ctx.items, loaded = items.filter(i => i.state === 'loaded');
   if (!loaded.length) { toast('🚫 짐을 하나 이상 실어 주세요', 'bad'); return; }
   const miss = items.filter(i => i.required && i.state !== 'loaded');
+  const guide = (CONTRACTS[ctx.curIdx].guide || []).filter(g => !usedCount(g.tool));
+  if (guide.length) {
+    const ok = await confirmBox('아직 안 써 본 장비가 있어요', `이 계약은 새 장비를 익히는 곳이에요: ${guide.map(g => EQUIP_BY_ID[g.tool].emoji + ' ' + EQUIP_BY_ID[g.tool].name).join(', ')}<br>장비 없이 출발하면 짐이 크게 상할 수 있어요.`);
+    if (!ok) return;
+  }
   if (miss.length) {
     const ok = await confirmBox('필수 화물이 남아 있어요', `${miss.map(i => i.def.emoji + ' ' + i.def.name).join(', ')}<br>필수 화물을 빼고 출발하면 <b>계약 실패</b>로 계약금을 받지 못합니다.`);
     if (!ok) return;
@@ -90,7 +106,7 @@ export function cycleSimSpeed() { setSimSpeed(ctx.simSpeed === 1 ? 2 : ctx.simSp
 
 export function showResult() {
   ctx.state = 'result'; Snd.engine(false, 0, 0);
-  const c = CONTRACTS[ctx.curIdx], r = settle(ctx.curIdx, ctx.items);
+  const c = CONTRACTS[ctx.curIdx], r = settle(ctx.curIdx, ctx.items, equipCost());
   save.money += r.total; if (r.reqOK) save.cleared[c.id] = true; save.best[c.id] = Math.max(save.best[c.id] || 0, r.stars);
   persist(); updateMoney();
   const nextUnlocked = r.reqOK && ctx.curIdx < CONTRACTS.length - 1;

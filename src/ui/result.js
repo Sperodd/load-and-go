@@ -19,7 +19,7 @@ export function renderResult(r, nextUnlocked, handlers) {
   $('#resultBody').innerHTML = `<div class="rhead"><h2 class="${r.reqOK ? 'ok' : 'bad'}">${r.reqOK ? '배송 성공!' : '계약 실패'}</h2>
     <div class="rs">${'★'.repeat(r.stars)}${'☆'.repeat(3 - r.stars)}</div><p>${msg}</p></div>
     <table><tr><th>화물</th><th>상태</th><th class="r">운송료</th><th class="r">배상금</th></tr>${rows}</table>
-    <div class="sum"><span>계약금 ${r.reqOK ? '' : '(실패: 지급 안 됨)'}</span><b>${fmt(r.base)}</b><span>운송료 합계</span><b>+${fmt(r.fees)}</b><span>파손·분실 배상</span><b class="bad">-${fmt(r.comp)}</b>
+    <div class="sum"><span>계약금 ${r.reqOK ? '' : '(실패: 지급 안 됨)'}</span><b>${fmt(r.base)}</b><span>운송료 합계</span><b>+${fmt(r.fees)}</b><span>파손·분실 배상</span><b class="bad">-${fmt(r.comp)}</b>${r.equip ? `<span>🧰 장비 대여료</span><b class="bad">-${fmt(r.equip)}</b>` : ''}
     <span class="tot">최종 수익</span><b class="tot ${r.total >= 0 ? 'ok' : 'bad'}">${r.total >= 0 ? '+' : ''}${fmt(r.total)}</b></div>
     <div class="rbtns"><button id="rRetry">↺ 다시 하기</button><button id="rGarage">🔧 차고</button><button id="rMenu" class="primary">${nextUnlocked ? '다음 계약 보기 →' : '계약 게시판 →'}</button></div>`;
   $('#rRetry').onclick = handlers.retry;
