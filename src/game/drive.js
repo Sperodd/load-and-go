@@ -8,7 +8,7 @@ import { save } from '../systems/save.js';
 import { tanAt } from '../world/roadFrame.js';
 import { setTruckPose } from '../world/truck.js';
 import { physStep } from '../physics/cargoSim.js';
-import { speedLimit, brakeLimit, roadInput, truckAccel, onDrive } from '../mechanics/index.js';
+import { speedLimit, brakeLimit, roadInput, truckAccel, onDrive, laneShift } from '../mechanics/index.js';
 
 /** Precompute target speed per metre from curvature, mechanics (bumps, rough, ...) and accel limits. */
 export function prepareProfile() {
@@ -76,6 +76,8 @@ export function driveStep(dt) {
   DS.aLong = aLong;
   const Tn = tanAt(s), k = tanAt(s + 1.5).sub(tanAt(s - 1.5)).multiplyScalar(1 / 3);
   const aW = Tn.clone().multiplyScalar(aLong).addScaledVector(k, v * v);
+  const ys = (laneShift(C, s + 1) - 2 * laneShift(C, s) + laneShift(C, s - 1));   // lane change: sideways acceleration v²·y''
+  if (ys) aW.add(new V3(Tn.z, 0, -Tn.x).normalize().multiplyScalar(v * v * ys));
   truckAccel(C, s, v, DS.t, aW);
   DS.aF.lerp(aW, 1 - Math.exp(-dt / .1));
   suspStep(dt);

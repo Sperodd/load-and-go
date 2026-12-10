@@ -15,6 +15,8 @@ export default {
   //   amp     hill noise height (m)          freq    noise frequency (1/m)
   //   slopeW  embankment width beyond the shoulder (m)
   //   follow  terrain follows the road height   base  far-field height (null = mean road height)
+  //   drop    optional { side, to, w }: ground on that side of the road (1 left, -1 right) falls to
+  //           height `to` within w metres (sea cliffs)
   //   cols    a / b grass mix, dirt near the road, rock on steep slopes (+ wet / under for beaches)
   terrain: { amp: .25, freq: 1 / 30, slopeW: 6, follow: false, base: 0, cols: { a: 0x6f9e4f, b: 0x8bb35e, dirt: 0x8c7b5c, rock: 0x8a8578 } },
 
@@ -36,15 +38,22 @@ export default {
   // ---- scenery beyond the road (world/scenery.js); chances are per scatter spot, checked in this order
   //   blocks     { chance, colors }        office blocks with window texture (not near start / finish)
   //              + style: 'shops', awnings, maxH → brick shop houses with awnings and signs instead
+  //              + style: 'glass' (glass towers) or 'neon' (glass towers and neon-sign towers), tall: height factor
   //   houses     { chance, walls, roofs }  small houses with pyramid roofs
   //   rocks      { chance, color }
+  //   props      [{ kind, chance, near, far }]   scattered props from src/world/sceneryProps.js
+  //              (bale, teaRow, cactus, spire, pipes, cone, snowfence, stoneLantern); near / far: only
+  //              closer / further than this from the road. teaGreen, spireColor tint tea rows / spires
   //   trees      { palm: true, greens, clump }  or  { broadleaf, conifer, coniferAbove, snowCaps }
   //              a tree is a conifer when its random value (0..1) > coniferAbove (1 = never, -1 = always)
   //              clump: share of palms that get 1–2 smaller palms beside them
+  //              chance: share of free spots that get a tree (default all) · fruit: colours of fruit on broadleaf crowns
   //   shrubs     { kind: 'bush' | 'fern', greens, density, atTrees, grass }   undergrowth (optional)
   //              density: shrubs per 3 m of road, atTrees: share of trees with a shrub at their foot,
   //              grass: colour of beach-grass tufts (optional)
-  //   landmarks  [{ kind, at, side, dist, clear }]   one-off structures from src/world/landmarks.js (ferris, clocktower, cafe)
+  //   landmarks  [{ kind, at, side, dist, clear, ...options }]   one-off structures from src/world/landmarks.js
+  //              (ferris, clocktower, cafe) and landmarksMore.js (overpass, tower, datacenter, station, barn,
+  //              pagoda, temple, aquarium, neonTower, crane, siteFrame, resort, tanks, turbine, lodge, lighthouse, pavilion)
   //              at 0..1 along the route or 'finish' (replaces the client house), dist m beyond the shoulder, clear m kept free
   //   mountains  { cols: { foot, rock, snow }, far: { height, snowLine }, near: { height, snowLine } | null }
   scenery: {

@@ -12,7 +12,7 @@ import { buildTerrain } from './terrain.js';
 import { buildRoad } from './road.js';
 import { buildRoadside } from './roadside.js';
 import { buildScenery, sceneryCenter } from './scenery.js';
-import { setSnow } from './fx.js';
+import { setSnow, setRain, setNight } from './fx.js';
 import { parseMechanics, checkContracts } from '../mechanics/index.js';
 
 checkContracts(CONTRACTS);   // One Map = One Mechanic (docs/DEVELOPMENT.md)
@@ -74,7 +74,7 @@ export function buildCourse(idx) {
   buildScenery(C, props, rng);
 
   C.trimesh = mergeTrimesh([terrain.trimesh, ...road.solids.map(g => ({ v: g.attributes.position.array, i: g.index.array }))]);
-  setSnow(!!TH.snow);
+  setSnow(!!TH.snow); setRain(!!TH.rain); setNight(!!TH.night);
 }
 
 /** Per-frame course animation (sea swell, landmarks such as a turning Ferris wheel). */

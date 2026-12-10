@@ -1,0 +1,27 @@
+// 🌧 Rainy night: a downtown street at night in the rain. Neon towers and lit
+// glass, glossy wet asphalt reflecting the lamps, pools of lamplight and the
+// truck's headlights; the aquarium shop glows at the finish. Puddles are the
+// `rain` mechanic. Field reference: city.js.
+export default {
+  id: 'rainnight', tag: '🌧 비 오는 밤거리',
+
+  top: 0x0b1226, bot: 0x26304a, fog: [30, 260], sun: .35, sunColor: 0x8fa8d8, hemi: [0x5a6a90, 0x1a1d24, .7],
+  rain: true, night: true,
+
+  terrain: { amp: .2, freq: 1 / 30, slopeW: 6, follow: false, base: 0, cols: { a: 0x3a4a38, b: 0x46543f, dirt: 0x4a4640, rock: 0x55524c } },
+
+  road: { tex: 'asphalt', tint: 0x9aa0aa, wet: true, shoulder: { kind: 'sidewalk', tint: 0x8a8f98 } },
+
+  roadside: { lamps: true },
+
+  scenery: {
+    blocks: { chance: .6, style: 'neon', tall: 1.5, colors: [0x3a4050] },
+    rocks: { chance: .01, color: 0x55524c },
+    trees: { broadleaf: [0x2f5a32, 0x284e2c, 0x35623a], conifer: [0x1f3f2a], coniferAbove: 1, chance: .35 },
+    landmarks: [
+      { kind: 'neonTower', at: .4, side: 1, dist: 22, clear: 12, h: 42, seed: 11 },
+      { kind: 'aquarium', at: 'finish', dist: 14, clear: 14 },
+    ],
+    mountains: { cols: { foot: 0x1d2333, rock: 0x252c3e, snow: 0x3a4258 }, far: { height: 120, snowLine: 2 }, near: null },
+  },
+};

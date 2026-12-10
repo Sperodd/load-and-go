@@ -5,7 +5,7 @@ import { canvasTex, registerTex } from './textures.js';
 const rnd = (a, b) => a + Math.random() * (b - a);
 
 /** Soft blotches, drawn three times vertically so the tile wraps along V. */
-function blotches(g, w, h, n, rMin, rMax, cols) {
+export function blotches(g, w, h, n, rMin, rMax, cols) {
   for (let i = 0; i < n; i++) {
     const x = Math.random() * w, y = Math.random() * h, r = rnd(rMin, rMax), c = cols[i % cols.length];
     for (const oy of [-h, 0, h]) for (const ox of [-w, 0, w]) {
@@ -15,7 +15,7 @@ function blotches(g, w, h, n, rMin, rMax, cols) {
     }
   }
 }
-function grain(g, w, h, n, a, size = 1.6) {
+export function grain(g, w, h, n, a, size = 1.6) {
   for (let i = 0; i < n; i++) {
     const v = Math.random() < .5 ? 0 : 255; g.fillStyle = `rgba(${v},${v},${v},${Math.random() * a})`;
     g.fillRect(Math.random() * w, Math.random() * h, size, size);
@@ -150,7 +150,7 @@ function patches(cols, st) {
   }, true);
 }
 
-function warnSign(icon, label) {
+export function warnSign(icon, label) {
   return canvasTex(256, 300, (g, w) => {
     g.fillStyle = '#c4161c'; g.beginPath(); g.moveTo(w / 2, 6); g.lineTo(w - 6, 222); g.lineTo(6, 222); g.closePath(); g.fill();
     g.fillStyle = '#ffd21f'; g.beginPath(); g.moveTo(w / 2, 36); g.lineTo(w - 32, 206); g.lineTo(32, 206); g.closePath(); g.fill();

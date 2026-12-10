@@ -17,6 +17,7 @@ import { save } from '../systems/save.js';
 import { scene } from '../render/stage.js';
 import { mat, getTex, disposeObj } from '../render/textures.js';
 import { roadSample, LANE } from './roadFrame.js';
+import { laneShift } from '../mechanics/index.js';
 
 export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 0x3b4048, chassis: 0x24272c, rail: 0xdfe3e8, railCap: 0xff8a1f };
 
@@ -275,11 +276,16 @@ function buildWheel(R, dual, sd, M) {
 // ---------------------------------------------------------------- pose
 const _mb = new THREE.Matrix4();
 /** Place the truck at arc length s, applying suspension heave / pitch / roll. */
+const _qy = new THREE.Quaternion(), _up = new V3(0, 1, 0);
 export function setTruckPose(s) {
   const { group, body, wheels, spec } = ctx.truck;
   const { p, t } = roadSample(s); const fwd = t.clone().normalize();
   const left = new V3(0, 1, 0).cross(fwd).normalize(); const up = fwd.clone().cross(left).normalize();
-  _mb.makeBasis(left, up, fwd); DS.quat.setFromRotationMatrix(_mb); p.addScaledVector(left, -LANE); DS.pos.copy(p);
+  _mb.makeBasis(left, up, fwd); DS.quat.setFromRotationMatrix(_mb);
+  // lane changes (road works): shift sideways and turn along the new path
+  const C = ctx.course, y = C ? laneShift(C, s) : 0, dy = C ? laneShift(C, s + .5) - laneShift(C, s - .5) : 0;
+  if (dy) DS.quat.multiply(_qy.setFromAxisAngle(_up, Math.atan(dy)));
+  p.addScaledVector(left, -LANE + y); DS.pos.copy(p);
   group.position.copy(p); group.quaternion.copy(DS.quat);
   body.position.y = DS.heave; body.rotation.set(-DS.pitch, 0, DS.roll);
   // wheels follow the road input under them; travel relative to the sprung body is

@@ -5,8 +5,12 @@ import * as THREE from 'three';
 import { V3, rngOf } from '../core/util.js';
 import { mat, getTex, textTex } from '../render/textures.js';
 import { ROAD_R, ROAD_S, frameAt, placeOnRoad } from './roadFrame.js';
-import { LANDMARKS, shopHouse } from './landmarks.js';
-import { broadleafGeo, broadleafTrunkGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, PALM_H, PALM_BEND, bushGeo, fernGeo, grassTuftGeo, rockGeo, cloudGeo, mountainRing } from './props.js';
+import { LANDMARKS as TOWN, shopHouse } from './landmarks.js';
+import { MORE_LANDMARKS, glassTower, neonTower } from './landmarksMore.js';
+import { SCATTER } from './sceneryProps.js';
+
+const LANDMARKS = { ...TOWN, ...MORE_LANDMARKS };
+import { broadleafGeo, broadleafTrunkGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, PALM_H, PALM_BEND, bushGeo, fernGeo, grassTuftGeo, rockGeo, cloudGeo, mountainRing, fruitGeo } from './props.js';
 
 const RS = ROAD_R + ROAD_S;
 
@@ -37,7 +41,7 @@ export function buildScenery(C, group, rng) {
 
   // ---- landmarks from the theme (src/world/landmarks.js), facing the road; scatter keeps clear of them
   //   { kind, at: 0..1 along the route | 'finish' (replaces the client house), side: 1 left / -1 right, dist: m beyond the shoulder, clear: m }
-  const clear = [];
+  const clear = [...(C.keepOut || [])];   // mechanics' keep-out circles (rail tracks, ...) + landmarks below
   for (const l of LM) {
     const g = LANDMARKS[l.kind](l), s = l.at === 'finish' ? C.L + 2 : l.at * C.L, side = l.at === 'finish' ? -1 : l.side;
     placeOnRoad(g, s, side * (RS + l.dist), 0, side > 0 ? -Math.PI / 2 : Math.PI / 2);
@@ -47,7 +51,7 @@ export function buildScenery(C, group, rng) {
   const inClear = (x, z) => clear.some(([cx, cz, r]) => Math.hypot(x - cx, z - cz) < r);
 
   // ---- scatter
-  const crowns = [], rocks = [];
+  const crowns = [], rocks = [], spots = {};   // spots: scattered props by kind (theme scenery.props)
   const pick = list => list.length > 1 ? list[Math.floor(rng() * list.length)] : list[0];   // single choice uses no random number
   const addTree = (x, z, y, sc) => crowns.push([x, y, z, sc, rng()]);
   const N = Math.floor(C.L / 3);
@@ -68,6 +72,12 @@ export function buildScenery(C, group, rng) {
         g.position.set(x, y, z); g.rotation.y = Math.atan2(f.th.x, f.th.z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(g);
         continue;
       }
+      if (SC.blocks.style === 'glass' || SC.blocks.style === 'neon') {   // glass towers (night: lit windows, neon signs)
+        const seed = Math.floor(rng() * 1e6), hh = h * (SC.blocks.tall ?? 1.6);
+        const g = SC.blocks.style === 'neon' && seed % 3 === 0 ? neonTower({ h: hh, seed }) : glassTower({ h: hh, w, d, seed: seed % 7, lit: TH.night ? .45 : .12 });
+        g.position.set(x, y, z); g.rotation.y = Math.atan2(f.th.x, f.th.z) + (side > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(g);
+        continue;
+      }
       const tx = getTex('windows').clone(); tx.needsUpdate = true; tx.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
       const m = new THREE.Mesh(new THREE.BoxGeometry(w, h + 3, d), new THREE.MeshStandardMaterial({ map: tx, color: pick(SC.blocks.colors), roughness: .85 }));
       m.position.set(x, y + (h + 3) / 2 - 3, z); m.rotation.y = Math.atan2(f.th.x, f.th.z); m.castShadow = m.receiveShadow = true; group.add(m);
@@ -80,6 +90,11 @@ export function buildScenery(C, group, rng) {
       hh.add(wall, roof); hh.position.set(x, y, z); hh.rotation.y = rng() * 6; group.add(hh); continue;
     }
     if (rng() < SC.rocks.chance) { rocks.push([x, y, z, .5 + rng() * 1.4, rng()]); continue; }
+    if (SC.props) {                                       // only themes with props draw these random numbers
+      const p = SC.props.find(pp => rng() < pp.chance && (!pp.near || dist < pp.near) && (!pp.far || dist > pp.far));
+      if (p) { (spots[p.kind] ||= []).push([x, y, z, rng(), Math.atan2(f.th.x, f.th.z)]); continue; }
+    }
+    if (SC.trees.chance != null && rng() > SC.trees.chance) continue;
     addTree(x, z, y, .7 + rng() * .7);
   }
 
@@ -129,6 +144,7 @@ export function buildScenery(C, group, rng) {
       const isCon = c => c[4] > TR.coniferAbove;
       const broad = list.filter(c => !isCon(c)), con = list.filter(isCon);
       instanced(broadleafGeo(k + 1), leafM, broad, atBase, c => col.set(greens[Math.floor(c[4] * greens.length)]).offsetHSL(0, 0, (c[4] * 13 % 1 - .5) * .06));
+      if (TR.fruit) instanced(fruitGeo(k + 1), mat(0xffffff, .5), broad, atBase, c => col.set(TR.fruit[Math.floor(c[4] * 7 % 1 * TR.fruit.length)]));
       instanced(coniferGeo(k + 1), leafM, con, atBase, c => col.set(conGreens[Math.floor(c[4] * conGreens.length)]));
       if (TR.snowCaps) instanced(coniferSnowGeo(), mat(0xf6f9ff, .8), con, atBase);
     }
@@ -156,6 +172,16 @@ export function buildScenery(C, group, rng) {
       }
       instanced(grassTuftGeo(1), frondM, tufts, atBase, c => col.set(SH.grass).offsetHSL(0, 0, (c[4] - .5) * .12));
     }
+  }
+
+  // ---- scattered props (bales, tea rows, cacti, rock spires, ...)
+  for (let [kind, list] of Object.entries(spots)) {
+    const K = SCATTER[kind]; if (!K) { console.warn('unknown scenery prop', kind); continue; }
+    if (K.rows) list = list.flatMap(([x, , z, r, h]) => Array.from({ length: K.rows }, (_, k) => {   // a field of parallel rows
+      const o = (k - (K.rows - 1) / 2) * K.gap, xx = x + Math.cos(h) * o, zz = z - Math.sin(h) * o;
+      return nearRoad(xx, zz, RS + 2) ? null : [xx, H(xx, zz), zz, (r + k * .37) % 1, h];
+    }).filter(Boolean));
+    instanced(K.geo(), K.mat(), list, sp => K.place(dummy, sp), K.color ? sp => K.color(sp, SC) : null);
   }
 
   instanced(rockGeo(3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, flatShading: true }), rocks,

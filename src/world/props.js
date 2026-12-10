@@ -56,6 +56,16 @@ export function broadleafGeo(seed = 1) {
   return shade(geo, 2, 5.4, .62, 1.05, 0, 0, 2.2);
 }
 
+/** Fruit dotted over a broadleaf crown (apples, persimmons): small balls just outside the crown surface. */
+export function fruitGeo(seed = 1) {
+  const r = rngOf(seed * 31 + 7), parts = [];
+  for (let k = 0; k < 16; k++) {
+    const a = r() * Math.PI * 2, y = 2.6 + r() * 1.8, rad = 1.75 - Math.abs(y - 3.5) * .35;
+    parts.push(new THREE.IcosahedronGeometry(.13, 0).translate(Math.cos(a) * rad, y, Math.sin(a) * rad));
+  }
+  return mergeGeometries(parts.map(clean));
+}
+
 /** Broadleaf trunk with two forked branches reaching into the crown. */
 export function broadleafTrunkGeo(h = 2.4) {
   const trunk = new THREE.CylinderGeometry(.13, .24, h, 7).translate(0, h / 2, 0);

@@ -3,7 +3,7 @@
 // Mechanic signs and props (bump / rough / wind warnings, wind socks, crosswalk
 // signs) are built by their own files in src/mechanics/.
 import * as THREE from 'three';
-import { mat, getTex } from '../render/textures.js';
+import { mat, getTex, canvasTex } from '../render/textures.js';
 import '../render/envTextures.js';
 import { ROAD_R, ROAD_S, placeOnRoad, frameAt, groundAt } from './roadFrame.js';
 import { buildRoadsideMechanics, mechData } from '../mechanics/index.js';
@@ -32,21 +32,33 @@ export function buildRoadside(C, group) {
   // curves are road geometry, not a mechanic
   for (const c of C.curveWarn || []) sign(c - 32, -1, 'warnCurve', .85, 1);
 
-  buildRoadsideMechanics(C, { sign, group, postM, RS });
+  C.keepOut = [];
+  const keepOut = (x, z, r) => C.keepOut.push([x, z, r]);   // scenery stays out of these circles (rail tracks, ...)
+  buildRoadsideMechanics(C, { sign, group, postM, RS, keepOut });
 
-  if (RSD.lamps) streetLamps(C, group, darkM, RSD.lamps.style);
+  if (RSD.lamps) streetLamps(C, group, darkM, RSD.lamps.style, C.TH.night);
   if (RSD.bunting) buntings(C, group, RSD.bunting);
   if (RSD.guardrail) guardrails(C, group, RSD.guardrail);
   if (RSD.delineators) delineators(C, group);
 }
 
 /** Street lamps on the sidewalk, alternating sides. style 'classic' = cast-iron posts with a globe, in pairs. */
-function streetLamps(C, group, poleM, style) {
+function streetLamps(C, group, poleM, style, night) {
   const headM = mat(0xfff6d8, .3, 0, 0xfff0c0), capM = mat(0x2d3238, .5, .5);
+  if (night) headM.emissiveIntensity = 4;
+  /** Night: a warm pool of light on the ground under the lamp head and a soft halo round it. */
+  const glow = night ? glowMats() : null;
+  const pool = (g, head) => {
+    if (!night) return;
+    g.updateMatrixWorld(true); const p = g.localToWorld(head.clone());
+    const disc = new THREE.Mesh(new THREE.CircleGeometry(5.5, 24).rotateX(-Math.PI / 2), glow.pool);
+    disc.position.set(p.x, g.position.y - C.sidewalkH + .02, p.z); disc.userData.noOcclude = true; group.add(disc);   // lamps stand on the sidewalk
+    const halo = new THREE.Sprite(glow.halo); halo.position.copy(p); halo.scale.setScalar(2.6); group.add(halo);
+  };
   for (let s = 10, k = 0; s < C.L; s += 22, k++) {
     if ((mechData(C, 'crosswalk') || []).some(c => Math.abs(s - c - 2) < 6)) continue;   // keep crossings clear
     if (style === 'classic') {
-      for (const sd of [1, -1]) { const g = classicLamp(); placeOnRoad(g, s, sd * (RS - .45)); group.add(g); }
+      for (const sd of [1, -1]) { const g = classicLamp(); placeOnRoad(g, s, sd * (RS - .45)); group.add(g); pool(g, new THREE.Vector3(0, 4.85, 0)); }
       continue;
     }
     const sd = k % 2 ? 1 : -1, g = new THREE.Group();
@@ -56,8 +68,21 @@ function streetLamps(C, group, poleM, style) {
     const head = new THREE.Mesh(new THREE.BoxGeometry(.34, .1, .62), capM); head.position.set(0, 6.2, 1.75);
     const lens = new THREE.Mesh(new THREE.BoxGeometry(.28, .02, .5), headM); lens.position.set(0, 6.14, 1.75);
     g.add(p, base, arm, head, lens);
-    placeOnRoad(g, s, sd * (RS - .45), 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(g);
+    placeOnRoad(g, s, sd * (RS - .45), 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(g); pool(g, new THREE.Vector3(0, 6.14, 1.75));
   }
+}
+/** Soft radial glow materials for night lamps (made once). */
+let glowCache = null;
+function glowMats() {
+  if (glowCache) return glowCache;
+  const map = canvasTex(128, 128, (g, w) => {
+    const gr = g.createRadialGradient(w / 2, w / 2, 0, w / 2, w / 2, w / 2); gr.addColorStop(0, 'rgba(255,255,255,1)'); gr.addColorStop(.35, 'rgba(255,255,255,.45)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+    g.fillStyle = gr; g.fillRect(0, 0, w, w);
+  });
+  return glowCache = {
+    pool: new THREE.MeshBasicMaterial({ map, color: 0xffc070, transparent: true, opacity: .35, blending: THREE.AdditiveBlending, depthWrite: false, polygonOffset: true, polygonOffsetFactor: -4, polygonOffsetUnits: -4 }),
+    halo: new THREE.SpriteMaterial({ map, color: 0xffd8a0, transparent: true, opacity: .75, blending: THREE.AdditiveBlending, depthWrite: false }),
+  };
 }
 
 /** Continuous W-beam guardrail with posts, both sides. */

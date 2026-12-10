@@ -15,6 +15,8 @@ import { makeItems, clearItems, selectType, selectEquip, ghost } from './loading
 import { equipCost, usedCount, EQUIP_BY_ID } from '../equipment/index.js';
 import { resetCamLook } from './camera.js';
 import { settle } from './settlement.js';
+import { isUnlocked } from './unlock.js';
+import { departChecks } from '../mechanics/index.js';
 import { showScreen, updateMoney, toast, floater, confirmBox, hideConfirm } from '../ui/common.js';
 import { renderContracts, renderGarage } from '../ui/menu.js';
 import { renderInv, renderLoadStats, renderGhostInfo, guideDone } from '../ui/loadHud.js';
@@ -87,13 +89,17 @@ export async function depart() {
     const ok = await confirmBox('아직 안 써 본 장비가 있어요', `이 계약은 새 장비를 익히는 곳이에요: ${guide.map(g => EQUIP_BY_ID[g.tool].emoji + ' ' + EQUIP_BY_ID[g.tool].name).join(', ')}<br>장비 없이 출발하면 짐이 크게 상할 수 있어요.`);
     if (!ok) return;
   }
+  for (const w of departChecks(ctx.course, items, ctx.truck.spec)) {
+    const ok = await confirmBox(w.title, w.text);
+    if (!ok) return;
+  }
   if (miss.length) {
     const ok = await confirmBox('필수 화물이 남아 있어요', `${miss.map(i => i.def.emoji + ' ' + i.def.name).join(', ')}<br>필수 화물을 빼고 출발하면 <b>계약 실패</b>로 계약금을 받지 못합니다.`);
     if (!ok) return;
   }
   selectType(null); controls.enabled = false;
   resetDrive(); ctx.state = 'drive'; setSimSpeed(1);
-  for (const it of items) if (it.state === 'loaded') { it.damage = 0; it.pend = 0; }
+  for (const it of items) if (it.state === 'loaded') { it.damage = 0; it.pend = 0; it.slosh = null; }
   showScreen('#driveUI'); buildRouteBar(); renderCargo();
   resetCamLook(ctx.truck.group.position); Snd.init(); Snd.tone(330, .12, 'square', .07); Snd.tone(440, .2, 'square', .07, .12);
   toast('🚚 출발!', 'good');
@@ -116,7 +122,7 @@ export function showResult() {
   const c = CONTRACTS[ctx.curIdx], r = settle(ctx.curIdx, ctx.items, equipCost());
   save.money += r.total; if (r.reqOK) save.cleared[c.id] = true; save.best[c.id] = Math.max(save.best[c.id] || 0, r.stars);
   persist(); updateMoney();
-  const nextUnlocked = r.reqOK && ctx.curIdx < CONTRACTS.length - 1;
+  const nextUnlocked = ctx.curIdx < CONTRACTS.length - 1 && isUnlocked(ctx.curIdx + 1);
   renderResult(r, nextUnlocked, {
     retry: () => { Snd.click(); startContract(ctx.curIdx); },
     garage: () => { Snd.click(); goGarage(); },

@@ -6,7 +6,7 @@
 import * as THREE from 'three';
 import { getTex } from '../render/textures.js';
 import '../render/envTextures.js';
-import { ROAD_R, ROAD_S, buildStrip } from './roadFrame.js';
+import { ROAD_R, ROAD_S, buildStrip, frameAt } from './roadFrame.js';
 import { VERGE } from './terrain.js';
 import { asphaltHoles, markingCuts, buildRoadMechanics } from '../mechanics/index.js';
 
@@ -39,7 +39,9 @@ export function buildRoad(C, group) {
 
   // ---- asphalt (u spans the full width, 1 texture tile = 7.2 m along the road)
   //      Mechanics may cut pieces out of the ribbon and rebuild them (potholes).
-  const asphaltM = texMat(RD.tex, { color: RD.tint, roughness: .93, envMapIntensity: .45 });
+  const asphaltM = RD.wet   // wet road: glossy, picks up the lights
+    ? texMat(RD.tex, { color: RD.tint, roughness: .32, metalness: .15, envMapIntensity: 1.3 })
+    : texMat(RD.tex, { color: RD.tint, roughness: .93, envMapIntensity: .45 });
   const asCol = o => ({ o, u: (o + R) / (2 * R) });
   const holes = asphaltHoles(C);
   for (const [a, b] of segments(s0, s1, holes.map(h => [h.s0, h.s1]))) {
@@ -97,7 +99,7 @@ export function buildRoad(C, group) {
   line(-(R - .25), .15, eSegs, whiteM); line(R - .25, .15, eSegs, whiteM);
 
   // ---- mechanic surfaces: speed bumps, rough sections, crosswalks, ...
-  buildRoadMechanics(C, { add, texMat, buildStrip, R, road: RD, DECAL, decalOpts, whiteM });
+  buildRoadMechanics(C, { add, texMat, buildStrip, frameAt, group, R, road: RD, DECAL, decalOpts, whiteM });
 
   return { solids };
 }

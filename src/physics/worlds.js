@@ -12,7 +12,7 @@ import { save } from '../systems/save.js';
 import { scene } from '../render/stage.js';
 import { disposeObj } from '../render/textures.js';
 import { tanAt } from '../world/roadFrame.js';
-import { bedFriction } from '../mechanics/index.js';
+import { bedFriction, localWorld } from '../mechanics/index.js';
 
 const P = ctx.physics;
 
@@ -33,6 +33,7 @@ export function createLocalWorld() {
   add(hw + .08, T.railH / 2, .04, 0, T.railH / 2, -hl - .04);                   // tailgate
   add(hw + .08, .7, .04, 0, .7, hl + .04);                                      // headboard
   add(hw + .05, 1.3, T.cabLen / 2, 0, -.05, hl + .1 + T.cabLen / 2);            // cab
+  localWorld(ctx.course, { lw, RAPIER, T, P });                                 // mechanics that put things in the bed world (tunnel ceilings)
 }
 
 export function createFallenWorld() {
@@ -57,7 +58,7 @@ export function createBody(world, it, pos, quat, local) {
       if (p.axis === 'x') cd.setRotation({ x: 0, y: 0, z: Math.SQRT1_2, w: Math.SQRT1_2 });
       else if (p.axis === 'z') cd.setRotation({ x: Math.SQRT1_2, y: 0, z: 0, w: Math.SQRT1_2 });
     } else cd = RAPIER.ColliderDesc.ball(p.r);
-    cd.setTranslation(p.p[0], p.p[1], p.p[2]).setDensity(d.density).setFriction(.55).setRestitution(.05);
+    cd.setTranslation(p.p[0], p.p[1], p.p[2]).setDensity(d.density * (p.w ?? 1)).setFriction(d.fric ?? .55).setRestitution(d.rest ?? .05);
     if (local) cd.setActiveEvents(RAPIER.ActiveEvents.CONTACT_FORCE_EVENTS).setContactForceEventThreshold(1);
     const c = world.createCollider(cd, body);
     if (local) { P.colOwner.set(c.handle, it); it.handles.push(c.handle); }

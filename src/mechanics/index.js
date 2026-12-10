@@ -21,18 +21,22 @@
 // speedLimit(data, s, vmax)         target speed cap (m/s) at arc length s, or Infinity
 // brakeLimit(data, s)               braking the driver may use at s (m/s²), or 0 = normal (sudden stops)
 // roadInput(data, s, side)          vertical road displacement (m) under a wheel (side ±1)
+// laneShift(data, s)                the truck's path moves this far left (m) of its lane (lane changes)
 // truckAccel(data, C, s, v, t)      extra acceleration (THREE.Vector3, world) felt by the truck, or null
 // bedFriction(data)                 multiplier on the truck bed friction
+// localWorld(data, api)             once when the truck-bed physics world is built: api { lw, RAPIER, T, P }
 // cargoPre(data, s, t)              once per physics step while driving, before item forces
 // cargoForce(data, item, body, T)   per loaded item per physics step while driving
 // onDrive(data, ev)                 per drive step: ev = { s, prevS, T, warn(key, cond, msg) }
 // fx(dt)                            per frame visual update (always called, even without a course)
+// departCheck(data, items, T)       warning (html) shown before departing, or null (e.g. cargo above a height limit)
 //
 // World building
 // asphaltHoles(data)                [{ s0, s1, build(api) }] pieces cut out of the asphalt and rebuilt
 // markingCuts(data)                 { centre: [[a, b]], edge: [[a, b]] } where lane paint stops
 // buildRoad(data, api)              road surface meshes (api: see world/road.js)
 // buildRoadside(data, api)          signs and props beside the road (api: see world/roadside.js)
+//                                   api.keepOut(x, z, r) keeps scenery (trees, buildings) out of that circle
 //
 // UI
 // tag(raw)                          contract card tag text, or null
@@ -45,9 +49,17 @@ import rough from './rough.js';
 import snow from './snow.js';
 import crosswalk from './crosswalk.js';
 import stoplight from './stoplight.js';
+import tunnel from './tunnel.js';
+import steep from './steep.js';
+import rail from './rail.js';
+import rubble from './rubble.js';
+import dunes from './dunes.js';
+import rain from './rain.js';
+import works from './works.js';
+import plates from './plates.js';
 
 /** Order matters only for display (card tags, route bar, warnings). */
-export const MECHANICS = [bump, pothole, wind, rough, snow, stoplight, crosswalk];
+export const MECHANICS = [bump, pothole, wind, rough, snow, stoplight, tunnel, steep, rail, rubble, dunes, rain, works, plates, crosswalk];
 export const MECHANIC_BY_ID = Object.fromEntries(MECHANICS.map(m => [m.id, m]));
 
 const present = raw => Array.isArray(raw) ? raw.length > 0 : !!raw;
@@ -84,6 +96,13 @@ export function roadInput(C, s, side) {
   for (const [m, d] of active(C)) if (m.roadInput) u += m.roadInput(d, s, side);
   return u;
 }
+export function laneShift(C, s) {
+  let y = 0;
+  for (const [m, d] of active(C)) if (m.laneShift) y += m.laneShift(d, s);
+  return y;
+}
+export function localWorld(C, api) { for (const [m, d] of active(C)) if (m.localWorld) m.localWorld(d, api); }
+export function departChecks(C, items, T) { return active(C).map(([m, d]) => m.departCheck ? m.departCheck(d, items, T) : null).filter(Boolean); }
 export function truckAccel(C, s, v, t, out) {
   for (const [m, d] of active(C)) if (m.truckAccel) { const a = m.truckAccel(d, C, s, v, t); if (a) out.add(a); }
   return out;

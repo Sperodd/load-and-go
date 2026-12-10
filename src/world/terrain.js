@@ -19,8 +19,8 @@ export function buildTerrain(C) {
   const TH = C.TH, T = TH.terrain, RS = ROAD_R + ROAD_S;
 
   // ---- centre-line samples every metre, bucketed in a grid hash
-  const sx = [], sy = [], sz = [];
-  for (let s = -70; s <= C.L + 70; s += 1) { const f = frameAt(s); sx.push(f.p.x); sy.push(f.p.y); sz.push(f.p.z); }
+  const sx = [], sy = [], sz = [], lx = [], lz = [];
+  for (let s = -70; s <= C.L + 70; s += 1) { const f = frameAt(s); sx.push(f.p.x); sy.push(f.p.y); sz.push(f.p.z); lx.push(f.left.x); lz.push(f.left.z); }
   let minX = Infinity, maxX = -Infinity, minZ = Infinity, maxZ = -Infinity, sumY = 0;
   for (let i = 0; i < sx.length; i++) { minX = Math.min(minX, sx[i]); maxX = Math.max(maxX, sx[i]); minZ = Math.min(minZ, sz[i]); maxZ = Math.max(maxZ, sz[i]); sumY += sy[i]; }
   const H0 = T.base ?? sumY / sx.length;
@@ -37,11 +37,11 @@ export function buildTerrain(C) {
   for (let iz = 0; iz < nz; iz++) for (let ix = 0; ix < nx; ix++) {
     const x = x0 + ix * CELL, z = z0 + iz * CELL;
     const bx = Math.floor((x - x0) / HCELL), bz = Math.floor((z - z0) / HCELL);
-    let best = Infinity, bestY = 0, sw = 0, swy = 0;
+    let best = Infinity, bestY = 0, bestK = 0, sw = 0, swy = 0;
     for (let j = Math.max(0, bz - R); j <= Math.min(hz - 1, bz + R); j++) for (let i = Math.max(0, bx - R); i <= Math.min(hx - 1, bx + R); i++) {
       for (const k of buckets[j * hx + i]) {
         const dx = x - sx[k], dz = z - sz[k], d2 = dx * dx + dz * dz;
-        if (d2 < best) { best = d2; bestY = sy[k]; }
+        if (d2 < best) { best = d2; bestY = sy[k]; bestK = k; }
         if (d2 < NEAR * NEAR) { const w = 1 / (d2 + 9); sw += w; swy += w * sy[k]; }
       }
     }
@@ -56,6 +56,11 @@ export function buildTerrain(C) {
     const hills = (fbm2(x * T.freq + 31.7, z * T.freq - 12.3) - .5) * 2 * T.amp * smoothstep(RS + 6, RS + 40, d);
     const t = smoothstep(RS + VERGE, RS + VERGE + T.slopeW, d);
     let h = lerp(bestY - DITCH, regional + hills, t);
+    if (T.drop) {                     // cliff: one side of the road falls away to T.drop.to
+      let k = bestK;
+      if (best === Infinity) { let b2 = Infinity; for (const c of coarse) { const d2 = (x - sx[c]) ** 2 + (z - sz[c]) ** 2; if (d2 < b2) { b2 = d2; k = c; } } }
+      if (Math.sign((x - sx[k]) * lx[k] + (z - sz[k]) * lz[k]) === T.drop.side) h = lerp(h, T.drop.to, smoothstep(RS + VERGE + 1, RS + VERGE + 1 + T.drop.w, d));
+    }
     const e = Math.min(ix, iz, nx - 1 - ix, nz - 1 - iz) * CELL;
     h = lerp(H0, h, smoothstep(0, EDGE_FADE, e));
     H[iz * nx + ix] = h; D[iz * nx + ix] = d;
