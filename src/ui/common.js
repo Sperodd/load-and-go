@@ -34,9 +34,10 @@ export function updateFloaters(dt) {
   }
 }
 
-export function confirmBox(title, text) {
+export function confirmBox(title, text, yes = '그래도 출발', no = '취소') {
   return new Promise(res => {
     $('#cfT').textContent = title; $('#cfP').innerHTML = text; $('#confirm').classList.remove('hide');
+    $('#cfYes').textContent = yes; $('#cfNo').textContent = no;
     $('#cfYes').onclick = () => { $('#confirm').classList.add('hide'); res(true); };
     $('#cfNo').onclick = () => { $('#confirm').classList.add('hide'); res(false); };
   });

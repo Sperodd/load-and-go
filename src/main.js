@@ -55,16 +55,17 @@ function frame(now) { requestAnimationFrame(frame); tick(now); }
 
 /** One simulation + render step (also driven manually by the __lg.frame debug hook). */
 function tick(now) {
-  const dt = Math.min(.1, (now - last) / 1000); last = now;
-  simulate(dt);
-  if (ctx.state === 'load') updateGhost();
-  if (ctx.state === 'drive' || ctx.state === 'arrive') {
+  let dt = Math.min(.1, (now - last) / 1000); last = now;
+  if (ctx.paused) dt = 0;                         // settings open: the world stands still, only the view renders
+  else simulate(dt);
+  if (ctx.state === 'load' && !ctx.paused) updateGhost();
+  if ((ctx.state === 'drive' || ctx.state === 'arrive') && !ctx.paused) {
     updateDamageFeedback(dt);
     hudT += dt; if (hudT > .1) { hudT = 0; updateDriveText(); }
     drawG(); Snd.engine(ctx.state === 'drive', DS.v, DS.aLong);
   }
   if (ctx.truck) followSun(ctx.truck.group.position);
-  updateCourse(now);
+  if (!ctx.paused) updateCourse(now);
   updateCamera(dt); updateFX(dt); updateFloaters(dt);
   sky.position.copy(camera.position);
   renderer.render(scene, camera);

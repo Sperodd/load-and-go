@@ -101,6 +101,13 @@ export async function depart() {
 
 export function unloadToMenu() { clearItems(); goMenu(); }
 
+/** Leave the stage from the settings panel: no settlement, the truck goes back to the start. */
+export function exitStage() {
+  hideConfirm(); clearItems();
+  resetDrive(); setTruckPose(0); resetCamLook(ctx.truck.group.position);
+  goMenu(); toast('🚪 스테이지에서 나왔어요', 'warn');
+}
+
 export function setSimSpeed(v) { ctx.simSpeed = v; $('#btnSpeed').textContent = `⏩ ${v}x`; }
 export function cycleSimSpeed() { setSimSpeed(ctx.simSpeed === 1 ? 2 : ctx.simSpeed === 2 ? 4 : 1); }
 

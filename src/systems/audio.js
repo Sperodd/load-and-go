@@ -1,8 +1,12 @@
 // Web Audio: synthesized engine (engineSynth.js), sampled cargo impacts
 // (assets/audio/sfx, Kenney CC0), looping background music and synth UI tones.
 // See docs/ASSETS.md for which sound each item uses.
+//
+// Mixing: everything → master (mute button) → speakers. Effects and the engine go
+// through sfxBus, music through bgmGain; their volumes (0..1) are set in the
+// settings panel and remembered in the UI prefs.
 import { createEngine } from './engineSynth.js';
-import { save } from './save.js';
+import { save, getPref, setPref } from './save.js';
 
 const SFX_DIR = 'assets/audio/sfx/';
 const BGM_URL = 'assets/audio/bgm/HappyClappyLoop.wav';
@@ -17,12 +21,14 @@ const TRUCK_ENGINE = ['small', 'medium', 'large'];   // index = save.upg.truck
 const GEARS = [0, 3.5, 7.5, 12, 18];
 
 export const Snd = {
-  ctx: null, on: true, sfx: {}, bgmVol: .32,
+  ctx: null, on: true, sfx: {}, bgmVol: .32,            // bgmVol: music level at 100 % in the settings
+  vol: { sfx: getPref('vol.sfx', 1), bgm: getPref('vol.bgm', 1) },
   init() {
     if (this.ctx) { if (this.ctx.state === 'suspended') this.ctx.resume(); return; }
     const C = new (window.AudioContext || window.webkitAudioContext)(); this.ctx = C;
     this.master = C.createGain(); this.master.gain.value = this.on ? .55 : 0; this.master.connect(C.destination);
-    this.eng = createEngine(C, this.master, TRUCK_ENGINE[save.upg.truck] || 'small');
+    this.sfxBus = C.createGain(); this.sfxBus.gain.value = this.vol.sfx; this.sfxBus.connect(this.master);
+    this.eng = createEngine(C, this.sfxBus, TRUCK_ENGINE[save.upg.truck] || 'small');
     const len = C.sampleRate; const b = C.createBuffer(1, len, C.sampleRate); const d = b.getChannelData(0);
     for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
     this.noise = b;
@@ -32,6 +38,13 @@ export const Snd = {
   setOn(v) {
     this.on = !!v;
     if (this.ctx) this.master.gain.setTargetAtTime(this.on ? .55 : 0, this.ctx.currentTime, .05);
+  },
+  /** Volume of one bus, kind 'sfx' (effects + engine) or 'bgm' (music), v 0..1. Remembered. */
+  setVolume(kind, v) {
+    v = Math.max(0, Math.min(1, v)); this.vol[kind] = v; setPref('vol.' + kind, v);
+    if (!this.ctx) return;
+    const g = kind === 'sfx' ? this.sfxBus : this.bgmGain;
+    g?.gain.setTargetAtTime(kind === 'sfx' ? v : v * this.bgmVol, this.ctx.currentTime, .05);
   },
 
   // ---- samples
@@ -49,7 +62,7 @@ export const Snd = {
     const C = this.ctx, s = C.createBufferSource(); s.buffer = list[Math.floor(Math.random() * list.length)];
     s.playbackRate.value = .94 + Math.random() * .12;
     const g = C.createGain(); g.gain.value = Math.max(0, Math.min(1.2, gain));
-    s.connect(g); g.connect(this.master); s.start();
+    s.connect(g); g.connect(this.sfxBus); s.start();
   },
 
   // ---- music
@@ -58,7 +71,7 @@ export const Snd = {
     this.bgmGain = C.createGain(); this.bgmGain.gain.value = 0; this.bgmGain.connect(this.master);
     fetch(BGM_URL).then(r => r.arrayBuffer()).then(a => C.decodeAudioData(a)).then(buf => {
       const s = C.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(this.bgmGain); s.start();
-      this.bgmGain.gain.setTargetAtTime(this.bgmVol, C.currentTime, .8);   // fade in
+      this.bgmGain.gain.setTargetAtTime(this.bgmVol * this.vol.bgm, C.currentTime, .8);   // fade in
     }).catch(() => { /* no music file: play without it */ });
   },
 
@@ -79,12 +92,12 @@ export const Snd = {
     if (!this.ctx || !this.on) return; const C = this.ctx, t = C.currentTime;
     const s = C.createBufferSource(); s.buffer = this.noise; const f = C.createBiquadFilter(); f.type = type; f.frequency.value = freq;
     const g = C.createGain(); g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
-    s.connect(f); f.connect(g); g.connect(this.master); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
+    s.connect(f); f.connect(g); g.connect(this.sfxBus); s.start(t, Math.random() * .5); s.stop(t + dur + .05);
   },
   tone(freq, dur, type = 'sine', gain = .12, when = 0) {
     if (!this.ctx || !this.on) return; const C = this.ctx, t = C.currentTime + when;
     const o = C.createOscillator(); o.type = type; o.frequency.value = freq; const g = C.createGain();
-    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(this.master); o.start(t); o.stop(t + dur + .05);
+    g.gain.setValueAtTime(gain, t); g.gain.exponentialRampToValueAtTime(.001, t + dur); o.connect(g); g.connect(this.sfxBus); o.start(t); o.stop(t + dur + .05);
   },
   thud(k) { this.hit(.15 + .55 * k, 160, .2); },
   crash() { this.hit(.5, 2200, .45, 'highpass'); this.hit(.6, 280, .35); this.tone(180, .25, 'sawtooth', .06); },

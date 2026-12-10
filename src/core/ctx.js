@@ -13,6 +13,7 @@ export const ctx = {
   equip: [],          // equipment pieces in the truck bed (see equipment/index.js)
   physics: { lw: null, eq: null, fw: null, bed: null, bedFriction: 1, colOwner: new Map(), solverIt: 1 },
   simSpeed: 1,
+  paused: false,          // settings panel open during a stage: no simulation steps
   camMode: 0,
 };
 

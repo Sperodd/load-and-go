@@ -5,7 +5,8 @@ import { Snd } from './systems/audio.js';
 import { canvas } from './render/stage.js';
 import { pointer, placeGhost, pickBack, selectEquip, unloadAll, rotateGhost } from './game/loading.js';
 import { cycleCam } from './game/camera.js';
-import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed } from './game/flow.js';
+import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed, exitStage } from './game/flow.js';
+import { initSettings, settingsOpen, openSettings, closeSettings } from './ui/settings.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
 
 /** Keyboard shortcuts for rotating the held item (see ROTATIONS in loading.js). */
@@ -14,7 +15,7 @@ const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
 function camCycle() { $('#btnCam').textContent = cycleCam(); Snd.click(); }
 
 export function bindInput() {
-  initDocks();
+  initDocks(); initSettings(exitStage);
   let downPos = null, downBtn = -1;
   canvas.addEventListener('pointermove', e => {
     pointer.ndc.x = e.clientX / innerWidth * 2 - 1; pointer.ndc.y = -(e.clientY / innerHeight) * 2 + 1; pointer.onCanvas = true;
@@ -22,7 +23,7 @@ export function bindInput() {
   canvas.addEventListener('pointerleave', () => { pointer.onCanvas = false; });
   canvas.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; downBtn = e.button; Snd.init(); });
   canvas.addEventListener('pointerup', e => {
-    if (!downPos || ctx.state !== 'load') return;
+    if (!downPos || ctx.state !== 'load' || ctx.paused) return;
     const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]); downPos = null;
     if (moved > 6) return;                       // it was an orbit drag
     if (downBtn === 0) placeGhost(); else if (downBtn === 2) pickBack();
@@ -31,6 +32,8 @@ export function bindInput() {
 
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
+    if (settingsOpen()) { if (k === 'escape' && $('#confirm').classList.contains('hide')) closeSettings(); return; }   // paused: no game keys
+    if (k === 'escape' && (ctx.state === 'drive' || ctx.state === 'arrive')) { Snd.click(); openSettings(); return; }
     if (ctx.state === 'load') {
       if (k === 'escape') selectEquip(null);       // drops a held item or tool
       else if (ROT_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { rotateGhost(ROT_KEYS[k]); Snd.play('impactGeneric_light', .6); }
