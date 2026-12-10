@@ -105,8 +105,16 @@ kbd{display:inline-block;background:#fff;color:#1b2238;border-radius:4px;padding
 #speed{font-size:30px;font-weight:900;line-height:1}
 #speed small{font-size:12px;opacity:.7;margin-left:3px}
 #gl{font-size:11px;opacity:.7;margin-top:2px}
-#cargo{position:fixed;right:14px;top:70px;width:250px;max-height:calc(100vh - 160px);overflow:auto;padding:12px;z-index:10}
-#cargo h3{font-size:14px;margin-bottom:8px;display:flex;justify-content:space-between}
+/* right column (below the top bar): the cargo panel shrinks to whatever the control dock
+   leaves, so the two never overlap, whether the dock is open or closed and at any window size */
+#driveRight{position:fixed;right:14px;top:70px;bottom:14px;width:260px;display:flex;flex-direction:column;gap:10px;z-index:12;pointer-events:none}
+#driveRight>*{pointer-events:auto}
+#driveRight .dock{position:static;width:auto;flex:none;margin-top:auto}
+#cargo{flex:0 1 auto;min-height:92px;display:flex;flex-direction:column;padding:12px 8px 10px 12px;overflow:hidden}
+#cargo h3{font-size:14px;margin:0 4px 8px 0;display:flex;justify-content:space-between;flex:none}
+#cargoList{flex:1 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;padding-right:4px;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.3) transparent}
+#cargoList::-webkit-scrollbar{width:6px}
+#cargoList::-webkit-scrollbar-thumb{background:rgba(255,255,255,.3);border-radius:4px}
 .crow{display:flex;align-items:center;gap:8px;font-size:12.5px;padding:4px 0}
 .crow .em{width:22px;text-align:center;font-size:16px}
 .crow .nm{flex:1}
