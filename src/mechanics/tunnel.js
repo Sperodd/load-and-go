@@ -96,9 +96,6 @@ export default {
 
   speedLimit: (list, s, vmax) => list.some(t => s > t.a - 25 && s < t.b) ? Math.min(vmax, 40 / 3.6) : Infinity,
 
-  /** No lane paint between the portals. */
-  markingCuts: list => { const cuts = list.map(t => [t.a, t.b]); return { centre: cuts, edge: cuts }; },
-
   /** A kinematic slab per tunnel, moving backwards past the bed as the truck drives. */
   localWorld(list, { lw, RAPIER, T }) {
     ceilings = list.map(t => {
