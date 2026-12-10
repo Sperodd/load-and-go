@@ -135,13 +135,14 @@ export function buildScenery(C, group, rng) {
       instanced(geo.extras, new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide, flatShading: true, vertexColors: true }), list, crown);
     }
   } else {
-    const conifer = TR.coniferAbove < 1;                 // conifer trunks are shorter
-    const trunkGeo = conifer ? new THREE.CylinderGeometry(.14, .24, 1.8, 6).translate(0, .9, 0) : broadleafTrunkGeo(2.4);
-    instanced(trunkGeo, barkM, crowns, atBase);
+    // each tree gets the trunk of its own kind: a mixed forest (orchard, hill, temple…) used to give
+    // every tree the short bare conifer trunk, leaving the broadleaf crowns floating above it
+    const isCon = c => c[4] > TR.coniferAbove;
+    instanced(new THREE.CylinderGeometry(.14, .24, 1.8, 6).translate(0, .9, 0), barkM, crowns.filter(isCon), atBase);
+    instanced(broadleafTrunkGeo(2.4), barkM, crowns.filter(c => !isCon(c)), atBase);
     const greens = TR.broadleaf, conGreens = TR.conifer;
     for (let k = 0; k < VARIANTS; k++) {
       const list = byVariant(k);
-      const isCon = c => c[4] > TR.coniferAbove;
       const broad = list.filter(c => !isCon(c)), con = list.filter(isCon);
       instanced(broadleafGeo(k + 1), leafM, broad, atBase, c => col.set(greens[Math.floor(c[4] * greens.length)]).offsetHSL(0, 0, (c[4] * 13 % 1 - .5) * .06));
       if (TR.fruit) instanced(fruitGeo(k + 1), mat(0xffffff, .5), broad, atBase, c => col.set(TR.fruit[Math.floor(c[4] * 7 % 1 * TR.fruit.length)]));
