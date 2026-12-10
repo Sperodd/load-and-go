@@ -4,21 +4,42 @@
     {
       "name": "loadgo",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8765"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8765"
+      ],
       "port": 8765
     },
     {
       "name": "loadgo-alt",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8767"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8767"
+      ],
       "port": 8767,
       "autoPort": false
     },
     {
       "name": "loadgo-qa",
       "runtimeExecutable": "python",
-      "runtimeArgs": ["-m", "http.server", "8768"],
+      "runtimeArgs": [
+        "-m",
+        "http.server",
+        "8768"
+      ],
       "port": 8768,
+      "autoPort": false
+    },
+    {
+      "name": "shot-receiver",
+      "runtimeExecutable": "python",
+      "runtimeArgs": [
+        "tools/shot-receiver.py"
+      ],
+      "port": 8766,
       "autoPort": false
     }
   ]
