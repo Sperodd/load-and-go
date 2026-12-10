@@ -21,8 +21,65 @@ const HALF = .3;                               // half thickness of the physics 
 const OVERPASS_MAX = 40;                       // shorter than this: underpass below an elevated road
 const BAR_AHEAD = 30, SIGN_AHEAD = 55, WARN_AHEAD = 45;
 
+const SIGHT_STEP = 1;                          // sight lines are sampled this often (m); the shell is ≥ 2 m thick
+
 const clearance = (lim, T) => lim - T.bedY;    // room above the bed floor
 let ceilings = [], fade = [], guide = null;
+const _x = new THREE.Vector3();
+
+/**
+ * Solid volume around the open bore, for camera sight lines: how far it reaches
+ * sideways and how high above the road. Underpass: the elevated deck (140 m
+ * across, parapets on top). Tunnel: the earth mound (±34 m, hump on the slab).
+ */
+const shellOf = t => t.b - t.a < OVERPASS_MAX ? { half: 70, top: t.lim + SLAB + .9 } : { half: 34, top: t.lim + SLAB + 3 };
+
+/** Road frames along a tunnel plus a bounding box, built once per course. */
+function sightVolume(t) {
+  if (t.sight) return t.sight;
+  const { half, top } = shellOf(t), frames = [], box = new THREE.Box3();
+  for (let s = t.a; s < t.b + 1; s += 1) {
+    const f = frameAt(Math.min(s, t.b)); frames.push({ s: Math.min(s, t.b), p: f.p, th: f.th, left: f.left });
+    for (const sd of [-1, 1]) box.expandByPoint(f.p.clone().addScaledVector(f.left, sd * half));
+    box.expandByPoint(f.p.clone().setY(f.p.y + top)); box.expandByPoint(f.p.clone().setY(f.p.y - 1));
+  }
+  return t.sight = { t, frames, box, half, top, hint: 0 };
+}
+
+/** Nearest road frame to x, walking from the previous answer (sight-line samples move a little at a time). */
+function nearestFrame(v, x) {
+  const F = v.frames, d2 = i => (x.x - F[i].p.x) ** 2 + (x.z - F[i].p.z) ** 2;
+  let i = v.hint, d = d2(i);
+  for (;;) {
+    if (i > 0 && d2(i - 1) < d) d = d2(--i);
+    else if (i < F.length - 1 && d2(i + 1) < d) d = d2(++i);
+    else break;
+  }
+  return F[v.hint = i];
+}
+
+/** Part [t0, t1] of the segment a→b (t in 0..1) inside box, or null. */
+function clipToBox(a, b, box) {
+  let t0 = 0, t1 = 1;
+  for (const k of ['x', 'y', 'z']) {
+    const d = b[k] - a[k], lo = box.min[k], hi = box.max[k];
+    if (Math.abs(d) < 1e-9) { if (a[k] < lo || a[k] > hi) return null; continue; }
+    const u = (lo - a[k]) / d, w = (hi - a[k]) / d;
+    t0 = Math.max(t0, Math.min(u, w)); t1 = Math.min(t1, Math.max(u, w));
+    if (t0 > t1) return null;
+  }
+  return [t0, t1];
+}
+
+/** True when world point x is inside the tunnel's solid shell (walls, roof, mound, deck), not in the open bore. */
+function inShell(v, x) {
+  const best = nearestFrame(v, x);
+  const dx = x.x - best.p.x, dz = x.z - best.p.z, s = best.s + dx * best.th.x + dz * best.th.z;
+  if (s < v.t.a || s > v.t.b) return false;                         // in front of / past a portal
+  const o = Math.abs(dx * best.left.x + dz * best.left.z), dy = x.y - best.p.y;
+  if (o > v.half || dy > v.top) return false;                       // beside or above the whole structure
+  return o > WALL || dy > v.t.lim;                                  // through a side wall or the roof
+}
 
 /** The highest point of each loaded item above the bed floor. */
 function tallItems(items, room) {
@@ -58,6 +115,17 @@ export default {
   },
 
   onDrive(list, { s, warn }) { list.forEach((t, i) => warn('tn' + i, s > t.a - WARN_AHEAD && s < t.a, `🚇 높이 제한 ${+t.lim.toFixed(2)}m 구간!`)); },
+
+  /** The walls, roof and mound hide whatever is inside: only the portals can be seen through. */
+  sightBlocked(list, a, b) {
+    const len = a.distanceTo(b);
+    for (const t of list) {
+      const v = sightVolume(t), r = clipToBox(a, b, v.box); if (!r) continue;
+      const n = Math.max(1, Math.ceil((r[1] - r[0]) * len / SIGHT_STEP));
+      for (let i = 0; i <= n; i++) if (inShell(v, _x.lerpVectors(a, b, r[0] + (r[1] - r[0]) * i / n))) return true;
+    }
+    return false;
+  },
 
   buildRoadside(list, { sign, group, keepOut }) {
     fade = [];

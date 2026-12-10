@@ -116,6 +116,7 @@ src/mechanics/
 | 주행 | `laneShift` | 그 지점에서 차선이 옆으로 옮겨진 거리(m). 트럭 위치·방향과 옆 가속도가 여기서 나옴 (예: 공사 구간) | `world/truck.js`, `game/drive.js` |
 | 물리 | `localWorld` | 적재함 물리 세계에 물체 추가 (예: 터널 천장) | `physics/worlds.js` |
 | 적재 | `departCheck` | 출발 전 확인창 경고 (예: 높이 제한보다 높은 짐) | `game/flow.js` |
+| 화면 | `sightBlocked` | 기믹 구조물이 두 점 사이 시선을 가리는지 (예: 터널 벽·지붕). 영화 시점이 가려진 자리를 고르지 않게 함. `noOcclude` 표시를 한 소품은 이 훅으로만 검사됨 | `game/camera.js` |
 | 화면 | `buildRoadside`의 `api.keepOut(x, z, r)` | 그 원 안에는 나무·건물을 두지 않음 (예: 철길, 터널 입구) | `world/scenery.js` |
 | UI | `tag` | 계약 카드 태그 | `ui/menu.js` |
 | UI | `routeZones`, `routeMarks` | 주행 화면 경로 바의 구간·표시 | `ui/driveHud.js` |

@@ -30,6 +30,8 @@
 // onDrive(data, ev)                 per drive step: ev = { s, prevS, T, warn(key, cond, msg) }
 // fx(dt)                            per frame visual update (always called, even without a course)
 // departCheck(data, items, T)       warning (html) shown before departing, or null (e.g. cargo above a height limit)
+// sightBlocked(data, a, b)          true when the mechanic's structures hide world point b from a (cinematic camera;
+//                                   e.g. tunnel walls and roof). Props marked userData.noOcclude are not tested otherwise
 //
 // World building
 // asphaltHoles(data)                [{ s0, s1, build(api) }] pieces cut out of the asphalt and rebuilt
@@ -115,6 +117,7 @@ export function bedFriction(C) {
 export function cargoPre(C, s, t) { for (const [m, d] of active(C)) if (m.cargoPre) m.cargoPre(d, s, t); }
 export function cargoForce(C, item, body, T) { for (const [m, d] of active(C)) if (m.cargoForce) m.cargoForce(d, item, body, T); }
 export function onDrive(C, ev) { for (const [m, d] of active(C)) if (m.onDrive) m.onDrive(d, ev); }
+export function sightBlocked(C, a, b) { return active(C).some(([m, d]) => m.sightBlocked?.(d, a, b)); }
 export function mechanicsFX(dt) { for (const m of MECHANICS) if (m.fx) m.fx(dt); }
 
 // ---- world building

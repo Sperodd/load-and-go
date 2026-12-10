@@ -4,6 +4,7 @@ import { ctx, DS } from '../core/ctx.js';
 import { V3 } from '../core/util.js';
 import { camera, controls } from '../render/stage.js';
 import { frameAt, LANE } from '../world/roadFrame.js';
+import { sightBlocked } from '../mechanics/index.js';
 
 export const CAM_NAMES = ['🎥 추적 시점', '🎥 측면 시점', '🎥 적재함 시점', '🎥 영화 시점'];
 const camLook = new V3();
@@ -104,15 +105,14 @@ function truckPointAt(s, h = 1.3) {
   return f.p.clone().addScaledVector(f.left, -LANE).add(new V3(0, h, 0));
 }
 
-/** True when the straight line a→b passes no prop and stays above the terrain. */
+/** True when the straight line a→b passes no prop or mechanic structure (tunnels) and stays above the terrain. */
 function clearLine(a, b) {
   const C = ctx.course;
   for (let i = 1; i < 10; i++) {
     const t = i / 10, x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t, z = a.z + (b.z - a.z) * t;
     if (C.heightAt(x, z) > y - .25) return false;
   }
-  return !hitsProp(a, b);
-
+  return !hitsProp(a, b) && !sightBlocked(C, a, b);
 }
 
 /** A camera spot is good if the truck is visible now, while passing, and just after. */
@@ -132,11 +132,26 @@ function shotIsClear(pos, sNow, sShot) {
   return true;
 }
 
+// Camera spots [sideways from the centre line (m), height (m)]. Roadside spots come first.
+// While the truck is under a roof (a tunnel), the walls hide it from every roadside spot,
+// so spots at the edge of the oncoming lane (the truck drives on the other side, at -LANE)
+// are tried too: low enough to sit under the roof and film the truck inside.
+const ROADSIDE = [[9, 2.2], [12, 3.2], [7, 2], [15, 5], [10, 7]];
+const LANESIDE = [[3.4, 1.9]];
+const _up = new V3();
+
+/** True when a mechanic structure (tunnel roof) is over the truck somewhere between s0 and s1. */
+function roofedBetween(s0, s1) {
+  for (let s = s0; s <= s1; s += 4) { const p = truckPointAt(s); if (sightBlocked(ctx.course, p, _up.copy(p).setY(p.y + 30))) return true; }
+  return false;
+}
+
 function pickShot(sNow, prevSide) {
-  const C = ctx.course;
-  for (const ahead of [40, 32, 48, 26]) {
+  const C = ctx.course, passes = [[ROADSIDE, [-prevSide, prevSide]]];
+  if (roofedBetween(sNow, Math.min(C.L, sNow + 48))) passes.push([LANESIDE, [1]]);
+  for (const [spots, sides] of passes) for (const ahead of [40, 32, 48, 26]) {
     const sShot = Math.min(C.L + 8, sNow + ahead), f = frameAt(sShot);
-    for (const sd of [-prevSide, prevSide]) for (const [dist, h] of [[9, 2.2], [12, 3.2], [7, 2], [15, 5], [10, 7]]) {
+    for (const sd of sides) for (const [dist, h] of spots) {
       const pos = f.p.clone().addScaledVector(f.left, sd * dist);
       pos.y = Math.max(f.p.y, C.heightAt(pos.x, pos.z)) + h;
       if (shotIsClear(pos, sNow, sShot)) return { s: sShot, sd, pos };
