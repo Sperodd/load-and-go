@@ -12,6 +12,9 @@ import { frameAt, placeOnRoad, LANE, ROAD_R } from '../world/roadFrame.js';
 const TAPER = 17;                   // length of each swerve (m)
 const SLOW = 30 / 3.6;
 const WARN_AHEAD = 45, SIGN_AHEAD = 60;
+// clearances, checked against the 5 t truck (the widest and longest): its corners swing out while it
+// turns through a taper, so the drum line keeps DRUM_OFF from the path centre and the site stays on the far side
+const DRUM_OFF = 2.6, BOARD_AT = TAPER + 2;
 
 let boards = [];                    // flashing arrow boards (fx)
 
@@ -51,17 +54,19 @@ export default {
       sign(z.a - SIGN_AHEAD, -1, 'warnWorks', .85, 1);
       // drums: taper in, along the centre line, taper out (they sit just outside the truck's swept path)
       for (let s = z.a - 2; s <= z.b + 2; s += 2.2) {
-        const y = shiftAt(z, s), o = -LANE + y - 1.75;
+        const y = shiftAt(z, s), o = -LANE + y - DRUM_OFF;
         if (o < -ROAD_R + .3) continue;
         drums.push([s, o]);
       }
-      board(group, z.a - 6, -LANE - .2);
+      // the arrow board stands in the closed lane where the taper ends, beside the truck once it has moved over
+      // (it used to stand in the open lane ahead of the taper, right in the truck's path)
+      board(group, z.a + BOARD_AT, -LANE - .7);
       site(group, z);
     }
     if (!drums.length) return;
     const geo = new THREE.CylinderGeometry(.28, .32, 1, 12).translate(0, .5, 0), im = new THREE.InstancedMesh(geo, drumM, drums.length);
     drums.forEach(([s, o], i) => { const f = frameAt(s); dummy.position.copy(f.p).addScaledVector(f.left, o); dummy.rotation.set(0, i, 0); dummy.updateMatrix(); im.setMatrixAt(i, dummy.matrix); });
-    im.castShadow = true; im.receiveShadow = true; group.add(im);
+    im.castShadow = true; im.receiveShadow = true; im.userData.obstacle = 'drums'; group.add(im);
   },
 
   fx() {
@@ -89,7 +94,7 @@ function board(group, s, o) {
   const trailer = new THREE.Mesh(new THREE.BoxGeometry(1.6, .35, 1.4), mat(0xff8a1f, .6)); trailer.position.y = .55;
   for (const x of [-.75, .75]) { const w = new THREE.Mesh(new THREE.CylinderGeometry(.3, .3, .2, 12).rotateZ(Math.PI / 2), mat(0x1c1c1f, .9)); w.position.set(x, .3, 0); g.add(w); }
   for (const o2 of [face, back, mast, trailer]) o2.castShadow = true;
-  g.add(face, back, mast, trailer); placeOnRoad(g, s, o); group.add(g);
+  g.add(face, back, mast, trailer); g.userData.obstacle = 'board'; placeOnRoad(g, s, o); group.add(g);
 }
 
 /** Inside the closed lane: a trench with spoil heaps, a mini excavator and a site board. */
@@ -100,7 +105,7 @@ function site(group, z) {
   const pit = new THREE.Group();
   const trench = new THREE.Mesh(new THREE.BoxGeometry(1.4, .06, Math.min(span, 14)), mat(0x3a2c20, 1)); trench.position.y = .03; pit.add(trench);
   for (let k = -1; k <= 1; k += 2) { const heap = new THREE.Mesh(new THREE.ConeGeometry(1, .8, 9), soil); heap.position.set(.1, .4, k * Math.min(span, 14) * .3); heap.scale.set(1, 1, 1.6); heap.castShadow = true; pit.add(heap); }
-  placeOnRoad(pit, mid, -LANE - .3); group.add(pit);
+  pit.userData.obstacle = 'pit'; placeOnRoad(pit, mid, -LANE - .8); group.add(pit);
   const ex = new THREE.Group();
   const tracks = new THREE.Mesh(new THREE.BoxGeometry(1.5, .45, 2.1), dark); tracks.position.y = .23;
   const cab = new THREE.Mesh(new THREE.BoxGeometry(1.3, 1.2, 1.4), yellow); cab.position.set(0, 1.05, -.2);
@@ -108,7 +113,7 @@ function site(group, z) {
   const arm = new THREE.Mesh(new THREE.BoxGeometry(.18, .18, 1.5), yellow); arm.position.set(.3, 1.6, 2.4); arm.rotation.x = .9;
   const bucket = new THREE.Mesh(new THREE.BoxGeometry(.6, .4, .4), dark); bucket.position.set(.3, .75, 2.75);
   for (const o of [tracks, cab, boom, arm, bucket]) { o.castShadow = true; ex.add(o); }
-  placeOnRoad(ex, mid + Math.min(span, 14) * .5 + 2, -LANE, 0, Math.PI * .85); group.add(ex);
+  ex.userData.obstacle = 'excavator'; placeOnRoad(ex, mid + Math.min(span, 14) * .5 + 2, -LANE - .9, 0, Math.PI * .85); group.add(ex);
   const brd = new THREE.Group(), p = new THREE.Mesh(new THREE.PlaneGeometry(2.6, .9), new THREE.MeshStandardMaterial({ map: plateTex('도로 공사 중', '#ff8a1f', '#1d1f24'), roughness: .6 }));
   p.position.set(0, 1.6, 0); p.rotation.y = Math.PI; brd.add(p);
   for (const x of [-1.1, 1.1]) { const l = new THREE.Mesh(new THREE.BoxGeometry(.08, 2, .08), dark); l.position.set(x, 1, .02); brd.add(l); }
