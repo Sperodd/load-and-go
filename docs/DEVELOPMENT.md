@@ -52,7 +52,7 @@
 | 2. 언덕 위 신혼집 ⛰ | 〰 비포장 `rough` | 🚧 방지턱, 🕳 포트홀 | 경사(도로 형태)와 함께 비포장 첫 등장 |
 | 3. 해안 펜션 납품 🌊 | 💨 강풍 `wind` | 🚧 방지턱 | 높이와 펜스 관리 |
 | 4. 산골 별장 이사 ❄ | ❄ 눈길 `snow` | 🚧 방지턱, 〰 비포장 | 미끄러운 바닥 + 헤어핀 커브 |
-| 5. 시내 카페 납품 🏙 | 🚦 신호등 `stoplight` | 🚧 방지턱 | **장비 첫 등장.** 빨간불 급정거(약 0.6 g)를 장비로 버티는 법을 배움 |
+| 5. 시내 카페 납품 🌇 | 🚦 신호등 `stoplight` | 🚧 방지턱 | **장비 첫 등장.** 빨간불 급정거(약 0.6 g)를 장비로 버티는 법을 배움 |
 
 > 지금 맵 4개는 이 규칙보다 먼저 만들어져서 보조 기믹이 있습니다. 게임 동작을 바꾸지 않으려고 그대로 두고 `support`에 적어 두었습니다. 특히 2번(보조 2개)과 4번(비포장 2구간이 꽤 셈)은 규칙에 맞추려면 나중에 보조 기믹을 줄이는 걸 검토할 만합니다.
 
@@ -157,15 +157,18 @@ src/themes/
   hill.js    ⛰ 언덕길
   coast.js   🌊 해안도로
   snow.js    ❄ 설산 (눈 내림 화면만. 미끄러운 바닥은 snow 기믹)
+  downtown.js 🌇 노을 카페거리 (5번 맵 전용: 상가, 대관람차, 시계탑, 카페)
 ```
 
 | 항목 | 정하는 것 | 읽는 곳 |
 |---|---|---|
-| `top`, `bot`, `fog`, `sun`, `hemi`, `sea`, `snow` | 하늘, 안개, 조명, 바다, 눈 내림 | `render/stage.js`, `world/course.js` |
+| `top`, `bot`, `fog`, `sun`, `sunColor`, `hemi`, `sea`, `snow` | 하늘, 안개, 조명(햇빛 색), 바다, 눈 내림 | `render/stage.js`, `world/course.js` |
 | `terrain` | 언덕 높이·촘촘함, 땅 색 | `world/terrain.js` |
 | `road` | 아스팔트 텍스처, 갓길 모양(`shoulder.kind`), 비포장 텍스처 | `world/road.js`, 기믹(`api.road`) |
-| `roadside` | 가로등, 가드레일, 시선유도봉 | `world/roadside.js` |
-| `scenery` | 빌딩, 집, 바위, 나무 종류·색, 먼 산 | `world/scenery.js` |
+| `roadside` | 가로등(모양), 가드레일, 시선유도봉, 깃발 줄 | `world/roadside.js`, `world/landmarks.js` |
+| `scenery` | 빌딩(또는 상가), 집, 바위, 나무 종류·색, 덤불, 랜드마크, 먼 산 | `world/scenery.js`, `world/props.js`, `world/landmarks.js` |
+
+> 맵마다 알아보기 쉬운 얼굴이 있어야 합니다. 새 맵이 기존 테마와 너무 닮았다면 랜드마크(`src/world/landmarks.js`의 `LANDMARKS`)나 건물 스타일을 하나 추가하고, 새 테마에서 그것을 고르세요. 빌더는 테마 이름을 모르는 범용 코드로 둡니다.
 
 ### 새 테마 추가하기
 1. **파일 만들기:** 가장 비슷한 테마를 복사해 `src/themes/<이름>.js`로 저장하고 값을 고칩니다.

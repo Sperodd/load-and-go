@@ -143,7 +143,7 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 
 ## 4. 환경 테마 — `src/themes/<테마>.js`
 
-테마 하나 = 파일 하나입니다(`city`, `hill`, `coast`, `snow`). 테마는 **보이는 것만** 정하고 게임플레이에는 영향이 없습니다. 모든 항목의 설명은 `src/themes/city.js`에 주석으로 달려 있습니다.
+테마 하나 = 파일 하나입니다(`city`, `hill`, `coast`, `snow`, `downtown`). 테마는 **보이는 것만** 정하고 게임플레이에는 영향이 없습니다. 모든 항목의 설명은 `src/themes/city.js`에 주석으로 달려 있습니다.
 
 ```js
 export default {
@@ -168,10 +168,15 @@ export default {
   - `{ kind: 'sidewalk' }`: 연석과 보도
   - `{ kind: 'flat', tex: 'gravel' }`: 자갈이나 콘크리트(`tex: 'concrete'`) 같은 평평한 갓길
   - `{ kind: 'snowbank' }`: 다진 눈과 눈둑
-- `roadside` 는 도로변 시설입니다: `lamps: true`(가로등), `guardrail: { postColor }`(가드레일), `delineators: true`(빨강·흰 시선유도봉).
+- `roadside` 는 도로변 시설입니다: `lamps: true`(가로등, `{ style: 'classic' }` 이면 주철 가로등), `guardrail: { postColor }`(가드레일), `delineators: true`(빨강·흰 시선유도봉), `bunting: { every, colors }`(도로 위 삼각 깃발 줄).
+- 햇빛 색은 `sunColor`(선택, 노을이면 주황), 보도 색은 `shoulder: { kind: 'sidewalk', tint }` 로 바꿉니다.
 - `scenery` 는 길 밖 풍경입니다.
   - `blocks`(빌딩), `houses`(집), `rocks`(바위)의 `chance` 가 배치 지점마다의 확률입니다.
   - 나무는 `trees: { palm: true, greens }`(야자수) 또는 활엽수·침엽수 색 목록입니다. `coniferAbove` 가 침엽수 비율을 정합니다: `1` 은 침엽수 없음, `-1` 은 모두 침엽수, `.62` 는 약 38%입니다. `snowCaps: true` 면 침엽수에 눈이 쌓입니다.
+  - `trees.clump` 는 야자수가 무리 지어 자라는 비율입니다.
+  - `shrubs: { kind: 'bush' | 'fern', greens, density, atTrees, grass }` 는 덤불·고사리와 해변 풀입니다(선택).
+  - `blocks.style: 'shops'` 면 빌딩 대신 차양과 간판이 달린 상가가 섭니다(`awnings`, `maxH`).
+  - `landmarks: [{ kind, at, side, dist, clear }]` 는 한 번만 세우는 건물입니다. `kind` 는 `ferris`(대관람차), `clocktower`(시계탑), `cafe`(카페)이고, `at: 'finish'` 면 도착 지점의 의뢰인 집 대신 섭니다. 새 종류는 `src/world/landmarks.js` 의 `LANDMARKS` 에 빌더를 추가합니다.
   - `mountains.near: null` 이면 가까운 산맥을 그리지 않습니다(해안).
 - 바다는 `sea: true`, 눈 내림은 `snow: true` 로 켭니다.
 - **새 테마 만들기:** 비슷한 테마 파일을 복사해 고친 뒤, `src/themes/index.js` 목록에 추가하고 `contracts.js` 의 `theme` 에 그 id 를 씁니다. 없는 테마 이름을 쓰면 시작할 때 콘솔에 경고가 뜹니다.
