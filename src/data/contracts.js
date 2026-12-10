@@ -10,13 +10,14 @@
 //   rubble    [[from, to, stones/m]]   dunes  [[from, to, wavelength m, height m]]
 //   puddles   [[frac, side, length?]]   works  [[from, to, shift?]]   plates  [[from, to]]
 //   equipment  loading equipment handed out, { strap, divider, pallet: count } (src/equipment/); none = no equipment
-//   guide     equipment tutorial checklist [{ tool, text }] shown while loading
+//   guide     tools taught by the equipment tutorial [{ tool, text }] (ui/tutorial.js, first play)
+//   tutorial  'controls': show the controls tutorial on first play (contract #1)
 //   Each mechanic's data format is described at the top of its file in src/mechanics/.
 //   items     [[type, count, requiredCount]]   (cargo: src/data/items.js, itemsExtra.js)
 //   unlock    what opens this contract (src/game/unlock.js); none = the previous contract cleared
 //             e.g. [{ cleared: 'c13' }, { upgrade: 'truck', level: 1 }, { stars: 20 }]
 export const CONTRACTS = [
-  { id: 'c1', title: '원룸 이사', client: '의뢰인 · 대학생 김민지 님', desc: '학교 앞 원룸에서 새 자취방으로. 짐은 적지만 TV가 비싸요.', theme: 'city', kmh: 40, base: 80000,
+  { id: 'c1', tutorial: 'controls', title: '원룸 이사', client: '의뢰인 · 대학생 김민지 님', desc: '학교 앞 원룸에서 새 자취방으로. 짐은 적지만 TV가 비싸요.', theme: 'city', kmh: 40, base: 80000,
     mechanic: 'bump', support: ['pothole'],
     pts: [[0, 0], [0, 40], [0, 80], [15, 120], [55, 140], [100, 140], [135, 160], [150, 200], [150, 250], [130, 290], [95, 305], [60, 305]],
     bumps: [.16, .47, .8], potholes: [[.3, 1], [.64, -1]], crosswalks: [.06, .38, .69, .95],

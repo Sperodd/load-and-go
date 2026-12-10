@@ -8,6 +8,7 @@ import { cycleCam } from './game/camera.js';
 import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed, exitStage } from './game/flow.js';
 import { initSettings, settingsOpen, openSettings, closeSettings } from './ui/settings.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
+import { openControlsTutorial } from './ui/tutorial.js';
 import { turnPage } from './ui/menu.js';
 
 /** Keyboard shortcuts for rotating the held item (see ROTATIONS in loading.js). */
@@ -50,6 +51,7 @@ export function bindInput() {
   });
 
   $('#btnGo').onclick = () => { Snd.click(); depart(); };
+  $('#btnCtlTut').onclick = () => { Snd.click(); openControlsTutorial(); };
   $('#btnResetLoad').onclick = () => { Snd.click(); unloadAll(); };
   $('#btnBackMenu').onclick = () => { Snd.click(); unloadToMenu(); };
   $('#btnGarage').onclick = () => { Snd.init(); Snd.click(); goGarage(); };

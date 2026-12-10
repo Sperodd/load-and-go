@@ -228,8 +228,8 @@ td.r,th.r{text-align:right}
 @media (max-width:560px){.wcTips{grid-template-columns:1fr}}
 @media (max-height:640px){.wcPanel{padding:18px 20px 14px}.wcScene{height:56px}.wcTruck{font-size:36px}.wcBox{bottom:34px;font-size:20px;left:calc(50% - 18px)}.wcPage h2{font-size:21px;margin-bottom:8px}.wcText{margin-bottom:10px}.wcFoot{margin-top:12px}}
 .setLink{width:100%;margin:2px 0 0;background:rgba(255,255,255,.06);box-shadow:none;font-size:13.5px}
-/* equipment tutorial (src/ui/equipTutorial.js): the welcome panel with one page per tool */
-#eqTut .wcPanel{width:min(500px,94vw)}
+/* contract tutorials (src/ui/tutorial.js): the welcome panel with N pages — controls (#1), equipment (#5) */
+#tut .wcPanel{width:min(520px,94vw)}
 .etHero{display:flex;justify-content:center;gap:14px;font-size:40px;margin:4px 0 10px}
 .etHero span{animation:etBob .9s ease-in-out infinite alternate}.etHero span:nth-child(2){animation-delay:.3s}.etHero span:nth-child(3){animation-delay:.6s}
 @keyframes etBob{to{transform:translateY(-5px)}}
@@ -245,3 +245,16 @@ td.r,th.r{text-align:right}
 .etTry b{font-size:13.5px;color:var(--or2)}
 .etTry p{font-size:14px;margin-top:4px;line-height:1.5}
 .eqTutBtn{float:right;font-size:11.5px;padding:3px 8px;margin-top:-2px;background:rgba(255,138,31,.18);border:1px solid rgba(255,138,31,.45);box-shadow:none}
+.ctlHero{text-align:center;font-size:30px;letter-spacing:2px;margin:2px 0 8px}
+.ctlSteps{list-style:none;display:flex;flex-direction:column;gap:8px;counter-reset:st}
+.ctlSteps li{display:flex;gap:12px;align-items:center;background:rgba(255,255,255,.06);border-radius:12px;padding:10px 12px;counter-increment:st;position:relative}
+.ctlSteps li::before{content:counter(st);position:absolute;left:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:var(--or);color:#2a1400;font-size:12px;font-weight:900;display:grid;place-items:center}
+.ctlSteps b{font-size:14.5px;color:var(--or2)}.ctlSteps p{font-size:13px;opacity:.88;margin-top:2px}
+.ctlKeysList{list-style:none;display:flex;flex-direction:column;gap:6px}
+.ctlKeysList li{display:grid;grid-template-columns:118px 1fr;align-items:center;gap:12px;background:rgba(255,255,255,.06);border-radius:10px;padding:8px 12px;font-size:13.5px}
+.ctlKeys{display:flex;gap:4px;justify-content:flex-end}
+.ctlKeys kbd{font-size:13px;padding:2px 8px;border-radius:6px}
+.ctlBtn{font-size:12px;font-weight:800;background:linear-gradient(180deg,var(--or2),var(--or));color:#2a1400;border-radius:7px;padding:3px 8px;white-space:nowrap}
+.ctlTip{font-size:13px;margin-top:10px;text-align:center;opacity:.85}
+#loadDock .setLink{margin:2px 0 10px!important;width:calc(100% - 24px)}
+.ctlTag{font-size:12px;font-weight:800;background:var(--navy2);border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:3px 8px;white-space:nowrap}

@@ -46,6 +46,7 @@
         <li>긴 짐은 적재함에 맞게 자동으로 방향이 정해집니다.</li>
         <li class="tip">높이 제한은 없지만, <b>펜스보다 높이 쌓은 짐은</b> 커브와 바람에 약합니다.</li>
       </ul>
+      <button id="btnCtlTut" class="setLink">📖 조작법 안내 다시 보기</button>
       <div class="dockBtns"><button id="btnBackMenu">← 게시판</button><button id="btnResetLoad">↺ 전부 내리기</button></div>
     </div></div>
   </div>
@@ -115,12 +116,12 @@
     </div>
   </div>
 </div></div>
-<div id="eqTut" class="screen hide wcScreen"><div class="panel wcPanel" id="etPanel" role="dialog" aria-modal="true" aria-label="장비 사용법">
-  <button id="etSkip" class="wcSkip" title="닫기 (Esc)" aria-label="닫기">✕</button>
-  <div class="wcTrack"><div class="wcSlide" id="etSlide"></div></div>
+<div id="tut" class="screen hide wcScreen"><div class="panel wcPanel" id="tutPanel" role="dialog" aria-modal="true">
+  <button id="tutSkip" class="wcSkip" title="닫기 (Esc)" aria-label="닫기">✕</button>
+  <div class="wcTrack"><div class="wcSlide" id="tutSlide"></div></div>
   <div class="wcFoot">
-    <div id="etDots" class="wcDots" aria-hidden="true"></div>
-    <div class="wcBtns"><button id="etBack">◀ 이전</button><button id="etNext" class="primary">다음 ▶</button><button id="etGo" class="primary">실어 볼게요! 📦</button></div>
+    <div id="tutDots" class="wcDots" aria-hidden="true"></div>
+    <div class="wcBtns"><button id="tutBack">◀ 이전</button><button id="tutNext" class="primary">다음 ▶</button><button id="tutGo" class="primary"></button></div>
   </div>
 </div></div>
 <div id="toasts"></div><div id="floaters"></div>

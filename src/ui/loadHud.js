@@ -6,7 +6,7 @@ import { CONTRACTS } from '../data/contracts.js';
 import { ghost, loadedMass } from '../game/loading.js';
 import { fragTxt } from './common.js';
 import { Snd } from '../systems/audio.js';
-import { openEquipTutorial } from './equipTutorial.js';
+import { openEquipTutorial } from './tutorial.js';
 import { tool, offered, stockLeft, usedCount, equipCost, EQUIP_BY_ID } from '../equipment/index.js';
 
 /** @param onSelect (type|null) => void · @param onEquip (toolId|null) => void */
