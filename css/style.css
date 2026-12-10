@@ -161,10 +161,27 @@ td.r,th.r{text-align:right}
 .dockHead .primary{font-size:17px;padding:11px 20px}
 .dockBody{display:grid;grid-template-rows:1fr;transition:grid-template-rows .28s ease}
 .dock.collapsed .dockBody{grid-template-rows:0fr}
-.dockInner{overflow:hidden;min-height:0}
-.dockInner>*{margin:0 12px}
-.dockInner>:first-child{margin-top:12px}
-.dockInner>:last-child{margin-bottom:4px}
+.dockInner{overflow:hidden;min-height:0;position:relative}
+/* height-limited content + vertical slider (src/ui/dock.js); its lane is kept free only while it scrolls
+   (narrower content is only ever taller, so this cannot flip back and forth) */
+.dock{--dockMax:calc(100vh - 220px);--sbW:16px}
+.dockScroll{max-height:var(--dockMax);overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}
+.dockScroll::-webkit-scrollbar{display:none}
+.dockScroll>*{margin:0 12px}
+.dock.scrolls .dockScroll>*{margin-right:var(--sbW)}
+.dockScroll>:first-child{margin-top:12px}
+.dockScroll>:last-child{margin-bottom:4px}
+.vSlider{display:none;position:absolute;top:8px;bottom:4px;right:0;width:var(--sbW);cursor:pointer;touch-action:none}
+.dock.scrolls .vSlider{display:block}
+.vSlider::before{content:'';position:absolute;top:0;bottom:0;left:50%;width:4px;margin-left:-2px;border-radius:2px;background:rgba(255,255,255,.12)}
+.vSlider i{position:absolute;top:0;left:50%;width:6px;margin-left:-3px;border-radius:3px;background:var(--or2);opacity:.75;transition:width .12s,margin .12s,opacity .12s}
+.vSlider:hover i,.vSlider.drag i{opacity:1;width:8px;margin-left:-4px}
+/* when it scrolls, a soft fade at the bottom edge says there is more */
+.dock.more .dockScroll{-webkit-mask:linear-gradient(#000 calc(100% - 18px),transparent);mask:linear-gradient(#000 calc(100% - 18px),transparent)}
+body.touch .dock{--dockMax:min(40vh,240px);--sbW:44px}
+body.touch #driveDock{--dockMax:min(30vh,200px)}
+body.touch .vSlider i{width:10px;margin-left:-5px}
+body.touch .vSlider.drag i{width:12px;margin-left:-6px}
 .dock .help{list-style:none;font-size:12.5px;line-height:1.55;display:flex;flex-direction:column;gap:5px}
 .dock .help .tip{opacity:.75;font-size:12px;padding-top:4px;border-top:1px solid rgba(255,255,255,.08);margin-top:2px}
 .dockBtns{display:flex;gap:8px;margin-bottom:10px!important}
