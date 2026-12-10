@@ -42,7 +42,7 @@ export function bindInput() {
     if (ctx.state === 'drive' || ctx.state === 'arrive') {
       if (k === 'c') camCycle(); else if (k === 'x') { cycleSimSpeed(); Snd.click(); }
     }
-    if (ctx.state === 'menu' && !(e.target instanceof HTMLInputElement)) {   // contract board pages (the slider keeps its own arrow keys)
+    if (ctx.state === 'menu' && !(e.target instanceof HTMLInputElement)) {   // contract board pages (form fields keep their own arrow keys)
       if (k === 'arrowleft' || k === 'pageup') turnPage(-1);
       else if (k === 'arrowright' || k === 'pagedown') turnPage(1);
     }
