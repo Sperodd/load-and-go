@@ -11,6 +11,7 @@ import { initDocks, toggleVisibleDock } from './ui/dock.js';
 import { openControlsTutorial } from './ui/tutorial.js';
 import { turnPage } from './ui/menu.js';
 import { initTouch } from './ui/touch.js';
+import { initPanelSize } from './ui/panelSize.js';
 
 /** Keyboard shortcuts for rotating the held item (see ROTATIONS in loading.js). */
 const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
@@ -18,7 +19,7 @@ const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
 function camCycle() { $('#btnCam').textContent = cycleCam(); Snd.click(); }
 
 export function bindInput() {
-  initDocks(); initSettings(exitStage); initTouch();
+  initDocks(); initSettings(exitStage); initTouch(); initPanelSize();
   let downPos = null, downBtn = -1;
   canvas.addEventListener('pointermove', e => {
     if (e.pointerType === 'touch') return;          // fingers: src/ui/touch.js

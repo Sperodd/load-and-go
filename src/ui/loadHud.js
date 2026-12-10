@@ -22,24 +22,30 @@ export function renderInv(onSelect, onEquip) {
     const all = items.filter(i => i.type === t), left = all.filter(i => i.state === 'inv'), d = ITEMS[t];
     const reqLeft = left.filter(i => i.required).length;
     const r = document.createElement('div'); r.className = 'row' + (ghost.type === t ? ' sel' : '') + (left.length ? '' : ' done');
-    r.innerHTML = `<div class="em">${d.emoji}</div><div class="nm"><b>${d.name}</b><small>${d.mass}kg · ${fragTxt(d.str)} · 운송료 ${fmt(d.fee)}</small>${d.traits.length ? `<div class="traits">${d.traits.join(" · ")}</div>` : ""}${reqLeft ? `<div class="req">★ 필수 ${reqLeft}개 남음</div>` : ''}</div><div class="cnt">${left.length}<small style="opacity:.6">/${all.length}</small></div>`;
+    r.title = `${d.name} · ${d.mass}kg · ${d.str < 160 ? '매우 약함' : d.str < 400 ? '약함' : d.str < 1000 ? '보통' : '튼튼'}${d.traits.length ? ' · ' + d.traits.join(' · ') : ''}`;
+    r.innerHTML = `<div class="em">${d.emoji}</div><div class="nm"><b>${d.name}</b>${meta(left.length, all.length, d, reqLeft)}<small>${d.mass}kg · ${fragTxt(d.str)} · 운송료 ${fmt(d.fee)}</small>${d.traits.length ? `<div class="traits">${d.traits.join(" · ")}</div>` : ""}${reqLeft ? `<div class="req">★ 필수 ${reqLeft}개 남음</div>` : ''}</div><div class="cnt">${left.length}<small style="opacity:.6">/${all.length}</small></div>`;
     r.onclick = () => { if (left.length) onSelect(ghost.type === t ? null : t); };
     el.appendChild(r);
   }
   renderEquip(onEquip);
 }
 
+/** The compact second line of a tile on touch screens: count · fragility dot · weight · ⚠ traits · ★ required left. */
+const FRAG_COL = s => s < 160 ? '#ff6b6b' : s < 400 ? '#ffb44d' : s < 1000 ? '#cfd6e6' : '#3ccf7a';
+const meta = (left, all, d, reqLeft) => `<span class="meta"><span class="c">${left}<small>/${all}</small></span>`
+  + (d ? `<i class="fd" style="background:${FRAG_COL(d.str)}"></i>${d.mass}kg${d.traits.length ? '<span class="tr">⚠</span>' : ''}${reqLeft ? `<span class="req">★${reqLeft}</span>` : ''}` : '') + '</span>';
+
 /** Equipment the contract hands out (hidden when it has none). */
 function renderEquip(onEquip) {
   const el = $('#equipBox'), off = offered(); el.classList.toggle('hide', !off.length); el.innerHTML = '';
   if (!off.length) return;
   const c = CONTRACTS[ctx.curIdx];
-  el.insertAdjacentHTML('beforeend', `<h4>🧰 장비${c.guide?.length ? '<button id="btnEqTut" class="eqTutBtn" title="장비 사용법 다시 보기">📘 사용법</button>' : ''}<small>대여료는 정산 때 빠져요 · ${IS_TOUCH ? '길게 누르기' : '우클릭'}: 빼기</small></h4>`);
+  el.insertAdjacentHTML('beforeend', `<h4>${IS_TOUCH ? '<span>🧰<br>장비</span>' : '🧰 장비'}${c.guide?.length ? `<button id="btnEqTut" class="eqTutBtn" title="장비 사용법 다시 보기">${IS_TOUCH ? '📘' : '📘 사용법'}</button>` : ''}<small>대여료는 정산 때 빠져요 · ${IS_TOUCH ? '길게 누르기' : '우클릭'}: 빼기</small></h4>`);
   $('#btnEqTut')?.addEventListener('click', () => { Snd.click(); openEquipTutorial(c); });
   for (const [e, n] of off) {
     const left = stockLeft(e.id), r = document.createElement('div');
     r.className = 'row' + (tool.id === e.id ? ' sel' : '') + (left ? '' : ' done');
-    r.innerHTML = `<div class="em">${e.emoji}</div><div class="nm"><b>${e.name}</b><small>개당 ${fmt(e.cost)}</small></div><div class="cnt">${left}<small style="opacity:.6">/${n}</small></div>`;
+    r.innerHTML = `<div class="em">${e.emoji}</div><div class="nm"><b>${e.name}</b>${IS_TOUCH ? meta(left, n).replace('</span>', `</span>&nbsp;${fmt(e.cost)}`) : ''}<small>개당 ${fmt(e.cost)}</small></div><div class="cnt">${left}<small style="opacity:.6">/${n}</small></div>`;
     r.onclick = () => { if (left || tool.id === e.id) onEquip(tool.id === e.id ? null : e.id); };
     el.appendChild(r);
   }
@@ -68,5 +74,5 @@ export function renderGhostInfo() {
   }
   if (!ghost.type) { el.classList.add('hide'); return; }
   const d = ITEMS[ghost.type]; el.classList.remove('hide');
-  el.innerHTML = `<b>${d.emoji} ${d.name}</b><br>${d.size.x.toFixed(2)}×${d.size.y.toFixed(2)}×${d.size.z.toFixed(2)}m<br>${d.mass}kg · ${fragTxt(d.str)}<br>물건 가치 ${fmt(d.value)}${d.traits.length ? "<br>" + d.traits.join("<br>") : ""}`;
+  el.innerHTML = `<b>${d.emoji} ${d.name}</b><br>${d.size.x.toFixed(2)}×${d.size.y.toFixed(2)}×${d.size.z.toFixed(2)}m<br>${d.mass}kg · ${fragTxt(d.str)}<br>물건 가치 ${fmt(d.value)}${IS_TOUCH ? '<br>운송료 ' + fmt(d.fee) : ''}${d.traits.length ? "<br>" + d.traits.join("<br>") : ""}`;
 }

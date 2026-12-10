@@ -270,31 +270,41 @@ body.touch button{min-height:44px;min-width:44px}
 body.touch .row{min-height:52px}
 body.touch #pager button{min-width:44px;padding:8px 12px}
 body.touch .wcSkip{width:44px;height:44px}
-body.touch .eqTutBtn{min-height:44px;padding:6px 10px}
 body.touch .setRow input[type=range]{height:12px}
 body.touch .setRow input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
 body.touch .dockToggle{min-height:44px}
-/* loading: the item list becomes a drawer along the bottom edge, left of the control dock */
-body.touch #inv{top:auto;left:max(8px,env(safe-area-inset-left));right:calc(var(--dockW) + 22px + env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:auto;padding:6px 10px 8px;display:flex;flex-direction:column;transition:transform .25s ease}
-body.touch #inv .invToggle{display:flex;align-items:center;gap:8px;align-self:flex-start;background:rgba(255,255,255,.08);box-shadow:none;font-size:13.5px;padding:6px 12px;margin-bottom:6px}
-body.touch #inv .invToggle .chev{transition:transform .25s;font-size:12px}
+/* loading: the item list is a compact drawer along the bottom edge, left of the control dock.
+   [📦 toggle] | contract · required count
+               | tiles: emoji, name, count · fragility dot · weight · ⚠ traits · ★ required left
+   tapping a tile picks it up and #ghostInfo shows its full details */
+body.touch #inv{top:auto;left:max(8px,env(safe-area-inset-left));right:calc(var(--dockW) + 22px + env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:auto;padding:5px 8px 6px 5px;
+  display:grid;grid-template-columns:44px auto minmax(0,1fr);grid-template-rows:auto auto;column-gap:8px;row-gap:4px;align-items:center}
+body.touch #inv .invToggle{grid-row:1/3;grid-column:1;align-self:stretch;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;padding:0;width:44px;min-width:44px;background:rgba(255,255,255,.08);box-shadow:none;border-radius:9px;line-height:1.1}
+body.touch #inv .invToggle .tgIco{font-size:18px}
+body.touch #inv .invToggle .tgTx{font-size:9.5px;font-weight:700;opacity:.8}
+body.touch #inv .invToggle .chev{font-size:10px;transition:transform .25s}
 body.touch #inv.folded .invToggle .chev{transform:rotate(180deg)}
-body.touch #inv h3,body.touch #inv .sub{position:absolute;top:10px;left:130px;right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.touch #inv h3{font-size:13px}
-body.touch #inv .sub{top:27px;font-size:11px;margin:0}
-body.touch #invBody{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;padding-bottom:2px;scrollbar-width:none}
+body.touch #inv h3{grid-row:1;grid-column:2;font-size:12.5px;margin:0;white-space:nowrap}
+body.touch #inv .sub{grid-row:1;grid-column:3;font-size:11px;margin:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch #invBody{grid-row:2;grid-column:2/4;display:flex;gap:6px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;scrollbar-width:none}
 body.touch #invBody::-webkit-scrollbar{display:none}
 body.touch #inv.folded #invBody{display:none}
-body.touch #invList{flex-direction:row;overflow:visible;padding:0;gap:6px}
-body.touch #invList .row,body.touch #equipBox .row{flex:none;width:150px;padding:6px 8px;gap:6px}
-body.touch #invList .row .nm small,body.touch #invList .row .traits,body.touch #equipBox .row .nm small{display:none}
-body.touch .row .nm b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-body.touch .row .nm .req{font-size:11px}
-body.touch .row .em{font-size:22px;width:26px}
-body.touch #equipBox{flex-direction:row;margin:0;padding:0 0 0 8px;border-top:none;border-left:1px solid rgba(255,255,255,.15);gap:6px}
-body.touch #equipBox h4{flex:none;width:72px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;margin:0}
+body.touch #invList{flex-direction:row;overflow:visible;padding:0;gap:5px}
+body.touch #invList .row,body.touch #equipBox .row{flex:none;width:122px;min-height:46px;padding:4px 7px;gap:6px;border-radius:9px}
+body.touch #invList .row .nm>small,body.touch #invList .row .traits,body.touch #invList .row .nm>.req,body.touch #equipBox .row .nm>small,body.touch .row .cnt{display:none}
+body.touch .row .nm b{font-size:12.5px;line-height:1.25;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch .row .em{font-size:20px;width:22px;flex:none}
+.row .meta{display:none}
+body.touch .row .meta{display:flex;align-items:center;gap:4px;font-size:10.5px;line-height:1.3;white-space:nowrap;opacity:.9}
+.meta .c{font-size:11.5px;font-weight:900}
+.meta .c small{opacity:.55;font-weight:700}
+.meta .fd{width:7px;height:7px;border-radius:50%;flex:none}
+.meta .req{font-size:10.5px}
+.meta .tr{color:#7fd0ff}
+body.touch #equipBox{flex-direction:row;align-items:stretch;margin:0;padding:0 0 0 6px;border-top:none;border-left:1px solid rgba(255,255,255,.15);gap:5px}
+body.touch #equipBox h4{flex:none;display:flex;align-items:center;gap:4px;font-size:10px;line-height:1.2;margin:0;text-align:center;opacity:.9}
 body.touch #equipBox h4 small{display:none}
-body.touch #equipBox .eqTutBtn{float:none;margin:0;font-size:11px;padding:4px 6px}
+body.touch #equipBox .eqTutBtn{float:none;margin:0;min-height:44px;min-width:44px;padding:0;font-size:18px}
 body.touch #ghostInfo{top:auto;bottom:auto;top:64px;width:150px;font-size:11.5px;line-height:1.45;padding:8px 10px}
 /* rotation pad (left) and the tap-to-place confirm pair (centre, above the drawer) */
 #touchRot{position:fixed;left:max(10px,env(safe-area-inset-left));top:64px;z-index:11;display:none;flex-wrap:wrap;width:116px;gap:6px}
@@ -366,4 +376,17 @@ body.touch .dockToggle kbd{display:none}
 @media (max-height:450px){
   .spanel{padding:12px 18px}.spanel h2{margin-bottom:6px;font-size:20px}
   .setRow{padding:4px 12px;margin-bottom:5px}.setNote{margin:2px 0 6px;font-size:11.5px}
+}
+/* instruction panel size (src/ui/panelSize.js): the welcome / tutorial panels shrink with --panelZoom;
+   their height limit is divided by it so a smaller panel can show more of a page without scrolling */
+.wcSizer{display:none}
+body.touch #welcome,body.touch .wcScreen{flex-direction:column;gap:6px}
+body.touch .wcPanel{zoom:var(--panelZoom,1);max-height:calc((100vh - 84px) / var(--panelZoom,1))}
+body.touch .wcPage{max-height:calc((100vh - 84px) / var(--panelZoom,1) - 130px)}
+body.touch .wcSizer{display:flex;align-items:center;gap:8px;height:44px;padding:0 14px;border-radius:22px;background:rgba(22,28,48,.92);border:1px solid rgba(255,255,255,.14);font-size:12.5px;font-weight:700;flex-shrink:0}
+.wcSizer input{width:clamp(110px,22vw,180px);height:44px;margin:0;accent-color:var(--or);touch-action:none;cursor:pointer}
+.wcSizer b{min-width:38px;text-align:right;color:var(--or2)}
+@media (max-height:450px){
+  body.touch .wcPanel{max-height:calc((100vh - 62px) / var(--panelZoom,1))}
+  body.touch .wcPage{max-height:calc((100vh - 62px) / var(--panelZoom,1) - 84px)}
 }
