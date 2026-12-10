@@ -75,7 +75,7 @@
 
 ---
 
-## 3. 도로와 환경 (`src/data/themes.js`, `src/data/contracts.js`)
+## 3. 도로와 환경 (`src/themes/`, `src/data/contracts.js`)
 
 ### 3.1 도로 이벤트
 

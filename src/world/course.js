@@ -5,7 +5,7 @@ import * as THREE from 'three';
 import { ctx } from '../core/ctx.js';
 import { V3, rngOf } from '../core/util.js';
 import { CONTRACTS } from '../data/contracts.js';
-import { THEMES } from '../data/themes.js';
+import { THEMES, checkThemes } from '../themes/index.js';
 import { scene, applyEnv } from '../render/stage.js';
 import { disposeObj } from '../render/textures.js';
 import { buildTerrain } from './terrain.js';
@@ -16,6 +16,7 @@ import { setSnow } from './fx.js';
 import { parseMechanics, checkContracts } from '../mechanics/index.js';
 
 checkContracts(CONTRACTS);   // One Map = One Mechanic (docs/DEVELOPMENT.md)
+checkThemes(CONTRACTS);
 
 /** Route data derived from a contract definition (no meshes). */
 function makeCourseData(idx) {

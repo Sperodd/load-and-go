@@ -4,9 +4,10 @@ import { CONTRACTS } from '../data/contracts.js';
 import { UPGRADES } from '../data/progression.js';
 import { save } from '../systems/save.js';
 import { contractTags } from '../mechanics/index.js';
+import { THEMES } from '../themes/index.js';
 
 function hazTags(c) {
-  const t = [{ city: '🏙 시내', hill: '⛰ 언덕길', coast: '🌊 해안도로', snow: '❄ 눈길' }[c.theme]];
+  const t = [THEMES[c.theme]?.tag];
   t.push(...contractTags(c));
   t.push(`⏱ ${c.kmh}km/h`);
   return t.map(x => `<span>${x}</span>`).join('');

@@ -1,4 +1,5 @@
-// Road furniture: curve signs, street lamps, guardrails and snow delineator posts.
+// Road furniture: curve signs, street lamps, guardrails and delineator posts.
+// Which furniture a map gets comes from its theme (src/themes/, roadside).
 // Mechanic signs and props (bump / rough / wind warnings, wind socks, crosswalk
 // signs) are built by their own files in src/mechanics/.
 import * as THREE from 'three';
@@ -10,7 +11,7 @@ import { buildRoadsideMechanics, mechData } from '../mechanics/index.js';
 const RS = ROAD_R + ROAD_S;
 
 export function buildRoadside(C, group) {
-  const style = C.TH.road.style;
+  const RSD = C.TH.roadside;
   const postM = mat(0x9aa1a8, .45, .7), darkM = mat(0x3d434a, .5, .6);
   const signBack = mat(0xb9bec4, .5, .6);
   const signCache = {};
@@ -32,9 +33,9 @@ export function buildRoadside(C, group) {
 
   buildRoadsideMechanics(C, { sign, group, postM, RS });
 
-  if (style === 'city') streetLamps(C, group, darkM);
-  if (style === 'coast' || style === 'snow') guardrails(C, group, style);
-  if (style === 'snow') delineators(C, group);
+  if (RSD.lamps) streetLamps(C, group, darkM);
+  if (RSD.guardrail) guardrails(C, group, RSD.guardrail);
+  if (RSD.delineators) delineators(C, group);
 }
 
 /** Street lamps on the sidewalk, alternating sides. */
@@ -54,7 +55,7 @@ function streetLamps(C, group, poleM) {
 }
 
 /** Continuous W-beam guardrail with posts, both sides. */
-function guardrails(C, group, style) {
+function guardrails(C, group, { postColor }) {
   const railM = mat(0xd3d8dd, .35, .85), postGeo = new THREE.BoxGeometry(.1, .75, .1);
   const posts = [];
   for (const sd of [-1, 1]) {
@@ -72,13 +73,13 @@ function guardrails(C, group, style) {
     const m = new THREE.Mesh(geo, new THREE.MeshStandardMaterial({ color: railM.color, roughness: .35, metalness: .85, side: THREE.DoubleSide }));
     m.castShadow = true; group.add(m);
   }
-  const inst = new THREE.InstancedMesh(postGeo, mat(style === 'snow' ? 0x6b7078 : 0x8d949b, .5, .6), posts.length);
+  const inst = new THREE.InstancedMesh(postGeo, mat(postColor, .5, .6), posts.length);
   const d = new THREE.Object3D();
   posts.forEach(([x, y, z], i) => { d.position.set(x, y, z); d.updateMatrix(); inst.setMatrixAt(i, d.matrix); });
   inst.castShadow = true; group.add(inst);
 }
 
-/** Red / white delineator posts marking the road edge in snow. */
+/** Red / white delineator posts marking the road edge. */
 function delineators(C, group) {
   const geo = new THREE.CylinderGeometry(.035, .035, 1.6, 6), stripeGeo = new THREE.CylinderGeometry(.04, .04, .25, 6);
   const list = [];

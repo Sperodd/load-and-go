@@ -9,10 +9,10 @@
 | 짐(화물) 종류·크기·무게·가격·내구도 | `src/data/items.js` |
 | 트럭 크기·적재량, 업그레이드 가격·효과 | `src/data/progression.js` |
 | 계약(코스 모양, 방지턱, 바람, 실을 짐, 보수) | `src/data/contracts.js` |
-| 환경 테마(하늘색, 안개, 조명, 지형, 도로 스타일) | `src/data/themes.js` |
+| 환경 테마(하늘색, 안개, 조명, 지형, 갓길, 도로변 시설, 건물·나무·바위·산) | `src/themes/<테마>.js` |
 | 트럭 색상·디자인 | `src/world/truck.js` (맨 위 `PAINT`) |
 | 나무·바위·산·구름 모양 | `src/world/props.js` |
-| 주변 배치(나무·건물 밀도 등) | `src/world/scenery.js` |
+| 주변 배치 방식(배치 시도 횟수, 거리) | `src/world/scenery.js` |
 | 도로변 시설(가로등, 가드레일, 커브 표지판) | `src/world/roadside.js` |
 | 기믹(방지턱·포트홀·강풍·비포장·눈길)의 세기·경고·표지판·모양 | `src/mechanics/<기믹>.js` 맨 위 상수 |
 | 도로·풀·모래 같은 텍스처 | `src/render/envTextures.js` |
@@ -137,35 +137,42 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 
 ---
 
-## 4. 환경 테마 — `src/data/themes.js`
+## 4. 환경 테마 — `src/themes/<테마>.js`
+
+테마 하나 = 파일 하나입니다(`city`, `hill`, `coast`, `snow`). 테마는 **보이는 것만** 정하고 게임플레이에는 영향이 없습니다. 모든 항목의 설명은 `src/themes/city.js`에 주석으로 달려 있습니다.
 
 ```js
-hill: {
-  top: 0x5aa8f5, bot: 0xeaf4ff,     // 하늘 위쪽 색, 지평선 색 (안개 색도 이 값)
-  fog: [100, 520],                  // 안개가 시작·끝나는 거리 (m)
-  sun: 2.7,                         // 햇빛 세기
-  hemi: [0xd8ecff, 0x748f4a, .95],  // 하늘빛, 땅 반사빛, 세기
-  road: { style: 'rural', tex: 'asphalt', tint: 0xfff1e0 },
+export default {
+  id: 'hill', tag: '⛰ 언덕길',                        // 계약의 theme 값 · 계약 카드 태그
+  top: 0x5aa8f5, bot: 0xeaf4ff,                       // 하늘 위쪽 색, 지평선 색 (안개 색도 이 값)
+  fog: [100, 520], sun: 2.7,                          // 안개 시작·끝 거리(m), 햇빛 세기
+  hemi: [0xd8ecff, 0x748f4a, .95],                    // 하늘빛, 땅 반사빛, 세기
   terrain: { amp: 7, freq: 1 / 60, slopeW: 14, follow: true, base: null,
              cols: { a: 0x79a64a, b: 0x9dbf5c, dirt: 0x9a8461, rock: 0x8b8272 } },
-},
+  road: { tex: 'asphalt', tint: 0xfff1e0, shoulder: { kind: 'flat', tex: 'gravel' } },
+  roadside: {},                                       // 가로등·가드레일·시선유도봉
+  scenery: {
+    houses: { chance: .08, walls: [...], roofs: [...] },
+    rocks: { chance: .07, color: 0x8a857a },
+    trees: { broadleaf: [...], conifer: [...], coniferAbove: .62 },
+    mountains: { cols: {...}, far: { height: 210, snowLine: .55 }, near: { height: 70, snowLine: 2 } },
+  },
+};
 ```
 
-- `road.style` 은 갓길 모양을 정합니다.
-  - `city`: 연석과 보도
-  - `rural`: 자갈
-  - `coast`: 콘크리트와 가드레일
-  - `snow`: 눈둑과 시선유도봉
-- `terrain` 값:
-  - `amp`: 언덕 높이
-  - `freq`: 언덕 촘촘함
-  - `cols`: 풀 두 가지 색, 흙, 바위
+- `road.shoulder` 는 갓길 모양입니다.
+  - `{ kind: 'sidewalk' }`: 연석과 보도
+  - `{ kind: 'flat', tex: 'gravel' }`: 자갈이나 콘크리트(`tex: 'concrete'`) 같은 평평한 갓길
+  - `{ kind: 'snowbank' }`: 다진 눈과 눈둑
+- `roadside` 는 도로변 시설입니다: `lamps: true`(가로등), `guardrail: { postColor }`(가드레일), `delineators: true`(빨강·흰 시선유도봉).
+- `scenery` 는 길 밖 풍경입니다.
+  - `blocks`(빌딩), `houses`(집), `rocks`(바위)의 `chance` 가 배치 지점마다의 확률입니다.
+  - 나무는 `trees: { palm: true, greens }`(야자수) 또는 활엽수·침엽수 색 목록입니다. `coniferAbove` 가 침엽수 비율을 정합니다: `1` 은 침엽수 없음, `-1` 은 모두 침엽수, `.62` 는 약 38%입니다. `snowCaps: true` 면 침엽수에 눈이 쌓입니다.
+  - `mountains.near: null` 이면 가까운 산맥을 그리지 않습니다(해안).
 - 바다는 `sea: true`, 눈 내림은 `snow: true` 로 켭니다.
-- 새 테마를 만들면 `contracts.js`의 `theme`에 그 이름을 쓰면 됩니다.
-- 나무 종류는 `scenery.js`에서 테마 이름으로 고릅니다(`coast` 야자수, `snow` 침엽수, `hill` 혼합, 그 외 활엽수).
+- **새 테마 만들기:** 비슷한 테마 파일을 복사해 고친 뒤, `src/themes/index.js` 목록에 추가하고 `contracts.js` 의 `theme` 에 그 id 를 씁니다. 없는 테마 이름을 쓰면 시작할 때 콘솔에 경고가 뜹니다.
 
 ---
-
 ## 5. 주변 오브젝트와 텍스처
 
 - **나무·바위·산·구름의 모양**: `src/world/props.js`
@@ -173,7 +180,7 @@ hill: {
   - 각 함수 안의 숫자(크기, 개수, 높이)를 바꾸면 됩니다.
 - **배치 밀도**: `src/world/scenery.js`
   - `N = C.L / 3` 이 나무 등 배치 시도 횟수입니다.
-  - `rng() < .45` 같은 확률 값이 건물, 집, 바위의 비율을 정합니다.
+  - 건물, 집, 바위의 비율은 테마 파일의 `scenery` 에서 정합니다(4장).
 - **텍스처**: `src/render/envTextures.js`
   - 모든 텍스처는 그림 파일 없이 코드로 그립니다.
   - 새 텍스처는 같은 형식으로 함수를 추가하고 `getTex('이름')` 으로 씁니다.
@@ -202,6 +209,7 @@ src/
   data/      ← 숫자와 목록 (주로 여기를 고치면 됩니다)
   world/     ← 코스·지형·도로·트럭·배경 모델 생성
   mechanics/ ← 기믹 하나 = 파일 하나 (방지턱, 포트홀, 강풍, 비포장, 눈길, 횡단보도)
+  themes/    ← 테마 하나 = 파일 하나 (시내, 언덕, 해안, 설산)
   render/    ← 렌더러, 조명, 하늘, 텍스처
   physics/   ← Rapier 물리 월드, 짐 시뮬레이션
   game/      ← 적재·주행·카메라·정산 등 게임 흐름

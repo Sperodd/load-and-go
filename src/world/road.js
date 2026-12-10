@@ -30,7 +30,7 @@ function segments(s0, s1, cuts) {
 }
 
 export function buildRoad(C, group) {
-  const TH = C.TH, style = TH.road.style, s0 = EXT0, s1 = C.L + EXT1;
+  const TH = C.TH, RD = TH.road, s0 = EXT0, s1 = C.L + EXT1;
   const solids = [];                       // geometries that fallen items can land on
   const add = (geo, mat, { shadow = true, solid = false } = {}) => {
     const m = new THREE.Mesh(geo, mat); m.receiveShadow = shadow; group.add(m);
@@ -39,7 +39,7 @@ export function buildRoad(C, group) {
 
   // ---- asphalt (u spans the full width, 1 texture tile = 7.2 m along the road)
   //      Mechanics may cut pieces out of the ribbon and rebuild them (potholes).
-  const asphaltM = texMat(TH.road.tex, { color: TH.road.tint, roughness: .93, envMapIntensity: .45 });
+  const asphaltM = texMat(RD.tex, { color: RD.tint, roughness: .93, envMapIntensity: .45 });
   const asCol = o => ({ o, u: (o + R) / (2 * R) });
   const holes = asphaltHoles(C);
   for (const [a, b] of segments(s0, s1, holes.map(h => [h.s0, h.s1]))) {
@@ -59,11 +59,12 @@ export function buildRoad(C, group) {
     add(buildStrip(cl, s0, s1, { vScale: 3 }), vergeM, { solid: true });
   }
 
-  // ---- shoulders by style
+  // ---- shoulders: the theme picks the kind (src/themes/, road.shoulder)
   C.sidewalkH = 0;
   for (const sd of [-1, 1]) {
     const cols = (list) => (sd < 0 ? list.map(c => ({ ...c, o: -c.o })).reverse() : list);
-    if (style === 'city') {
+    const SH = RD.shoulder;
+    if (SH.kind === 'sidewalk') {
       const h = C.sidewalkH = .15;
       const curbM = texMat('concrete', { roughness: .85, side: THREE.DoubleSide });
       add(buildStrip([{ o: sd * R, dy: 0, u: 0 }, { o: sd * R, dy: h, u: .1 }], s0, s1, { vScale: 2 }), curbM);
@@ -71,11 +72,10 @@ export function buildRoad(C, group) {
       add(buildStrip(cols([{ o: R + .2, dy: h, u: 0 }, { o: RS, dy: h, u: (S - .2) / 2 }]), s0, s1, { vScale: 2 }), texMat('pavers', { roughness: .88 }), { solid: true });
       add(buildStrip([{ o: sd * RS, dy: h, u: 0 }, { o: sd * RS, dy: -.45, u: .3 }], s0, s1, { vScale: 2 }), curbM);
       verge(sd, RS, h - .03);
-    } else if (style === 'rural' || style === 'coast') {
-      const key = style === 'rural' ? 'gravel' : 'concrete', tint = style === 'rural' ? 0xffffff : 0xefe6cf;
-      add(buildStrip(cols([{ o: R, dy: -.015, u: 0 }, { o: RS, dy: -.06, u: S / 2 }]), s0, s1, { vScale: 2 }), texMat(key, { color: tint }), { solid: true });
+    } else if (SH.kind === 'flat') {
+      add(buildStrip(cols([{ o: R, dy: -.015, u: 0 }, { o: RS, dy: -.06, u: S / 2 }]), s0, s1, { vScale: 2 }), texMat(SH.tex, { color: SH.tint ?? 0xffffff }), { solid: true });
       verge(sd, RS, -.06);
-    } else if (style === 'snow') {
+    } else if (SH.kind === 'snowbank') {
       const snowM = new THREE.MeshStandardMaterial({ color: 0xf4f7fb, roughness: .85, map: getTex('grain') });
       add(buildStrip(cols([{ o: R, dy: 0, u: 0 }, { o: R + S * .55, dy: .03, u: .4 }]), s0, s1, { vScale: 3 }), snowM, { solid: true });
       // rounded snowbank ploughed to the side
@@ -97,7 +97,7 @@ export function buildRoad(C, group) {
   line(-(R - .25), .15, eSegs, whiteM); line(R - .25, .15, eSegs, whiteM);
 
   // ---- mechanic surfaces: speed bumps, rough sections, crosswalks, ...
-  buildRoadMechanics(C, { add, texMat, buildStrip, R, style, DECAL, decalOpts, whiteM });
+  buildRoadMechanics(C, { add, texMat, buildStrip, R, road: RD, DECAL, decalOpts, whiteM });
 
   return { solids };
 }

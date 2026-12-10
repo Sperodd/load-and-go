@@ -1,0 +1,48 @@
+// 🏙 City: flat downtown streets with kerbs and sidewalks, office blocks,
+// street lamps and broadleaf trees. Also the reference for every theme field.
+const BROADLEAF = [0x4c9a3e, 0x5fae48, 0x3f8a33, 0x77b84a, 0x4b8f5a];
+
+export default {
+  id: 'city', tag: '🏙 시내',
+
+  // ---- sky, fog and light (render/stage.js)
+  top: 0x4f9cf0, bot: 0xd5ebff,            // sky gradient top / horizon (horizon = fog colour)
+  fog: [90, 480],                          // fog starts / is full at these distances (m)
+  sun: 2.6,                                // sun intensity
+  hemi: [0xcfe6ff, 0x6f8a52, .95],         // ambient sky colour, ground colour, intensity
+
+  // ---- ground (world/terrain.js)
+  //   amp     hill noise height (m)          freq    noise frequency (1/m)
+  //   slopeW  embankment width beyond the shoulder (m)
+  //   follow  terrain follows the road height   base  far-field height (null = mean road height)
+  //   cols    a / b grass mix, dirt near the road, rock on steep slopes (+ wet / under for beaches)
+  terrain: { amp: .25, freq: 1 / 30, slopeW: 6, follow: false, base: 0, cols: { a: 0x6f9e4f, b: 0x8bb35e, dirt: 0x8c7b5c, rock: 0x8a8578 } },
+
+  // ---- road surface (world/road.js)
+  //   tex, tint   asphalt texture key and colour
+  //   shoulder    { kind: 'sidewalk' }                       kerb + paver sidewalk (15 cm up)
+  //               { kind: 'flat', tex, tint }                 flat strip of a texture (gravel, concrete)
+  //               { kind: 'snowbank' }                        packed snow + ploughed snowbank
+  //   roughTex    texture of rough-road patches (default 'dirtRoad')
+  road: { tex: 'asphalt', tint: 0xfff1e0, shoulder: { kind: 'sidewalk' } },
+
+  // ---- roadside furniture (world/roadside.js)
+  //   lamps        street lamps on the sidewalk
+  //   guardrail    { postColor }  steel guardrail on both sides
+  //   delineators  red / white posts marking the road edge
+  roadside: { lamps: true },
+
+  // ---- scenery beyond the road (world/scenery.js); chances are per scatter spot, checked in this order
+  //   blocks     { chance, colors }        office blocks with window texture (not near start / finish)
+  //   houses     { chance, walls, roofs }  small houses with pyramid roofs
+  //   rocks      { chance, color }
+  //   trees      { palm: true, greens }  or  { broadleaf, conifer, coniferAbove, snowCaps }
+  //              a tree is a conifer when its random value (0..1) > coniferAbove (1 = never, -1 = always)
+  //   mountains  { cols: { foot, rock, snow }, far: { height, snowLine }, near: { height, snowLine } | null }
+  scenery: {
+    blocks: { chance: .45, colors: [0xe8d7c0, 0xc9d6e3, 0xf0c9a8, 0xd9e4cf, 0xbfc6d1, 0xf3e1a6] },
+    rocks: { chance: .07, color: 0x8a857a },
+    trees: { broadleaf: BROADLEAF, conifer: [0x2f6b3c, 0x3a7a42, 0x285e36], coniferAbove: 1 },
+    mountains: { cols: { foot: 0x3f7a4a, rock: 0x6f7a7a, snow: 0xf4f7fb }, far: { height: 210, snowLine: .55 }, near: { height: 70, snowLine: 2 } },
+  },
+};

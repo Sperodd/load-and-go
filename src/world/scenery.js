@@ -1,5 +1,6 @@
 // Scenery beyond the road: start/finish gates, client houses, trees,
-// buildings, rocks, distant mountains and clouds.
+// buildings, rocks, distant mountains and clouds. What grows and stands here
+// comes from the theme's `scenery` recipe (src/themes/).
 import * as THREE from 'three';
 import { V3 } from '../core/util.js';
 import { mat, getTex, textTex } from '../render/textures.js';
@@ -9,7 +10,7 @@ import { broadleafGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, r
 const RS = ROAD_R + ROAD_S;
 
 export function buildScenery(C, group, rng) {
-  const def = C.def, theme = def.theme, TH = C.TH;
+  const def = C.def, TH = C.TH, SC = TH.scenery;
   const H = (x, z) => C.heightAt(x, z), nearRoad = (x, z, d) => C.roadDistAt(x, z) < d;
 
   // ---- start / finish gates
@@ -34,6 +35,7 @@ export function buildScenery(C, group, rng) {
 
   // ---- scatter
   const crowns = [], rocks = [];
+  const pick = list => list.length > 1 ? list[Math.floor(rng() * list.length)] : list[0];   // single choice uses no random number
   const addTree = (x, z, y, sc) => crowns.push([x, y, z, sc, rng()]);
   const N = Math.floor(C.L / 3);
   for (let i = 0; i < N * 2; i++) {
@@ -43,23 +45,22 @@ export function buildScenery(C, group, rng) {
     if (nearRoad(x, z, RS + 2.5)) continue;
     const y = H(x, z);
     if (TH.sea && y < -.4) continue;
-    if (theme === 'city' && rng() < .45 && dist > 9) {
+    if (SC.blocks && rng() < SC.blocks.chance && dist > 9) {
       if (s < 30 || s > C.L - 15) continue;
       const w = 6 + rng() * 9, d = 6 + rng() * 8, h = 6 + rng() * 20;
       if (nearRoad(x, z, RS + Math.max(w, d) * .7)) continue;
       const tx = getTex('windows').clone(); tx.needsUpdate = true; tx.repeat.set(Math.max(1, Math.round(w / 4)), Math.max(1, Math.round(h / 4)));
-      const pal = [0xe8d7c0, 0xc9d6e3, 0xf0c9a8, 0xd9e4cf, 0xbfc6d1, 0xf3e1a6];
-      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h + 3, d), new THREE.MeshStandardMaterial({ map: tx, color: pal[Math.floor(rng() * pal.length)], roughness: .85 }));
+      const m = new THREE.Mesh(new THREE.BoxGeometry(w, h + 3, d), new THREE.MeshStandardMaterial({ map: tx, color: pick(SC.blocks.colors), roughness: .85 }));
       m.position.set(x, y + (h + 3) / 2 - 3, z); m.rotation.y = Math.atan2(f.th.x, f.th.z); m.castShadow = m.receiveShadow = true; group.add(m);
       continue;
     }
-    if ((theme === 'hill' || theme === 'snow') && rng() < .08 && dist > 10) {
+    if (SC.houses && rng() < SC.houses.chance && dist > 10) {
       const hh = new THREE.Group(); const w = 5 + rng() * 3, d = 5 + rng() * 3, h = 3.5 + rng() * 1.5;
-      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h + 3, d), mat([0xf4ead5, 0xe9d3b5, 0xdfe7ee, 0xc9a27a][Math.floor(rng() * 4)], .9)); wall.position.y = (h + 3) / 2 - 3; wall.castShadow = wall.receiveShadow = true;
-      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) / 2 * 1.08, h * .6, 4), mat(theme === 'snow' ? 0xffffff : [0xa63d2a, 0x3a5f8a, 0x6b4a32][Math.floor(rng() * 3)], .8)); roof.rotation.y = Math.PI / 4; roof.position.y = h + h * .3; roof.castShadow = true;
+      const wall = new THREE.Mesh(new THREE.BoxGeometry(w, h + 3, d), mat(pick(SC.houses.walls), .9)); wall.position.y = (h + 3) / 2 - 3; wall.castShadow = wall.receiveShadow = true;
+      const roof = new THREE.Mesh(new THREE.ConeGeometry(Math.hypot(w, d) / 2 * 1.08, h * .6, 4), mat(pick(SC.houses.roofs), .8)); roof.rotation.y = Math.PI / 4; roof.position.y = h + h * .3; roof.castShadow = true;
       hh.add(wall, roof); hh.position.set(x, y, z); hh.rotation.y = rng() * 6; group.add(hh); continue;
     }
-    if (rng() < (theme === 'coast' ? .3 : .07)) { rocks.push([x, y, z, .5 + rng() * 1.4, rng()]); continue; }
+    if (rng() < SC.rocks.chance) { rocks.push([x, y, z, .5 + rng() * 1.4, rng()]); continue; }
     addTree(x, z, y, .7 + rng() * .7);
   }
 
@@ -76,43 +77,36 @@ export function buildScenery(C, group, rng) {
   const VARIANTS = 3;
   const byVariant = k => crowns.filter(c => Math.floor(c[4] * 97) % VARIANTS === k);
   const atBase = ([x, y, z, sc, r]) => { dummy.position.set(x, y - .05, z); dummy.rotation.set(0, r * 6.283, 0); dummy.scale.setScalar(sc); };
-  if (theme === 'coast') {
+  const TR = SC.trees;
+  if (TR.palm) {
     const lean = ([x, y, z, sc, r]) => { atBase([x, y, z, sc, r]); dummy.rotation.z = (r - .5) * .25; };
     instanced(palmTrunkGeo(), mat(0x8a6a48, .95), crowns, lean);
     const crown = ([x, y, z, sc, r]) => { lean([x, y, z, sc, r]); dummy.updateMatrix(); dummy.position.copy(new V3(.9, 5.5, 0).applyMatrix4(dummy.matrix)); };
-    const palmGreens = [0x3f9a3a, 0x58ad45, 0x4c8f34];
-    instanced(palmCrownGeo(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, side: THREE.DoubleSide, flatShading: true }), crowns, crown, c => col.set(palmGreens[Math.floor(c[4] * 3)]));
+    instanced(palmCrownGeo(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, side: THREE.DoubleSide, flatShading: true }), crowns, crown, c => col.set(TR.greens[Math.floor(c[4] * TR.greens.length)]));
   } else {
-    const conifer = theme === 'snow' || theme === 'hill';
+    const conifer = TR.coniferAbove < 1;                 // conifer trunks are shorter
     const trunkGeo = new THREE.CylinderGeometry(.14, .24, conifer ? 1.8 : 2.4, 6).translate(0, conifer ? .9 : 1.2, 0);
     instanced(trunkGeo, barkM, crowns, atBase);
-    const greens = theme === 'snow' ? [0x2d5a3e, 0x274f37, 0x335f45] : [0x4c9a3e, 0x5fae48, 0x3f8a33, 0x77b84a, 0x4b8f5a];
-    const conGreens = [0x2f6b3c, 0x3a7a42, 0x285e36];
+    const greens = TR.broadleaf, conGreens = TR.conifer;
     for (let k = 0; k < VARIANTS; k++) {
       const list = byVariant(k);
-      // hill mixes broadleaf and conifers; snow is all conifers
-      const isCon = c => theme === 'snow' || (theme === 'hill' && c[4] > .62);
+      const isCon = c => c[4] > TR.coniferAbove;
       const broad = list.filter(c => !isCon(c)), con = list.filter(isCon);
       instanced(broadleafGeo(k + 1), leafM, broad, atBase, c => col.set(greens[Math.floor(c[4] * greens.length)]).offsetHSL(0, 0, (c[4] * 13 % 1 - .5) * .06));
-      instanced(coniferGeo(k + 1), leafM, con, atBase, c => col.set(theme === 'snow' ? greens[Math.floor(c[4] * 3)] : conGreens[Math.floor(c[4] * 3)]));
-      if (theme === 'snow') instanced(coniferSnowGeo(), mat(0xf6f9ff, .8), con, atBase);
+      instanced(coniferGeo(k + 1), leafM, con, atBase, c => col.set(conGreens[Math.floor(c[4] * conGreens.length)]));
+      if (TR.snowCaps) instanced(coniferSnowGeo(), mat(0xf6f9ff, .8), con, atBase);
     }
   }
   instanced(rockGeo(3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, flatShading: true }), rocks,
     ([x, y, z, sc, r]) => { dummy.position.set(x, y + sc * .2, z); dummy.rotation.set(0, r * 6.283, (r - .5) * .4); dummy.scale.set(sc * (1 + r * .5), sc, sc); },
-    ([, , , , r]) => col.set(theme === 'snow' ? 0x7f858e : theme === 'coast' ? 0x9a938a : 0x8a857a).offsetHSL(0, 0, (r - .5) * .1));
+    ([, , , , r]) => col.set(SC.rocks.color).offsetHSL(0, 0, (r - .5) * .1));
 
   // ---- distant mountain ranges (two layers for depth) & clouds
   const ctr = C.center;
-  const ranges = {
-    city: { foot: 0x3f7a4a, rock: 0x6f7a7a, snow: 0xf4f7fb },
-    hill: { foot: 0x3f7f3e, rock: 0x6f756c, snow: 0xf4f7fb },
-    coast: { foot: 0x5d8a5a, rock: 0x8a8274, snow: 0xe8eef2 },
-    snow: { foot: 0x9aa7b4, rock: 0x7e8794, snow: 0xf6f9fc },
-  }[theme];
+  const MT = SC.mountains, ranges = MT.cols;
   const sky = o => { o.userData.noOcclude = true; group.add(o); };
-  sky(mountainRing({ center: ctr, radius: 820, depth: 320, height: theme === 'coast' ? 120 : 210, seed: 3 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .4, snowLine: theme === 'snow' ? .3 : .55 }));
-  if (theme !== 'coast') sky(mountainRing({ center: ctr, radius: 560, depth: 200, height: theme === 'snow' ? 110 : 70, seed: 11 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .22, snowLine: theme === 'snow' ? .25 : 2 }));
+  sky(mountainRing({ center: ctr, radius: 820, depth: 320, height: MT.far.height, seed: 3 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .4, snowLine: MT.far.snowLine }));
+  if (MT.near) sky(mountainRing({ center: ctr, radius: 560, depth: 200, height: MT.near.height, seed: 11 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .22, snowLine: MT.near.snowLine }));
   const cloudM = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8a96a6, flatShading: true, fog: false, transparent: true, opacity: .95 });
   for (let i = 0; i < 16; i++) {
     const m = new THREE.Mesh(cloudGeo(i * 31 + C.idx), cloudM), a = rng() * 6.283, r = 250 + rng() * 450;

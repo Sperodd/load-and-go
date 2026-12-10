@@ -31,9 +31,9 @@ export default {
     return { centre: cuts, edge: cuts };
   },
 
-  /** Broken asphalt / packed-snow decal over the full width. */
-  buildRoad(list, { add, texMat, buildStrip, R, style, DECAL, decalOpts }) {
-    const dirtM = texMat(style === 'snow' ? 'snowRough' : 'dirtRoad', { transparent: true, depthWrite: false, roughness: 1, ...decalOpts });
+  /** Broken asphalt decal over the full width; the theme may swap the texture (road.roughTex, e.g. packed snow). */
+  buildRoad(list, { add, texMat, buildStrip, R, road, DECAL, decalOpts }) {
+    const dirtM = texMat(road.roughTex || 'dirtRoad', { transparent: true, depthWrite: false, roughness: 1, ...decalOpts });
     for (const [a, b] of list) add(buildStrip([{ o: -R - .05, dy: DECAL * .5, u: 0 }, { o: R + .05, dy: DECAL * .5, u: 2 * R / 5 }], a - 2, b + 2, { vScale: 5 }), dirtM);
   },
 
