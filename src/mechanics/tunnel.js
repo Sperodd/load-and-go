@@ -144,7 +144,7 @@ export default {
     if (!list) return;
     const inside = (ctx.state === 'drive' || ctx.state === 'arrive') && list.some(t => DS.s > t.a - 12 && DS.s < t.b + 12);
     for (const m of fade) {
-      const want = inside ? .16 : 1; m.opacity += (want - m.opacity) * Math.min(1, dt * 6);
+      const want = inside ? m.userData.fadeTo : 1; m.opacity += (want - m.opacity) * Math.min(1, dt * 6);
       const see = m.opacity < .98; if (m.transparent !== see) { m.transparent = see; m.depthWrite = !see; m.needsUpdate = true; }
     }
   },
@@ -183,7 +183,9 @@ function showGuide(list, T) {
 
 // ---------------------------------------------------------------- world building
 const concrete = () => new THREE.MeshStandardMaterial({ map: getTex('concrete'), color: 0xc9c6bf, roughness: .9 });
-const fadeMat = m => { fade.push(m); return m; };
+const ROOF_SEE = .16;                          // roof opacity while the truck is under it
+/** Register a roof material that turns see-through (to opacity `to`) while the truck is under it. */
+const fadeMat = (m, to = ROOF_SEE) => { m.userData.fadeTo = to; fade.push(m); return m; };
 const meshIn = (group, geo, m, shadow = true) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; o.userData.noOcclude = true; group.add(o); return o; };
 
 /** Side walls, the ceiling underside with light strips, and the slab top. */
@@ -195,7 +197,9 @@ function shell(group, t, topDy) {
   const topM = fadeMat(concrete()); topM.side = THREE.DoubleSide;
   meshIn(group, buildStrip([{ o: -WALL - .4, dy: topDy, u: 0 }, { o: WALL + .4, dy: topDy, u: 1 }], t.a, t.b, { ds: 2, vScale: 4 }), topM);
   for (const sd of [-1, 1]) meshIn(group, buildStrip([{ o: sd * (WALL + .4), dy: t.lim, u: 0 }, { o: sd * (WALL + .4), dy: topDy, u: 1 }], t.a, t.b, { ds: 2 }), topM);
-  const lightM = new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd88a, emissiveIntensity: 1.6 });
+  // the light strips hang under the ceiling, so they go with it; fully, because even faint
+  // they read as dashed lane paint floating over the see-through roof
+  const lightM = fadeMat(new THREE.MeshStandardMaterial({ color: 0xfff1c8, emissive: 0xffd88a, emissiveIntensity: 1.6 }), 0);
   for (const sd of [-1, 1]) for (let s = t.a + 2; s < t.b - 2; s += 6)
     meshIn(group, buildStrip([{ o: sd * (ROAD_R - .5), dy: t.lim - .03, u: 0 }, { o: sd * (ROAD_R - .2), dy: t.lim - .03, u: 1 }], s, s + 3, { ds: 3 }), lightM, false);
 }
