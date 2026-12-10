@@ -1,8 +1,10 @@
-// 💧 Rain and puddles: the bed is wet (cargo slides more easily, friction ×0.8),
-// and deep puddles lie on one side of the lane. When the wheels on that side
-// hit one, the water drags that side back, the truck snaps towards it and the
-// driver catches it with a few swerves that die away: a sideways sway the cargo
-// feels as several sharp swings. A hollow under the water jolts that side too.
+// 💧 Rain and puddles → hydroplaning. The bed is wet (cargo slides more easily,
+// friction ×0.8), and a few deep puddles lie in one wheel track. When the wheels on
+// that side hit one they lose their grip: the truck is yanked sideways towards the
+// puddle (its path really moves, like the lane change in road works, starting with a
+// 0.6–0.7 G kick — harder than any curve) and the driver steers it back. A moment
+// later the startled driver brakes: the cargo lurches forward. Two blows: swerve →
+// sudden braking. The hollow under the water also jolts that side.
 //   contract: puddles: [[frac, side, length m], ...]   side: −1 = kerb side (right wheels), 1 = centre-line side
 //   (Rain falling, the dark sky and wet road belong to the THEME, e.g. src/themes/rainnight.js.)
 import * as THREE from 'three';
@@ -11,14 +13,18 @@ import { Snd } from '../systems/audio.js';
 import { scene } from '../render/stage.js';
 import { canvasTex } from '../render/textures.js';
 import '../render/mechTextures.js';
-import { frameAt, LANE } from '../world/roadFrame.js';
+import { frameAt, tanAt, LANE } from '../world/roadFrame.js';
 
 const BED_FRICTION = .8;
 const DEPTH = .035;                 // hollow under the water (m)
-const SWAY = .024, SWAY_MAX = 3.6;  // first swing: SWAY·v² m/s², capped
-const SWAY_HZ = .75, SWAY_DECAY = 1.1;
-const DRAG = 1.6;                   // braking from the water while in it (m/s²)
+// the swerve: the path moves SWERVE m towards the puddle side over L1, then the driver brings it back over L1·BACK
+const SWERVE = .65, KICK = .78 * 9.81, Q = .4, BACK = 1.6;
+const L1_MIN = 3.5;                 // (m) at walking pace the swerve still takes this long
+// the startled braking: REACT s after the wheels hit the water the driver brakes at BRAKE m/s² down to
+// SLOWED × the speed, then picks up again at RECOVER m/s²
+const REACT = .35, BRAKE = 3, SLOWED = .78, RECOVER = 1.4;
 const TRACK = .85, WARN_AHEAD = 28, SIGN_AHEAD = 30;
+const halfWb = () => (ctx.truck?.spec.wb ?? 2.8) / 2;
 
 let puddleTex = null;
 const getPuddleTex = () => puddleTex ??= canvasTex(256, 256, (g, w, h) => {
@@ -27,10 +33,37 @@ const getPuddleTex = () => puddleTex ??= canvasTex(256, 256, (g, w, h) => {
   g.fillStyle = gr; g.beginPath(); g.ellipse(w / 2, h / 2, w / 2 - 2, h / 2 - 2, 0, 0, 7); g.fill();
 });
 
+/**
+ * Length of the swerve (m) for a kick of KICK m/s² at the speed the truck reaches the puddle.
+ * The swerve is two parabolas: y'' = +k over the first Q·L1 (the wheels losing grip: the hard,
+ * held kick), then −k·Q/(1−Q) as the driver catches it (gentler). SWERVE = k·Q·L1²/2, and the
+ * felt sideways acceleration is v²·k.
+ */
+function swerveLen(p) {
+  if (p.L1) return p.L1;
+  const C = ctx.course, v = C?.prof ? C.prof[Math.min(C.prof.length - 1, Math.round(p.s))] : (C?.def.kmh ?? 40) / 3.6;
+  // a curve under the puddle already pushes one way (v²·κ): the swerve makes up the rest, so the kick
+  // the cargo feels is KICK whichever way the road bends
+  const curve = v * v * tanAt(p.s + 1.5).sub(tanAt(p.s - 1.5)).dot(frameAt(p.s).left) / 3;
+  const kick = THREE.MathUtils.clamp(KICK - p.side * curve, .45 * 9.81, .95 * 9.81);
+  const L1 = Math.max(L1_MIN, v * Math.sqrt(2 * SWERVE / (Q * kick)));
+  if (C?.prof) p.L1 = L1;            // only cache once the speed profile exists (driving)
+  return L1;
+}
+
+/** Sideways offset (+ = left) of the truck's path once its front wheels have reached puddle p. */
+function swerveAt(p, s) {
+  const x = s + halfWb() - p.s; if (x <= 0) return 0;
+  const L1 = swerveLen(p), L2 = L1 * BACK;
+  if (x < L1) { const u = x / L1; return p.side * SWERVE * (u < Q ? u * u / Q : 1 - (1 - u) * (1 - u) / (1 - Q)); }
+  if (x < L1 + L2) return p.side * SWERVE * (1 + Math.cos(Math.PI * (x - L1) / L2)) / 2;
+  return 0;
+}
+
 export default {
   id: 'rain', key: 'puddles', name: '빗길 물웅덩이', icon: '💧',
 
-  parse: (raw, L) => raw.map(([f, side, len = 3.2]) => ({ s: f * L, side, len, t0: null })),
+  parse: (raw, L) => raw.map(([f, side, len = 3.2]) => ({ s: f * L, side, len, ph: null })),
 
   bedFriction: () => BED_FRICTION,
 
@@ -40,21 +73,36 @@ export default {
     return u;
   },
 
-  truckAccel(list, C, s, v, t) {
-    let a = null;
+  /** Hydroplaning: the truck's path is thrown towards the puddle side and steered back. */
+  laneShift(list, s) { let y = 0; for (const p of list) y += swerveAt(p, s); return y; },
+
+  /** Splash when the front wheels reach the water; a moment later the startled driver brakes, then drives on. */
+  driveControl(list, s, t, v, dt) {
     for (const p of list) {
-      if (s < p.s - 1) { p.t0 = null; continue; }
-      if (p.t0 == null) { p.t0 = t; p.v0 = v; splash(p); }
-      const dt = t - p.t0; if (dt > 5) continue;
-      const f = frameAt(s), A = Math.min(SWAY_MAX, SWAY * p.v0 * p.v0);
-      const lat = A * p.side * Math.exp(-dt / SWAY_DECAY) * Math.cos(2 * Math.PI * SWAY_HZ * dt);
-      a ??= new THREE.Vector3(); a.addScaledVector(f.left, lat);
-      if (s - p.s < p.len) a.addScaledVector(f.th, -DRAG);
+      const front = s + halfWb();
+      if (front < p.s - 1) { p.ph = null; continue; }
+      if (p.ph == null) { if (front < p.s) continue; p.ph = 'react'; p.tHit = t; splash(p); }
+      if (p.ph === 'react' && t - p.tHit >= REACT) { p.ph = 'brake'; p.v0 = v; p.tb = t; }
+      if (p.ph === 'brake') {
+        const u = p.v0 - BRAKE * (t - p.tb);
+        if (u > p.v0 * SLOWED) return Math.min(v, u);
+        p.ph = 'recover'; p.vr = p.v0 * SLOWED;
+      }
+      if (p.ph === 'recover') {
+        p.vr += RECOVER * dt;
+        if (p.vr < v) return p.vr;
+        p.ph = 'done';
+      }
     }
-    return a;
+    return null;
   },
 
-  onDrive(list, { s, warn }) { list.forEach((p, i) => warn('pd' + i, s > p.s - WARN_AHEAD && s < p.s, '💧 물웅덩이! 차가 휘청입니다')); },
+  onDrive(list, { s, warn }) {
+    list.forEach((p, i) => {
+      warn('pd' + i, s > p.s - WARN_AHEAD && s < p.s, '💧 물웅덩이! 바퀴가 미끄러집니다');
+      warn('pb' + i, s > p.s + 2 && s < p.s + 12, '😱 휘청! 운전자가 급히 브레이크');
+    });
+  },
 
   /** Dark, glossy water over the hollow in the wheel track. */
   buildRoad(list, { add, buildStrip, DECAL, decalOpts }) {
