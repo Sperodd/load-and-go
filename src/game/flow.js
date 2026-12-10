@@ -49,7 +49,7 @@ on('drive:arrive', () => toast('🏁 도착! 짐 상태를 확인하는 중…',
 export function goMenu() {
   ctx.state = 'menu'; controls.enabled = false; Snd.engine(false, 0, 0);
   if (ghost.obj) selectType(null);
-  showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i); }); updateMoney();
+  showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i); }, ctx.curIdx); updateMoney();   // open on the page of the last contract played
 }
 
 export function goGarage() {

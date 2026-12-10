@@ -8,6 +8,7 @@ import { cycleCam } from './game/camera.js';
 import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed, exitStage } from './game/flow.js';
 import { initSettings, settingsOpen, openSettings, closeSettings } from './ui/settings.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
+import { turnPage } from './ui/menu.js';
 
 /** Keyboard shortcuts for rotating the held item (see ROTATIONS in loading.js). */
 const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
@@ -40,6 +41,10 @@ export function bindInput() {
     }
     if (ctx.state === 'drive' || ctx.state === 'arrive') {
       if (k === 'c') camCycle(); else if (k === 'x') { cycleSimSpeed(); Snd.click(); }
+    }
+    if (ctx.state === 'menu' && !(e.target instanceof HTMLInputElement)) {   // contract board pages (the slider keeps its own arrow keys)
+      if (k === 'arrowleft' || k === 'pageup') turnPage(-1);
+      else if (k === 'arrowright' || k === 'pagedown') turnPage(1);
     }
     if (k === 'h' && !e.repeat) toggleVisibleDock();
   });
