@@ -5,6 +5,7 @@ import { ctx } from '../core/ctx.js';
 import { $ } from '../core/util.js';
 import { Snd } from '../systems/audio.js';
 import { confirmBox } from './common.js';
+import { gfxLevel, setGfx, IS_MOBILE } from '../systems/graphics.js';
 import { openWelcome } from './welcome.js';
 
 const IN_STAGE = ['load', 'drive', 'arrive'];
@@ -25,6 +26,11 @@ export function initSettings(exitStage) {
   $('#btnSettings').onclick = () => { Snd.init(); Snd.click(); settingsOpen() ? closeSettings() : openSettings(); };
   $('#setResume').onclick = () => { Snd.click(); closeSettings(); };
   $('#setExit').onclick = exitAsk;
+  // graphics preset (low is the default on phones and tablets)
+  const seg = [...document.querySelectorAll('#gfxSeg [data-gfx]')], mark = () => seg.forEach(b => b.classList.toggle('on', b.dataset.gfx === gfxLevel()));
+  for (const b of seg) b.onclick = () => { Snd.click(); setGfx(b.dataset.gfx); mark(); };
+  mark();
+  if (IS_MOBILE) $('#gfxNote').textContent = '모바일에서는 \'낮음\'으로 시작해요. ' + $('#gfxNote').textContent;
   $('#setTutorial').onclick = () => { Snd.click(); closeSettings(); openWelcome(); };
   $('#settings').addEventListener('pointerdown', e => { if (e.target.id === 'settings') closeSettings(); });   // click outside
 }

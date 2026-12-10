@@ -2,11 +2,10 @@
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
 import { $, V3 } from '../core/util.js';
+import { bindGraphics } from '../systems/graphics.js';
 
 export const canvas = $('#c');
 export const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
-renderer.setSize(innerWidth, innerHeight);
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure = 1.0;
 
@@ -24,6 +23,7 @@ export const sun = new THREE.DirectionalLight(0xfff0d8, 2.6);
 sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048);
 Object.assign(sun.shadow.camera, { left: -28, right: 28, top: 28, bottom: -28, near: 1, far: 260 });
 sun.shadow.bias = -.0004; sun.shadow.normalBias = .03; sun.shadow.radius = 3; scene.add(sun, sun.target);
+bindGraphics({ renderer, scene, sun });   // render scale and shadow quality (src/systems/graphics.js)
 export const SUN_OFF = new V3(-45, 80, -30);        // light position relative to the truck (a theme's moon moves it)
 const SUN_DAY = SUN_OFF.clone();
 const SUN_DIR = SUN_OFF.clone().normalize();

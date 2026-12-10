@@ -8,6 +8,7 @@ import { $, fmt } from '../core/util.js';
 import { Snd } from '../systems/audio.js';
 import { getPref, setPref } from '../systems/save.js';
 import { EQUIP_BY_ID } from '../equipment/index.js';
+import { IS_TOUCH } from '../systems/graphics.js';
 
 const SEEN = 'tutSeen';
 let page = 0, pages = 0, curKey = null;
@@ -42,7 +43,7 @@ const row = (keys, text) => `<li><span class="ctlKeys">${keys}</span><span>${tex
 const k = s => `<kbd>${s}</kbd>`;
 
 export function openControlsTutorial() {
-  open('controls', '조작법', [
+  open('controls', '조작법', IS_TOUCH ? touchPages() : [
     `<section class="wcPage">
       <div class="ctlHero" aria-hidden="true">🖱️ → 📦 → 🚚</div>
       <h2>먼저, 짐을 실어요</h2>
@@ -80,17 +81,58 @@ export function openControlsTutorial() {
   ], '실어 볼게요! 📦');
 }
 
+/** The same three pages for fingers (phones and tablets): drag / tap / long press and the on-screen buttons. */
+const t = s => `<span class="ctlTag">${s}</span>`;
+function touchPages() {
+  return [
+    `<section class="wcPage">
+      <div class="ctlHero" aria-hidden="true">☝️ → 📦 → 🚚</div>
+      <h2>먼저, 짐을 실어요</h2>
+      <p class="wcText">운전은 자동이에요. 여러분의 일은 <b>짐을 잘 싣는 것</b>!</p>
+      <ol class="ctlSteps">
+        <li><span class="wcIco">📋</span><div><b>짐 고르기</b><p>아래 짐 목록에서 실을 짐을 톡 눌러요.</p></div></li>
+        <li><span class="wcIco">☝️</span><div><b>끌어서 놓기</b><p>적재함 위로 끌다가 손을 떼면 놓여요. 톡 누른 뒤 <b>✔ 여기에 놓기</b>도 돼요.</p></div></li>
+        <li><span class="wcIco">✋</span><div><b>다시 빼기</b><p>실은 짐을 길게 누르면 목록으로 돌아와요.</p></div></li>
+      </ol>
+    </section>`,
+    `<section class="wcPage">
+      <div class="ctlHero" aria-hidden="true">🔄 📐 👀</div>
+      <h2>돌리고, 둘러보고</h2>
+      <ul class="ctlKeysList">
+        ${row(t('↶') + t('↷'), '왼쪽 버튼으로 짐을 좌우로 돌려요')}
+        ${row(t('⤵') + t('⤸'), '짐을 앞뒤·옆으로 눕히거나 세워요')}
+        ${row(t('✌️ 끌기'), '두 손가락으로 끌어 시점을 돌려요')}
+        ${row(t('🤏 벌리기'), '두 손가락을 벌리고 오므려 줌')}
+        ${row(t('✕ 취소'), '고른 짐·장비 내려놓기')}
+      </ul>
+      <p class="ctlTip">💡 무거운 짐은 아래·앞쪽에, 깨지는 짐은 흔들리지 않게!</p>
+    </section>`,
+    `<section class="wcPage">
+      <div class="ctlHero" aria-hidden="true">🚚 💨 🏁</div>
+      <h2>출발! 그리고 지켜보기</h2>
+      <ul class="ctlKeysList">
+        ${row('<span class="ctlBtn">🚚 출발!</span>', '다 실었으면 오른쪽 아래 버튼을 눌러요')}
+        ${row(t('⏩ 1x'), '배속 바꾸기 (1x → 2x → 4x)')}
+        ${row(t('🎥 시점'), '카메라 시점 바꾸기')}
+        ${row(t('🎯 G 미터'), '왼쪽 아래: 짐이 받는 힘이 보여요')}
+        ${row(t('⚙️'), '일시정지 · 설정')}
+      </ul>
+      <p class="ctlTip">💡 배속·시점 버튼은 🎮 조작 패널을 펼치면 나와요.</p>
+    </section>`,
+  ];
+}
+
 // ---------------------------------------------------------------- equipment (#5)
 export function openEquipTutorial(c) {
   const tools = c.guide.map(g => ({ g, e: EQUIP_BY_ID[g.tool] }));
   const intro = `<section class="wcPage">
       <div class="etHero" aria-hidden="true">${tools.map(t => `<span>${t.e.emoji}</span>`).join('')}</div>
       <h2>새 장비가 생겼어요! 🧰</h2>
-      <p class="wcText">이번 계약부터 짐을 붙잡아 줄 <b>장비</b>를 빌려 쓸 수 있어요.<br>적재 화면 왼쪽 <b>🧰 장비</b> 목록에서 고른 뒤, 트럭을 클릭해 써요.</p>
+      <p class="wcText">이번 계약부터 짐을 붙잡아 줄 <b>장비</b>를 빌려 쓸 수 있어요.<br>${IS_TOUCH ? '아래 짐 목록 오른쪽 끝' : '적재 화면 왼쪽'} <b>🧰 장비</b> 목록에서 고른 뒤, 트럭을 ${IS_TOUCH ? '톡 눌러' : '클릭해'} 써요.</p>
       <ul class="etNotes">
         <li>💸 대여료는 정산할 때 빠져요</li>
-        <li>🖱️ 우클릭하면 다시 빼요</li>
-        <li>🔄 Q/E로 방향을 바꿔요</li>
+        <li>${IS_TOUCH ? '✋ 길게 누르면 다시 빼요' : '🖱️ 우클릭하면 다시 빼요'}</li>
+        <li>${IS_TOUCH ? '🔄 ↶ ↷ 버튼으로 방향을 바꿔요' : '🔄 Q/E로 방향을 바꿔요'}</li>
       </ul>
     </section>`;
   const toolPages = tools.map(({ g, e }, i) => `<section class="wcPage">

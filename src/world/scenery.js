@@ -8,6 +8,7 @@ import { ROAD_R, ROAD_S, frameAt, placeOnRoad } from './roadFrame.js';
 import { LANDMARKS as TOWN, shopHouse } from './landmarks.js';
 import { MORE_LANDMARKS, glassTower, neonTower } from './landmarksMore.js';
 import { SCATTER } from './sceneryProps.js';
+import { gfx, thin } from '../systems/graphics.js';
 
 const LANDMARKS = { ...TOWN, ...MORE_LANDMARKS };
 import { broadleafGeo, broadleafTrunkGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, PALM_H, PALM_BEND, bushGeo, fernGeo, grassTuftGeo, rockGeo, cloudGeo, mountainRing, fruitGeo } from './props.js';
@@ -100,6 +101,9 @@ export function buildScenery(C, group, rng) {
 
   // ---- instanced trees (a few geometry variants each, coloured per instance)
   const dummy = new THREE.Object3D(), col = new THREE.Color();
+  // graphics preset: fewer trees, rocks and props on low / medium (each tree keeps its trunk and crown together)
+  crowns.splice(0, crowns.length, ...thin(crowns)); rocks.splice(0, rocks.length, ...thin(rocks));
+  for (const k in spots) spots[k] = thin(spots[k]);
   const instanced = (geo, material, list, place, colorOf) => {
     if (!list.length) return null;
     const m = new THREE.InstancedMesh(geo, material, list.length);
@@ -151,7 +155,7 @@ export function buildScenery(C, group, rng) {
     }
   }
   // ---- undergrowth: bushes / ferns at tree feet and along the verge, beach grass on sand
-  const SH = SC.shrubs;
+  const SH = gfx().shrubs ? SC.shrubs : null;   // no undergrowth on the low preset
   if (SH) {
     const spots = [];
     for (const [x, y, z, sc] of crowns) if (r2() < SH.atTrees) { const a = r2() * 6.283, d = .9 + r2() * 1.3; spots.push([x + Math.cos(a) * d, z + Math.sin(a) * d, sc * (.7 + r2() * .5)]); }
@@ -159,7 +163,7 @@ export function buildScenery(C, group, rng) {
       const s = r2() * (C.L + 60) - 30, side = r2() < .5 ? 1 : -1, dist = RS + 2.2 + Math.pow(r2(), 1.6) * 45, f = frameAt(s);
       spots.push([f.p.x + f.left.x * side * dist, f.p.z + f.left.z * side * dist, .6 + r2() * .7]);
     }
-    const ok = spots.filter(([x, z]) => !nearRoad(x, z, RS + 1.8)).map(([x, z, sc]) => { const y = H(x, z); return [x, y, z, sc, r2()]; }).filter(c => !(TH.sea && c[1] < -.6));   // the sea is at -0.7
+    const ok = thin(spots).filter(([x, z]) => !nearRoad(x, z, RS + 1.8)).map(([x, z, sc]) => { const y = H(x, z); return [x, y, z, sc, r2()]; }).filter(c => !(TH.sea && c[1] < -.6));   // the sea is at -0.7
     const geoOf = k => SH.kind === 'fern' ? fernGeo(k + 1) : bushGeo(k + 1), M = SH.kind === 'fern' ? frondM : leafM;
     for (let k = 0; k < VARIANTS; k++) instanced(geoOf(k), M, byVariant(k, ok), atBase, c => col.set(SH.greens[Math.floor(c[4] * SH.greens.length)]).offsetHSL(0, 0, (c[4] * 11 % 1 - .5) * .1));
     if (SH.grass) {
@@ -171,7 +175,7 @@ export function buildScenery(C, group, rng) {
         const y = H(x, z); if (TH.sea && y < -.6) continue;
         tufts.push([x, y, z, .8 + r2() * .8, r2()]);
       }
-      instanced(grassTuftGeo(1), frondM, tufts, atBase, c => col.set(SH.grass).offsetHSL(0, 0, (c[4] - .5) * .12));
+      instanced(grassTuftGeo(1), frondM, thin(tufts), atBase, c => col.set(SH.grass).offsetHSL(0, 0, (c[4] - .5) * .12));
     }
   }
 
@@ -197,7 +201,7 @@ export function buildScenery(C, group, rng) {
   if (MT.near) sky(mountainRing({ center: ctr, radius: 560, depth: 200, height: MT.near.height, seed: 11 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .22, snowLine: MT.near.snowLine }));
   // daytime clouds glow white; at night they are dim blue-grey, picked out only by the moonlight
   const cloudM = new THREE.MeshLambertMaterial({ color: TH.night ? 0x5a6680 : 0xffffff, emissive: TH.night ? 0x141a28 : 0x8a96a6, flatShading: true, fog: false, transparent: true, opacity: .95 });
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < gfx().clouds; i++) {
     const m = new THREE.Mesh(cloudGeo(i * 31 + C.idx), cloudM), a = rng() * 6.283, r = 250 + rng() * 450;
     m.position.set(ctr.x + Math.cos(a) * r, 110 + rng() * 70, ctr.z + Math.sin(a) * r); m.rotation.y = rng() * 6;
     m.scale.setScalar(.8 + rng() * .8); sky(m);

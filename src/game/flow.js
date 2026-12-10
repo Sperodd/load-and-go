@@ -1,4 +1,5 @@
 // Game flow / state machine: menu → load → drive → arrive → result.
+import { gfxLevel } from '../systems/graphics.js';
 import { ctx, DS } from '../core/ctx.js';
 import { $, V3 } from '../core/util.js';
 import { on } from '../core/events.js';
@@ -67,7 +68,7 @@ function buyUpgrade(u, nx) {
 export function startContract(idx) {
   ctx.curIdx = idx; hideConfirm();
   clearItems();
-  if (!ctx.course || ctx.course.idx !== idx) buildCourse(idx);
+  if (!ctx.course || ctx.course.idx !== idx || ctx.course.gfx !== gfxLevel()) { buildCourse(idx); ctx.course.gfx = gfxLevel(); }   // scenery density follows the graphics preset
   buildTruck(); resetDrive(); setTruckPose(0);
   createLocalWorld(); createFallenWorld(); prepareProfile();
   ctx.items = makeItems(CONTRACTS[idx]);

@@ -10,6 +10,7 @@ import { initSettings, settingsOpen, openSettings, closeSettings } from './ui/se
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
 import { openControlsTutorial } from './ui/tutorial.js';
 import { turnPage } from './ui/menu.js';
+import { initTouch } from './ui/touch.js';
 
 /** Keyboard shortcuts for rotating the held item (see ROTATIONS in loading.js). */
 const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
@@ -17,14 +18,16 @@ const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
 function camCycle() { $('#btnCam').textContent = cycleCam(); Snd.click(); }
 
 export function bindInput() {
-  initDocks(); initSettings(exitStage);
+  initDocks(); initSettings(exitStage); initTouch();
   let downPos = null, downBtn = -1;
   canvas.addEventListener('pointermove', e => {
+    if (e.pointerType === 'touch') return;          // fingers: src/ui/touch.js
     pointer.ndc.x = e.clientX / innerWidth * 2 - 1; pointer.ndc.y = -(e.clientY / innerHeight) * 2 + 1; pointer.onCanvas = true;
   });
-  canvas.addEventListener('pointerleave', () => { pointer.onCanvas = false; });
-  canvas.addEventListener('pointerdown', e => { downPos = [e.clientX, e.clientY]; downBtn = e.button; Snd.init(); });
+  canvas.addEventListener('pointerleave', e => { if (e.pointerType !== 'touch') pointer.onCanvas = false; });   // a lifted finger also "leaves": touch.js decides
+  canvas.addEventListener('pointerdown', e => { Snd.init(); if (e.pointerType === 'touch') return; downPos = [e.clientX, e.clientY]; downBtn = e.button; });
   canvas.addEventListener('pointerup', e => {
+    if (e.pointerType === 'touch') return;
     if (!downPos || ctx.state !== 'load' || ctx.paused) return;
     const moved = Math.hypot(e.clientX - downPos[0], e.clientY - downPos[1]); downPos = null;
     if (moved > 6) return;                       // it was an orbit drag

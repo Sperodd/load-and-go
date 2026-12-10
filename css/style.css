@@ -258,3 +258,112 @@ td.r,th.r{text-align:right}
 .ctlTip{font-size:13px;margin-top:10px;text-align:center;opacity:.85}
 #loadDock .setLink{margin:2px 0 10px!important;width:calc(100% - 24px)}
 .ctlTag{font-size:12px;font-weight:800;background:var(--navy2);border:1px solid rgba(255,255,255,.2);border-radius:7px;padding:3px 8px;white-space:nowrap}
+/* ===== touch devices: phones & tablets (body.touch, src/ui/touch.js) ===== */
+html,body{touch-action:manipulation;overscroll-behavior:none;-webkit-tap-highlight-color:transparent}
+.tOnly,.tOnlyFlex,.invToggle{display:none}
+#invBody{display:contents}
+body.touch .kOnly{display:none}
+body.touch .tOnly{display:list-item}
+body.touch .tOnlyFlex{display:flex}
+/* comfortable touch targets: at least 44 px */
+body.touch button{min-height:44px;min-width:44px}
+body.touch .row{min-height:52px}
+body.touch #pager button{min-width:44px;padding:8px 12px}
+body.touch .wcSkip{width:44px;height:44px}
+body.touch .eqTutBtn{min-height:44px;padding:6px 10px}
+body.touch .setRow input[type=range]{height:12px}
+body.touch .setRow input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
+body.touch .dockToggle{min-height:44px}
+/* loading: the item list becomes a drawer along the bottom edge, left of the control dock */
+body.touch #inv{top:auto;left:max(8px,env(safe-area-inset-left));right:calc(var(--dockW) + 22px + env(safe-area-inset-right));bottom:max(8px,env(safe-area-inset-bottom));width:auto;padding:6px 10px 8px;display:flex;flex-direction:column;transition:transform .25s ease}
+body.touch #inv .invToggle{display:flex;align-items:center;gap:8px;align-self:flex-start;background:rgba(255,255,255,.08);box-shadow:none;font-size:13.5px;padding:6px 12px;margin-bottom:6px}
+body.touch #inv .invToggle .chev{transition:transform .25s;font-size:12px}
+body.touch #inv.folded .invToggle .chev{transform:rotate(180deg)}
+body.touch #inv h3,body.touch #inv .sub{position:absolute;top:10px;left:130px;right:10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch #inv h3{font-size:13px}
+body.touch #inv .sub{top:27px;font-size:11px;margin:0}
+body.touch #invBody{display:flex;gap:8px;overflow-x:auto;overflow-y:hidden;overscroll-behavior:contain;touch-action:pan-x;padding-bottom:2px;scrollbar-width:none}
+body.touch #invBody::-webkit-scrollbar{display:none}
+body.touch #inv.folded #invBody{display:none}
+body.touch #invList{flex-direction:row;overflow:visible;padding:0;gap:6px}
+body.touch #invList .row,body.touch #equipBox .row{flex:none;width:150px;padding:6px 8px;gap:6px}
+body.touch #invList .row .nm small,body.touch #invList .row .traits,body.touch #equipBox .row .nm small{display:none}
+body.touch .row .nm b{font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+body.touch .row .nm .req{font-size:11px}
+body.touch .row .em{font-size:22px;width:26px}
+body.touch #equipBox{flex-direction:row;margin:0;padding:0 0 0 8px;border-top:none;border-left:1px solid rgba(255,255,255,.15);gap:6px}
+body.touch #equipBox h4{flex:none;width:72px;display:flex;flex-direction:column;justify-content:center;gap:4px;font-size:12px;margin:0}
+body.touch #equipBox h4 small{display:none}
+body.touch #equipBox .eqTutBtn{float:none;margin:0;font-size:11px;padding:4px 6px}
+body.touch #ghostInfo{top:auto;bottom:auto;top:64px;width:150px;font-size:11.5px;line-height:1.45;padding:8px 10px}
+/* rotation pad (left) and the tap-to-place confirm pair (centre, above the drawer) */
+#touchRot{position:fixed;left:max(10px,env(safe-area-inset-left));top:64px;z-index:11;display:none;flex-wrap:wrap;width:116px;gap:6px}
+body.touch #touchRot{display:flex}
+#touchRot button{width:55px;height:55px;padding:0;font-size:22px;line-height:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;background:rgba(22,28,48,.86);border:1px solid rgba(255,255,255,.14);backdrop-filter:blur(6px)}
+#touchRot button small{font-size:10px;font-weight:700;opacity:.8}
+#touchOk{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--drawerH,150px) + 14px);z-index:13;display:flex;gap:10px;animation:tin .18s ease-out}
+#touchOk.hide{display:none}
+#touchOk button{font-size:16px;padding:10px 18px}
+#lpRing{position:fixed;width:64px;height:64px;margin:-32px 0 0 -32px;border-radius:50%;z-index:14;pointer-events:none;
+  background:conic-gradient(var(--or) calc(var(--p) * 1%),rgba(255,255,255,.15) 0);-webkit-mask:radial-gradient(circle,transparent 25px,#000 26px);mask:radial-gradient(circle,transparent 25px,#000 26px);
+  animation:lpFill .55s linear forwards;opacity:0}
+@property --p{syntax:'<number>';inherits:false;initial-value:0}
+@keyframes lpFill{0%{--p:0;opacity:0}25%{opacity:.9}100%{--p:100;opacity:.9}}
+/* the help dock starts folded and stays narrow next to the drawer */
+body.touch{--dockW:clamp(260px,32vw,340px)}
+body.touch #loadDock{width:var(--dockW)}
+body.touch .dockToggle{white-space:nowrap}
+/* portrait: ask for landscape */
+#rotateMsg{display:none}
+@media (orientation:portrait){
+  body.touch #rotateMsg{display:flex;position:fixed;inset:0;z-index:200;flex-direction:column;align-items:center;justify-content:center;gap:10px;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,#2c3656,#0d1020);font-size:18px}
+  body.touch #rotateMsg p{font-size:14px;opacity:.8}
+}
+.rmIco{font-size:56px;white-space:nowrap;animation:rmTurn 1.8s ease-in-out infinite}
+@keyframes rmTurn{0%,30%{transform:rotate(0)}60%,100%{transform:rotate(-90deg)}}
+/* small landscape screens (phones): tighter HUD */
+@media (max-height:520px){
+  #loadStats{padding:6px 12px;gap:14px;font-size:11px}
+  #loadStats .st b{font-size:14px}
+  #loadStats .st:last-child{display:none}
+  #money{padding:7px 12px;font-size:15px}
+  #topbar{top:8px;right:max(10px,env(safe-area-inset-right))}
+  #route{top:8px;padding:8px 12px 8px;width:min(560px,calc(100vw - 440px))}
+  #gpanel{left:max(10px,env(safe-area-inset-left));bottom:10px;padding:6px;transform:scale(.78);transform-origin:left bottom}
+  #driveRight{top:60px;bottom:10px;width:230px}
+  #toasts{top:64px}.toast{font-size:13.5px;padding:6px 14px}
+  #menu{padding:10px 0}
+  .logo.big{font-size:40px}
+  .board{padding:12px 14px}
+  .card{padding:10px 12px}.card p{min-height:0}
+}
+@media (max-width:1000px){#loadStats{gap:14px}#loadStats .st:last-child{display:none}}
+.gfxRow{grid-template-columns:96px 1fr}
+.seg{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:9px;padding:3px}
+.seg button{flex:1;padding:6px 0;font-size:13px;background:transparent;box-shadow:none;opacity:.75}
+.seg button.on{background:linear-gradient(180deg,var(--or2),var(--or));color:#2a1400;opacity:1;box-shadow:0 2px 0 #a85400}
+body.touch .spanel{max-height:94vh;overflow-y:auto}
+.tOnlyB{display:none}body.touch .tOnlyB{display:block}body.touch .kOnlyB{display:none}
+/* very short landscape screens (phones): compact onboarding panels */
+@media (max-height:450px){
+  #welcome,.wcScreen{padding:6px}
+  .wcPanel{max-height:98vh;padding:12px 18px 10px;width:min(640px,96vw)}
+  .wcScene,.etHero,.ctlHero{display:none}
+  .wcPage{max-height:calc(98vh - 84px)}
+  .wcPage h2{font-size:19px;margin-bottom:6px}.wcPage h2 .logo{font-size:20px}
+  .wcLead{font-size:14px;margin-bottom:4px}
+  .wcText{font-size:13px;line-height:1.55;margin-bottom:8px}
+  .wcMobile{padding:7px 12px;font-size:12.5px}.wcMobIco{font-size:22px}
+  .wcTips{gap:6px}.wcTips li{padding:8px}.wcIco{width:34px;height:34px;font-size:19px}.wcTips p{font-size:12px}
+  .ctlSteps{gap:5px}.ctlSteps li{padding:6px 10px}.ctlSteps p{font-size:12px}
+  .ctlKeysList{gap:4px}.ctlKeysList li{padding:5px 10px;font-size:12.5px}
+  .ctlTip{margin-top:6px;font-size:12px}
+  .etHead{margin-bottom:6px}.etBig{width:46px;height:46px;font-size:26px}.etHow{font-size:13px;padding:8px 10px;margin-bottom:6px}.etTry{padding:7px 10px}
+  .wcFoot{margin-top:8px}
+  .wcBtns button{padding:8px 16px;font-size:15px}
+}
+body.touch .dockToggle kbd{display:none}
+@media (max-height:450px){
+  .spanel{padding:12px 18px}.spanel h2{margin-bottom:6px;font-size:20px}
+  .setRow{padding:4px 12px;margin-bottom:5px}.setNote{margin:2px 0 6px;font-size:11.5px}
+}

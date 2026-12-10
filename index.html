@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no,viewport-fit=cover">
+<meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes">
 <title>LOAD & GO</title>
 <link rel="stylesheet" href="css/style.css">
 <script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
@@ -30,7 +31,7 @@
 
 <!-- ===== Loading phase ===== -->
 <div id="loadUI" class="hide">
-  <div id="inv" class="panel"><h3 id="invTitle"></h3><div class="sub" id="invSub"></div><div id="invList"></div><div id="equipBox" class="hide"></div></div>
+  <div id="inv" class="panel"><button id="invToggle" class="invToggle" aria-expanded="true"><span class="chev">▾</span><span>📦 짐 목록</span></button><h3 id="invTitle"></h3><div class="sub" id="invSub"></div><div id="invBody"><div id="invList"></div><div id="equipBox" class="hide"></div></div></div>
   <div id="loadStats" class="panel"></div>
   <div id="ghostInfo" class="panel hide"></div>
   <div id="loadDock" class="dock panel" data-pref="dock.load">
@@ -40,9 +41,13 @@
     </div>
     <div class="dockBody"><div class="dockInner">
       <ul class="help">
-        <li><kbd>클릭</kbd> 내려놓기 · <kbd>우클릭</kbd> 실은 짐 빼기</li>
-        <li><kbd>드래그</kbd> 시점 회전 · <kbd>휠</kbd> 줌 · <kbd>Esc</kbd> 선택 해제</li>
-        <li><kbd>Q</kbd>/<kbd>E</kbd> 좌우 회전 · <kbd>R</kbd>/<kbd>F</kbd> 세우기·눕히기</li>
+        <li class="kOnly"><kbd>클릭</kbd> 내려놓기 · <kbd>우클릭</kbd> 실은 짐 빼기</li>
+        <li class="kOnly"><kbd>드래그</kbd> 시점 회전 · <kbd>휠</kbd> 줌 · <kbd>Esc</kbd> 선택 해제</li>
+        <li class="kOnly"><kbd>Q</kbd>/<kbd>E</kbd> 좌우 회전 · <kbd>R</kbd>/<kbd>F</kbd> 세우기·눕히기</li>
+        <li class="tOnly">☝️ <b>끌어서 놓기</b>: 짐을 끌다가 손을 떼면 놓여요</li>
+        <li class="tOnly">👆 <b>톡 누르기</b> → <b>✔ 여기에 놓기</b> 버튼으로도 놓을 수 있어요</li>
+        <li class="tOnly">✋ 실은 짐을 <b>길게 누르면</b> 목록으로 돌아와요</li>
+        <li class="tOnly">✌️ 두 손가락: 끌어서 시점 회전 · 벌리고 오므려 줌</li>
         <li>긴 짐은 적재함에 맞게 자동으로 방향이 정해집니다.</li>
         <li class="tip">높이 제한은 없지만, <b>펜스보다 높이 쌓은 짐은</b> 커브와 바람에 약합니다.</li>
       </ul>
@@ -50,6 +55,16 @@
       <div class="dockBtns"><button id="btnBackMenu">← 게시판</button><button id="btnResetLoad">↺ 전부 내리기</button></div>
     </div></div>
   </div>
+
+<!-- touch loading controls (src/ui/touch.js): rotate / tilt the held item, confirm a tapped spot -->
+  <div id="touchRot" class="tOnlyFlex" aria-label="짐 돌리기">
+    <button data-rot="yl" title="왼쪽으로 돌리기">↶<small>왼쪽</small></button>
+    <button data-rot="yr" title="오른쪽으로 돌리기">↷<small>오른쪽</small></button>
+    <button data-rot="tx" title="앞뒤로 눕히기·세우기">⤵<small>앞뒤</small></button>
+    <button data-rot="tz" title="옆으로 눕히기·세우기">⤸<small>옆으로</small></button>
+  </div>
+  <div id="touchOk" class="hide"><button id="tCancel">✕ 취소</button><button id="tPlace" class="primary">✔ 여기에 놓기</button></div>
+  <div id="lpRing" class="hide"></div>
 </div>
 
 <!-- ===== Driving phase ===== -->
@@ -83,6 +98,8 @@
   <div class="setRow"><label for="vol_sfx">🔊 효과음</label><input id="vol_sfx" type="range" min="0" max="100" step="5"><b id="volv_sfx"></b></div>
   <div class="setRow"><label for="vol_bgm">🎵 배경음악</label><input id="vol_bgm" type="range" min="0" max="100" step="5"><b id="volv_bgm"></b></div>
   <p class="setNote">효과음에는 엔진 소리와 짐 부딪히는 소리가 들어가요. 🔊 버튼은 모든 소리를 한 번에 끄고 켭니다.</p>
+  <div class="setRow gfxRow"><label>🖥️ 그래픽</label><div class="seg" id="gfxSeg"><button data-gfx="low">낮음</button><button data-gfx="medium">중간</button><button data-gfx="high">높음</button></div></div>
+  <p class="setNote" id="gfxNote">해상도와 그림자는 바로 바뀌고, 나무·소품 수는 다음에 계약을 시작할 때 바뀌어요.</p>
   <button id="setTutorial" class="setLink">📖 처음 안내 다시 보기</button>
   <div class="rbtns"><button id="setExit">🚪 스테이지 나가기</button><button id="setResume" class="primary">▶ 계속하기</button></div>
 </div></div>
@@ -95,7 +112,7 @@
       <p class="wcLead">오늘부터 당신은 초보 화물 기사! 🎉</p>
       <p class="wcText">트럭에 짐을 싣고 굽이진 산길, 비 오는 밤길, 덜컹거리는 공사장까지 온갖 길을 달려 배달해요.
         중요한 건 <b>균형</b>이에요. 짐을 잘 싣고 조심조심 달려야 무사히 도착할 수 있어요.</p>
-      <div class="wcMobile"><span class="wcMobIco">📱🙅</span><p><b>앗, 죄송해요!</b> 아직 모바일은 지원하지 않아요.<br>당분간은 PC에서 즐겨 주세요! 🙏</p></div>
+      <div class="wcMobile"><span class="wcMobIco">📱💻</span><p class="kOnlyB"><b>휴대폰·태블릿에서도 즐길 수 있어요!</b><br>가로로 들고 손가락으로 짐을 끌어다 놓아요.</p><p class="tOnlyB"><b>터치로 플레이해요!</b> 기기를 가로로 들고,<br>짐은 손가락으로 끌어다 놓고, 시점은 두 손가락으로 돌려요.</p></div>
     </section>
     <section class="wcPage">
       <h2>이렇게 플레이해요</h2>
@@ -124,6 +141,7 @@
     <div class="wcBtns"><button id="tutBack">◀ 이전</button><button id="tutNext" class="primary">다음 ▶</button><button id="tutGo" class="primary"></button></div>
   </div>
 </div></div>
+<div id="rotateMsg"><div class="rmIco">📱</div><b>기기를 가로로 돌려 주세요</b><p>LOAD&amp;GO는 가로 화면에서 플레이해요.</p></div>
 <div id="toasts"></div><div id="floaters"></div>
 
 <script type="module" src="src/main.js"></script>

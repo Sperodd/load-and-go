@@ -6,6 +6,7 @@ import { CONTRACTS } from '../data/contracts.js';
 import { ghost, loadedMass } from '../game/loading.js';
 import { fragTxt } from './common.js';
 import { Snd } from '../systems/audio.js';
+import { IS_TOUCH } from '../systems/graphics.js';
 import { openEquipTutorial } from './tutorial.js';
 import { tool, offered, stockLeft, usedCount, equipCost, EQUIP_BY_ID } from '../equipment/index.js';
 
@@ -15,7 +16,7 @@ export function renderInv(onSelect, onEquip) {
   const items = ctx.items, c = CONTRACTS[ctx.curIdx];
   $('#invTitle').textContent = `📋 ${c.title}`;
   const req = items.filter(i => i.required), reqIn = req.filter(i => i.state === 'loaded').length;
-  $('#invSub').innerHTML = `필수 화물 <b class="req">★ ${reqIn}/${req.length}</b> · 짐을 클릭해서 고르세요`;
+  $('#invSub').innerHTML = `필수 화물 <b class="req">★ ${reqIn}/${req.length}</b> · ${IS_TOUCH ? '짐을 톡 눌러 고르세요' : '짐을 클릭해서 고르세요'}`;
   const el = $('#invList'); el.innerHTML = '';
   for (const t of new Set(items.map(i => i.type))) {
     const all = items.filter(i => i.type === t), left = all.filter(i => i.state === 'inv'), d = ITEMS[t];
@@ -33,7 +34,7 @@ function renderEquip(onEquip) {
   const el = $('#equipBox'), off = offered(); el.classList.toggle('hide', !off.length); el.innerHTML = '';
   if (!off.length) return;
   const c = CONTRACTS[ctx.curIdx];
-  el.insertAdjacentHTML('beforeend', `<h4>🧰 장비${c.guide?.length ? '<button id="btnEqTut" class="eqTutBtn" title="장비 사용법 다시 보기">📘 사용법</button>' : ''}<small>대여료는 정산 때 빠져요 · 우클릭: 빼기</small></h4>`);
+  el.insertAdjacentHTML('beforeend', `<h4>🧰 장비${c.guide?.length ? '<button id="btnEqTut" class="eqTutBtn" title="장비 사용법 다시 보기">📘 사용법</button>' : ''}<small>대여료는 정산 때 빠져요 · ${IS_TOUCH ? '길게 누르기' : '우클릭'}: 빼기</small></h4>`);
   $('#btnEqTut')?.addEventListener('click', () => { Snd.click(); openEquipTutorial(c); });
   for (const [e, n] of off) {
     const left = stockLeft(e.id), r = document.createElement('div');
