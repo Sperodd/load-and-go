@@ -22,6 +22,7 @@ import { renderContracts, renderGarage } from '../ui/menu.js';
 import { renderInv, renderLoadStats, renderGhostInfo, guideDone } from '../ui/loadHud.js';
 import { buildRouteBar, renderCargo } from '../ui/driveHud.js';
 import { renderResult } from '../ui/result.js';
+import { maybeEquipTutorial } from '../ui/equipTutorial.js';
 
 // ---- simulation → UI wiring
 export function refreshLoadUI() { renderInv(pickType, pickEquip); renderLoadStats(); renderGhostInfo(); guideCheer(); }
@@ -78,6 +79,7 @@ export function startContract(idx) {
   camera.position.copy(cargoRoot.localToWorld(new V3(4.5, 5.5, -6.5)));
   controls.update();
   selectType(ctx.items[0].type);
+  maybeEquipTutorial(CONTRACTS[idx]);   // first time on a contract that teaches equipment
 }
 
 export async function depart() {

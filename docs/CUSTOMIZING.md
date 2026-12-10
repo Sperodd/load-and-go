@@ -139,7 +139,7 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
   plates: [[.8, .9]],                                 // 복공판 [시작, 끝]
   unlock: [{ cleared: 'c5' }, { upgrade: 'truck', level: 1 }, { stars: 10 }],   // 해금 조건 (없으면 앞 계약 성공)
   equipment: { strap: 4, divider: 2, pallet: 1 },     // 빌려 쓸 수 있는 장비 개수 (없으면 장비 패널이 안 나옴)
-  guide: [['strap', '냉장고를 스트랩으로 묶기']],      // 적재 화면 체크리스트 [장비, 문구] (선택)
+  guide: [{ tool: 'strap', text: '냉장고를 스트랩으로 묶기' }],   // 처음 플레이할 때 뜨는 장비 안내 (선택)
   items: [['sofa', 1, 1], ['box_m', 4, 2]],           // [짐 종류, 개수, 반드시 실어야 하는 개수]
 },
 ```

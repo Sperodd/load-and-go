@@ -1,10 +1,12 @@
-// Loading screen HUD: inventory list, equipment, guide checklist, load stats, selected-item info.
+// Loading screen HUD: inventory list, equipment, load stats, selected-item info.
 import { ctx } from '../core/ctx.js';
 import { $, fmt } from '../core/util.js';
 import { ITEMS } from '../data/items.js';
 import { CONTRACTS } from '../data/contracts.js';
 import { ghost, loadedMass } from '../game/loading.js';
 import { fragTxt } from './common.js';
+import { Snd } from '../systems/audio.js';
+import { openEquipTutorial } from './equipTutorial.js';
 import { tool, offered, stockLeft, usedCount, equipCost, EQUIP_BY_ID } from '../equipment/index.js';
 
 /** @param onSelect (type|null) => void · @param onEquip (toolId|null) => void */
@@ -23,14 +25,16 @@ export function renderInv(onSelect, onEquip) {
     r.onclick = () => { if (left.length) onSelect(ghost.type === t ? null : t); };
     el.appendChild(r);
   }
-  renderEquip(onEquip); renderGuide();
+  renderEquip(onEquip);
 }
 
 /** Equipment the contract hands out (hidden when it has none). */
 function renderEquip(onEquip) {
   const el = $('#equipBox'), off = offered(); el.classList.toggle('hide', !off.length); el.innerHTML = '';
   if (!off.length) return;
-  el.insertAdjacentHTML('beforeend', '<h4>🧰 장비 <small>대여료는 정산 때 빠져요 · 우클릭: 빼기</small></h4>');
+  const c = CONTRACTS[ctx.curIdx];
+  el.insertAdjacentHTML('beforeend', `<h4>🧰 장비${c.guide?.length ? '<button id="btnEqTut" class="eqTutBtn" title="장비 사용법 다시 보기">📘 사용법</button>' : ''}<small>대여료는 정산 때 빠져요 · 우클릭: 빼기</small></h4>`);
+  $('#btnEqTut')?.addEventListener('click', () => { Snd.click(); openEquipTutorial(c); });
   for (const [e, n] of off) {
     const left = stockLeft(e.id), r = document.createElement('div');
     r.className = 'row' + (tool.id === e.id ? ' sel' : '') + (left ? '' : ' done');
@@ -40,15 +44,8 @@ function renderEquip(onEquip) {
   }
 }
 
-/** Tutorial checklist of a contract that teaches equipment (`guide` in contracts.js). */
+/** Has every tool the contract teaches (`guide` in contracts.js, see ui/equipTutorial.js) been used once? */
 export const guideDone = () => (CONTRACTS[ctx.curIdx].guide || []).every(g => usedCount(g.tool) > 0);
-function renderGuide() {
-  const el = $('#guide'), list = CONTRACTS[ctx.curIdx].guide || []; el.classList.toggle('hide', !list.length);
-  el.innerHTML = list.length ? '<h4>📘 장비 익히기</h4>' + list.map(g => {
-    const done = usedCount(g.tool) > 0, e = EQUIP_BY_ID[g.tool];
-    return `<div class="gstep ${done ? 'done' : ''}"><span class="ck">${done ? '✅' : '⬜'}</span><span>${e.emoji} ${g.text}</span></div>`;
-  }).join('') : '';
-}
 
 export function renderLoadStats() {
   if (ctx.state !== 'load') return;
