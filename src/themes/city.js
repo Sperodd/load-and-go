@@ -10,6 +10,9 @@ export default {
   fog: [90, 480],                          // fog starts / is full at these distances (m)
   sun: 2.6,                                // sun intensity
   hemi: [0xcfe6ff, 0x6f8a52, .95],         // ambient sky colour, ground colour, intensity
+  //   moon        optional { el, az, size, lightEl, color } (night maps): a moon in the sky instead of
+  //               the sun disc, el/az in degrees (az from the course heading, + = right), size its
+  //               angular radius; the sun light then shines from lightEl on the moon's side (moonlight)
 
   // ---- ground (world/terrain.js)
   //   amp     hill noise height (m)          freq    noise frequency (1/m)

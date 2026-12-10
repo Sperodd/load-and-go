@@ -47,7 +47,7 @@ export function buildCourse(idx) {
   if (ctx.courseG) { scene.remove(ctx.courseG); disposeObj(ctx.courseG); }
   const group = ctx.courseG = new THREE.Group(); scene.add(group);
   const C = ctx.course = makeCourseData(idx), TH = C.TH;
-  applyEnv(TH);
+  applyEnv(TH, C.pts.at(-1).clone().sub(C.pts[0]));   // overall heading: where a theme's moon goes
   const rng = rngOf(idx * 977 + 13);
 
   const terrain = buildTerrain(C);

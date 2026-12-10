@@ -5,7 +5,13 @@
 export default {
   id: 'rainnight', tag: '🌧 비 오는 밤거리',
 
-  top: 0x0b1226, bot: 0x26304a, fog: [30, 260], sun: .35, sunColor: 0x8fa8d8, hemi: [0x5a6a90, 0x1a1d24, .7],
+  top: 0x0b1226, bot: 0x26304a, fog: [30, 260],
+  // moonlight: the directional light, cool and soft, from high on the moon's side; a dim blue sky fill
+  // keeps the truck and its cargo readable without turning the night into day
+  sun: 1.05, sunColor: 0xaebfe6, hemi: [0x7084b4, 0x2a2e38, 1.15],
+  // moon in the sky: el/az in degrees (az from the course heading, + = right), size = angular radius,
+  // lightEl = elevation the moonlight comes from (high, so the street is not lost in building shadow)
+  moon: { el: 17, az: 22, size: 1.3, lightEl: 58, color: 0xf3efe2 },
   rain: true, night: true,
 
   terrain: { amp: .2, freq: 1 / 30, slopeW: 6, follow: false, base: 0, cols: { a: 0x3a4a38, b: 0x46543f, dirt: 0x4a4640, rock: 0x55524c } },

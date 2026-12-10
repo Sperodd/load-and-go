@@ -195,7 +195,8 @@ export function buildScenery(C, group, rng) {
   const sky = o => { o.userData.noOcclude = true; group.add(o); };
   sky(mountainRing({ center: ctr, radius: 820, depth: 320, height: MT.far.height, seed: 3 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .4, snowLine: MT.far.snowLine }));
   if (MT.near) sky(mountainRing({ center: ctr, radius: 560, depth: 200, height: MT.near.height, seed: 11 + C.idx, cols: ranges, haze: TH.bot, hazeAmt: .22, snowLine: MT.near.snowLine }));
-  const cloudM = new THREE.MeshLambertMaterial({ color: 0xffffff, emissive: 0x8a96a6, flatShading: true, fog: false, transparent: true, opacity: .95 });
+  // daytime clouds glow white; at night they are dim blue-grey, picked out only by the moonlight
+  const cloudM = new THREE.MeshLambertMaterial({ color: TH.night ? 0x5a6680 : 0xffffff, emissive: TH.night ? 0x141a28 : 0x8a96a6, flatShading: true, fog: false, transparent: true, opacity: .95 });
   for (let i = 0; i < 16; i++) {
     const m = new THREE.Mesh(cloudGeo(i * 31 + C.idx), cloudM), a = rng() * 6.283, r = 250 + rng() * 450;
     m.position.set(ctr.x + Math.cos(a) * r, 110 + rng() * 70, ctr.z + Math.sin(a) * r); m.rotation.y = rng() * 6;
