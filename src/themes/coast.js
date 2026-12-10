@@ -1,5 +1,5 @@
 // 🌊 Coast: sandy shore beside the sea, concrete shoulders with guardrails,
-// palm trees and lots of rocks. Field reference: city.js.
+// palm groves with ferns and beach grass, and lots of rocks. Field reference: city.js.
 export default {
   id: 'coast', tag: '🌊 해안도로',
 
@@ -14,7 +14,8 @@ export default {
 
   scenery: {
     rocks: { chance: .3, color: 0x9a938a },
-    trees: { palm: true, greens: [0x3f9a3a, 0x58ad45, 0x4c8f34] },
+    trees: { palm: true, greens: [0x3f9a3a, 0x58ad45, 0x4c8f34, 0x5f9e3a], clump: .45 },
+    shrubs: { kind: 'fern', greens: [0x3f8f3a, 0x55a043, 0x6aa63f], density: .9, atTrees: .7, grass: 0x9aa552 },
     mountains: { cols: { foot: 0x5d8a5a, rock: 0x8a8274, snow: 0xe8eef2 }, far: { height: 120, snowLine: .55 }, near: null },
   },
 };

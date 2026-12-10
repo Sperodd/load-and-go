@@ -2,10 +2,10 @@
 // buildings, rocks, distant mountains and clouds. What grows and stands here
 // comes from the theme's `scenery` recipe (src/themes/).
 import * as THREE from 'three';
-import { V3 } from '../core/util.js';
+import { V3, rngOf } from '../core/util.js';
 import { mat, getTex, textTex } from '../render/textures.js';
 import { ROAD_R, ROAD_S, frameAt, placeOnRoad } from './roadFrame.js';
-import { broadleafGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, rockGeo, cloudGeo, mountainRing } from './props.js';
+import { broadleafGeo, broadleafTrunkGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, PALM_H, PALM_BEND, bushGeo, fernGeo, grassTuftGeo, rockGeo, cloudGeo, mountainRing } from './props.js';
 
 const RS = ROAD_R + ROAD_S;
 
@@ -72,20 +72,37 @@ export function buildScenery(C, group, rng) {
     list.forEach((it, i) => { place(it); dummy.updateMatrix(); m.setMatrixAt(i, dummy.matrix); if (colorOf) m.setColorAt(i, colorOf(it)); });
     m.castShadow = true; m.receiveShadow = true; group.add(m); return m;
   };
-  const leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, flatShading: true });
+  // vegetation geometry carries a shade in its vertex colours; the instance colour adds the theme's green
+  const leafM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, flatShading: true, vertexColors: true });
+  const frondM = new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .8, side: THREE.DoubleSide, flatShading: true, vertexColors: true });
   const barkM = mat(0x5e4330, .95);
   const VARIANTS = 3;
-  const byVariant = k => crowns.filter(c => Math.floor(c[4] * 97) % VARIANTS === k);
+  const variantOf = c => Math.floor(c[4] * 97) % VARIANTS;
+  const byVariant = (k, list = crowns) => list.filter(c => variantOf(c) === k);
   const atBase = ([x, y, z, sc, r]) => { dummy.position.set(x, y - .05, z); dummy.rotation.set(0, r * 6.283, 0); dummy.scale.setScalar(sc); };
-  const TR = SC.trees;
+  const TR = SC.trees, r2 = rngOf(C.idx * 7919 + 13);   // own random stream: extra greenery does not move the trees above
   if (TR.palm) {
-    const lean = ([x, y, z, sc, r]) => { atBase([x, y, z, sc, r]); dummy.rotation.z = (r - .5) * .25; };
-    instanced(palmTrunkGeo(), mat(0x8a6a48, .95), crowns, lean);
-    const crown = ([x, y, z, sc, r]) => { lean([x, y, z, sc, r]); dummy.updateMatrix(); dummy.position.copy(new V3(.9, 5.5, 0).applyMatrix4(dummy.matrix)); };
-    instanced(palmCrownGeo(), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .85, side: THREE.DoubleSide, flatShading: true }), crowns, crown, c => col.set(TR.greens[Math.floor(c[4] * TR.greens.length)]));
+    // clumps: some palms get one or two smaller neighbours leaning away from them
+    for (const [x, y, z, sc] of crowns.slice()) {
+      if (r2() > TR.clump) continue;
+      for (let n = 1 + (r2() < .4 ? 1 : 0); n > 0; n--) {
+        const a = r2() * 6.283, d = 1.3 + r2() * 1.4, px = x + Math.cos(a) * d, pz = z + Math.sin(a) * d;
+        if (nearRoad(px, pz, RS + 2.5)) continue;
+        const py = H(px, pz); if (TH.sea && py < -.4) continue;
+        crowns.push([px, py, pz, sc * (.6 + r2() * .3), r2()]);
+      }
+    }
+    const lean = ([x, y, z, sc, r]) => { atBase([x, y, z, sc, r]); dummy.rotation.z = (r - .5) * .3; };
+    const crown = c => { lean(c); dummy.updateMatrix(); dummy.position.copy(new V3(PALM_BEND, PALM_H, 0).applyMatrix4(dummy.matrix)); };
+    instanced(palmTrunkGeo(), new THREE.MeshStandardMaterial({ color: 0x8f7354, roughness: .95, vertexColors: true }), crowns, lean, c => col.setScalar(.88 + c[4] * .2));
+    for (let k = 0; k < VARIANTS; k++) {
+      const list = byVariant(k), geo = palmCrownGeo(k + 1);
+      instanced(geo.leaves, frondM, list, crown, c => col.set(TR.greens[Math.floor(c[4] * TR.greens.length)]).offsetHSL(0, 0, (c[4] * 17 % 1 - .5) * .08));
+      instanced(geo.extras, new THREE.MeshStandardMaterial({ roughness: .9, side: THREE.DoubleSide, flatShading: true, vertexColors: true }), list, crown);
+    }
   } else {
     const conifer = TR.coniferAbove < 1;                 // conifer trunks are shorter
-    const trunkGeo = new THREE.CylinderGeometry(.14, .24, conifer ? 1.8 : 2.4, 6).translate(0, conifer ? .9 : 1.2, 0);
+    const trunkGeo = conifer ? new THREE.CylinderGeometry(.14, .24, 1.8, 6).translate(0, .9, 0) : broadleafTrunkGeo(2.4);
     instanced(trunkGeo, barkM, crowns, atBase);
     const greens = TR.broadleaf, conGreens = TR.conifer;
     for (let k = 0; k < VARIANTS; k++) {
@@ -97,6 +114,31 @@ export function buildScenery(C, group, rng) {
       if (TR.snowCaps) instanced(coniferSnowGeo(), mat(0xf6f9ff, .8), con, atBase);
     }
   }
+  // ---- undergrowth: bushes / ferns at tree feet and along the verge, beach grass on sand
+  const SH = SC.shrubs;
+  if (SH) {
+    const spots = [];
+    for (const [x, y, z, sc] of crowns) if (r2() < SH.atTrees) { const a = r2() * 6.283, d = .9 + r2() * 1.3; spots.push([x + Math.cos(a) * d, z + Math.sin(a) * d, sc * (.7 + r2() * .5)]); }
+    for (let i = Math.floor(C.L / 3 * SH.density); i > 0; i--) {
+      const s = r2() * (C.L + 60) - 30, side = r2() < .5 ? 1 : -1, dist = RS + 2.2 + Math.pow(r2(), 1.6) * 45, f = frameAt(s);
+      spots.push([f.p.x + f.left.x * side * dist, f.p.z + f.left.z * side * dist, .6 + r2() * .7]);
+    }
+    const ok = spots.filter(([x, z]) => !nearRoad(x, z, RS + 1.8)).map(([x, z, sc]) => { const y = H(x, z); return [x, y, z, sc, r2()]; }).filter(c => !(TH.sea && c[1] < -.6));   // the sea is at -0.7
+    const geoOf = k => SH.kind === 'fern' ? fernGeo(k + 1) : bushGeo(k + 1), M = SH.kind === 'fern' ? frondM : leafM;
+    for (let k = 0; k < VARIANTS; k++) instanced(geoOf(k), M, byVariant(k, ok), atBase, c => col.set(SH.greens[Math.floor(c[4] * SH.greens.length)]).offsetHSL(0, 0, (c[4] * 11 % 1 - .5) * .1));
+    if (SH.grass) {
+      const tufts = [];
+      for (let i = Math.floor(C.L / 1.5); i > 0; i--) {
+        const s = r2() * (C.L + 40) - 20, side = r2() < .5 ? 1 : -1, dist = RS + 1.6 + Math.pow(r2(), 1.3) * 30, f = frameAt(s);
+        const x = f.p.x + f.left.x * side * dist, z = f.p.z + f.left.z * side * dist;
+        if (nearRoad(x, z, RS + 1.2)) continue;
+        const y = H(x, z); if (TH.sea && y < -.6) continue;
+        tufts.push([x, y, z, .8 + r2() * .8, r2()]);
+      }
+      instanced(grassTuftGeo(1), frondM, tufts, atBase, c => col.set(SH.grass).offsetHSL(0, 0, (c[4] - .5) * .12));
+    }
+  }
+
   instanced(rockGeo(3), new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .95, flatShading: true }), rocks,
     ([x, y, z, sc, r]) => { dummy.position.set(x, y + sc * .2, z); dummy.rotation.set(0, r * 6.283, (r - .5) * .4); dummy.scale.set(sc * (1 + r * .5), sc, sc); },
     ([, , , , r]) => col.set(SC.rocks.color).offsetHSL(0, 0, (r - .5) * .1));

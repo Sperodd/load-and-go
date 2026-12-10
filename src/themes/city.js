@@ -36,13 +36,18 @@ export default {
   //   blocks     { chance, colors }        office blocks with window texture (not near start / finish)
   //   houses     { chance, walls, roofs }  small houses with pyramid roofs
   //   rocks      { chance, color }
-  //   trees      { palm: true, greens }  or  { broadleaf, conifer, coniferAbove, snowCaps }
+  //   trees      { palm: true, greens, clump }  or  { broadleaf, conifer, coniferAbove, snowCaps }
   //              a tree is a conifer when its random value (0..1) > coniferAbove (1 = never, -1 = always)
+  //              clump: share of palms that get 1–2 smaller palms beside them
+  //   shrubs     { kind: 'bush' | 'fern', greens, density, atTrees, grass }   undergrowth (optional)
+  //              density: shrubs per 3 m of road, atTrees: share of trees with a shrub at their foot,
+  //              grass: colour of beach-grass tufts (optional)
   //   mountains  { cols: { foot, rock, snow }, far: { height, snowLine }, near: { height, snowLine } | null }
   scenery: {
     blocks: { chance: .45, colors: [0xe8d7c0, 0xc9d6e3, 0xf0c9a8, 0xd9e4cf, 0xbfc6d1, 0xf3e1a6] },
     rocks: { chance: .07, color: 0x8a857a },
     trees: { broadleaf: BROADLEAF, conifer: [0x2f6b3c, 0x3a7a42, 0x285e36], coniferAbove: 1 },
+    shrubs: { kind: 'bush', greens: [0x4f8f3a, 0x5f9c45, 0x3f7d36], density: .5, atTrees: .5 },
     mountains: { cols: { foot: 0x3f7a4a, rock: 0x6f7a7a, snow: 0xf4f7fb }, far: { height: 210, snowLine: .55 }, near: { height: 70, snowLine: 2 } },
   },
 };
