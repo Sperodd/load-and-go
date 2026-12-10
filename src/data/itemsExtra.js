@@ -31,7 +31,7 @@ export const EXTRA_ITEMS = {
   server: { name: '서버 랙', emoji: '🗄️', mass: 140, value: 3500000, str: 1400, parts: [
     B(.6, .5, 1.0, 0, .25, 0, 0x2b2f36, { w: 2.6, rough: .4, metal: .3 }), B(.6, 1.5, 1.0, 0, 1.25, 0, 0x2b2f36, { w: .7, rough: .4, metal: .3 }),
     B(.52, 1.85, .012, 0, 1.0, .505, 0xffffff, { d: 1, tex: 'rackFront', rough: .3 })] },
-  copier: { name: '복합기', emoji: '🖨️', mass: 90, value: 1600000, str: 900, parts: [
+  copier: { name: '복합기', emoji: '🖨️', mass: 90, value: 1600000, str: 1300, parts: [
     B(.62, 1.1, .66, 0, .55, 0, 0xe9e9e4, { rough: .45 }), B(.62, .08, .5, 0, 1.14, -.06, 0x3b3f46, DC), B(.3, .05, .16, .1, 1.13, .26, 0x1e2a3a, { d: 1, em: 0x3a6a9a })] },
   // ---- building site
   glass: { name: '판유리', emoji: '🪟', mass: 40, value: 700000, str: 320, parts: [
@@ -71,7 +71,7 @@ export const EXTRA_ITEMS = {
     B(.8, 1.3, .012, 0, 1.1, .376, 0xffffff, { d: 1, tex: 'vending', em: 0x333333 })] },
   skis: { name: '스키 묶음', emoji: '🎿', mass: 14, value: 450000, str: 420, fric: .3, parts: skiBundle() },
   // ---- seaside (cliff map: needs the 2.5 t truck, the kayak is longer than the 1 t bed)
-  kayak: { name: '카약', emoji: '🛶', mass: 26, value: 950000, str: 550, parts: [
+  kayak: { name: '카약', emoji: '🛶', mass: 26, value: 950000, str: 800, parts: [
     B(.62, .36, 3.1, 0, .18, 0, 0xffb21f, { rough: .35 }), B(.4, .05, .7, 0, .385, .1, 0x1d1f24, DC), B(.3, .2, .3, 0, .1, 1.5, 0xf29a10, DC), B(.3, .2, .3, 0, .1, -1.5, 0xf29a10, DC)] },
   // ---- night bakery (rain map)
   cake: { name: '웨딩 케이크', emoji: '🎂', mass: 8, value: 500000, str: 80, parts: [

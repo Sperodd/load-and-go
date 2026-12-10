@@ -37,13 +37,20 @@ export function physStep(dt, driving) {
     const a = P.colOwner.get(e.collider1()) || null, b = P.colOwner.get(e.collider2()) || null; if (!a && !b) return;
     const ka = a ? a.id : -1, kb = b ? b.id : -1, key = ka < kb ? ka + '_' + kb : kb + '_' + ka;
     const p = pairs.get(key), f = e.totalForceMagnitude() * P.solverIt;
-    if (p) p.f += f; else pairs.set(key, { a, b, f });
+    const up = Math.abs(e.maxForceDirection().y) > .7;   // mostly vertical push: one rests on the other
+    if (p) { p.f += f; p.up ||= up; } else pairs.set(key, { a, b, f, up });
   });
   DBG.pairs = [...pairs.values()].map(p => [p.a?.type || 'bed', p.b?.type || 'bed', Math.round(p.f)]);
   if (driving) {
     const gm = DS.gEff.length();
     for (const p of pairs.values()) {
-      if (p.a && p.b) { hurt(p.a, p.f, dt); hurt(p.b, p.f, dt); }
+      if (p.a && p.b) {
+        // stacked: the upper item's bottom carries its own weight too, but only what lies on top of it
+        // squeezes it (as with the bed below), so it is not charged for its own weight
+        const top = p.up ? (p.a.body.translation().y > p.b.body.translation().y ? p.a : p.b) : null;
+        hurt(p.a, p.a === top ? p.f - p.a.def.mass * gm : p.f, dt);
+        hurt(p.b, p.b === top ? p.f - p.b.def.mass * gm : p.f, dt);
+      }
       else { const it = p.a || p.b; hurt(it, p.f - it.def.mass * gm, dt); } // bed contact: subtract own weight
     }
   }
