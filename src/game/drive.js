@@ -8,7 +8,7 @@ import { save } from '../systems/save.js';
 import { tanAt } from '../world/roadFrame.js';
 import { setTruckPose } from '../world/truck.js';
 import { physStep } from '../physics/cargoSim.js';
-import { speedLimit, brakeLimit, roadInput, truckAccel, onDrive, laneShift } from '../mechanics/index.js';
+import { speedLimit, brakeLimit, roadInput, truckAccel, onDrive, laneShift, driveControl } from '../mechanics/index.js';
 
 /** Precompute target speed per metre from curvature, mechanics (bumps, rough, ...) and accel limits. */
 export function prepareProfile() {
@@ -65,14 +65,17 @@ function suspStep(dt) {
 
 export function driveStep(dt) {
   const C = ctx.course, P = ctx.physics, truck = ctx.truck;
-  const prevS = DS.s;
+  const prevS = DS.s, prevV = DS.v;
+  let ctl = null;                                    // a mechanic driving the truck itself (stop, roll back, pull away)
   if (!DS.finished) {
-    const v = Math.max(profAt(DS.s), .6); DS.s += v * dt; DS.v = v;
+    const plan = Math.max(profAt(DS.s), .6);
+    ctl = driveControl(C, DS.s, DS.t, plan, dt);
+    const v = ctl ?? plan; DS.s += v * dt; DS.v = v;
     if (DS.s >= C.L - .05) { DS.s = C.L; DS.finished = true; DS.v = 0; onArrive(); }
   } else DS.v = 0;
   DS.t += dt;
   const s = DS.s, v = DS.v;
-  const aLong = DS.finished ? 0 : v * (profAt(s + .5) - profAt(s - .5));
+  const aLong = DS.finished ? 0 : ctl != null ? (v - prevV) / dt : v * (profAt(s + .5) - profAt(s - .5));
   DS.aLong = aLong;
   const Tn = tanAt(s), k = tanAt(s + 1.5).sub(tanAt(s - 1.5)).multiplyScalar(1 / 3);
   const aW = Tn.clone().multiplyScalar(aLong).addScaledVector(k, v * v);

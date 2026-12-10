@@ -22,6 +22,8 @@
 // brakeLimit(data, s)               braking the driver may use at s (m/s²), or 0 = normal (sudden stops)
 // roadInput(data, s, side)          vertical road displacement (m) under a wheel (side ±1)
 // laneShift(data, s)                the truck's path moves this far left (m) of its lane (lane changes)
+// driveControl(data, s, t, v, dt)   take over the truck's speed for a while: return the speed (m/s, may be
+//                                   negative = rolling back) or null to leave it to the speed profile (v)
 // truckAccel(data, C, s, v, t)      extra acceleration (THREE.Vector3, world) felt by the truck, or null
 // bedFriction(data)                 multiplier on the truck bed friction
 // localWorld(data, api)             once when the truck-bed physics world is built: api { lw, RAPIER, T, P }
@@ -97,6 +99,10 @@ export function roadInput(C, s, side) {
   let u = 0;
   for (const [m, d] of active(C)) if (m.roadInput) u += m.roadInput(d, s, side);
   return u;
+}
+export function driveControl(C, s, t, v, dt) {
+  for (const [m, d] of active(C)) if (m.driveControl) { const u = m.driveControl(d, s, t, v, dt); if (u != null) return u; }
+  return null;
 }
 export function laneShift(C, s) {
   let y = 0;
