@@ -4,6 +4,7 @@
 // in quick succession — which rattles loose and fragile cargo.
 //   contract: rails: [frac, ...]   (start of the crossing; the stop line is 4.5 m before it)
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ctx, DS } from '../core/ctx.js';
 import { smoothstep } from '../core/util.js';
 import { Snd } from '../systems/audio.js';
@@ -94,7 +95,7 @@ export default {
       const along = -TRAIN_FROM + TRAIN_V * t, len = x.train.userData.len;
       const active = t >= 0 && along < TRAIN_FROM + len;
       const down = active && along < 6 + len && DS.s < line;                    // barrier stays down until the last car is past
-      x.train.visible = active; if (active) x.train.position.copy(x.train.userData.origin).addScaledVector(x.train.userData.dir, along);
+      x.train.visible = active; if (active) placeTrain(x.train, along);
       const blink = down && Math.floor(DS.t * 2.4) % 2;
       for (const g of x.gear) {
         g.arm.rotation.z += ((down ? 0 : ARM_UP) - g.arm.rotation.z) * .08;
@@ -111,13 +112,22 @@ export default {
 // ---------------------------------------------------------------- world building
 const box = (w, h, d, m) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); o.castShadow = o.receiveShadow = true; return o; };
 
+/**
+ * Track bed height o metres along the track (dir) from the road: level with the road at the
+ * crossing, easing onto the ground (+.25) beyond the verge. The ballast top is ~.06 above it,
+ * the rail head .19 above it.
+ */
+function trackY(c, t, dir) {
+  const C = ctx.course, base = frameAt(c + t).p;
+  return o => { const p = base.clone().addScaledVector(dir, o), k = smoothstep(RS + 2, RS + 14, Math.abs(o)); return base.y + (C.heightAt(p.x, p.z) + .25 - base.y) * k; };
+}
+
 /** Ballast, sleepers and rails running off both sides of the road, following the ground. */
 function buildTracks(group, c, dir) {
   const C = ctx.course, dummy = new THREE.Object3D(), yaw = Math.atan2(dir.x, dir.z);
   const ballast = [], sleepers = [], rails = [];
   for (const t of TRACKS) {
-    const base = frameAt(c + t).p;
-    const yAt = o => { const p = base.clone().addScaledVector(dir, o), k = smoothstep(RS + 2, RS + 14, Math.abs(o)); return base.y + (C.heightAt(p.x, p.z) + .25 - base.y) * k; };
+    const base = frameAt(c + t).p, yAt = trackY(c, t, dir);
     for (let o = -TRACK_HALF; o < TRACK_HALF; o += 4) {
       if (Math.abs(o + 2) < ROAD_R + .6) continue;                                // the road panels cover the middle
       const y = (yAt(o) + yAt(o + 4)) / 2, p = base.clone().addScaledVector(dir, o + 2);
@@ -164,21 +174,133 @@ function crossingGear(group, s, side) {
   return { arm, lamps };
 }
 
-/** Four-car passenger train on the near track, moved along `dir` by fx. */
+// ---- train
+/** Put the train `along` metres down the line, each car level with the track bed under its two bogies. */
+function placeTrain(g, along) {
+  const u = g.userData, bogie = CAR / 2 - 2.5;
+  g.position.copy(u.origin).addScaledVector(u.dir, along);
+  for (const car of g.children) {
+    const s = along + car.position.z, yF = u.bedY(s + bogie), yB = u.bedY(s - bogie);
+    car.position.y = (yF + yB) / 2 + .25 - u.origin.y;
+    car.rotation.x = -Math.atan2(yF - yB, 2 * bogie);
+  }
+}
+// A four-car electric commuter train (cab cars at both ends), built once per crossing from simple
+// parts and merged into one mesh per material: 8 draw calls for the whole train, ~5k triangles.
+// Local axes: x across the track, y up from just above the rail head, z along the track (+z = ahead).
+const CAR = 19, GAP = .8, NCARS = 4;
+const FLOOR = 1.15, SIDE = 1.5, EAVE = 3.35, ROOF = 4.0;   // car body cross-section (m)
+const BELT = 2.2;                                          // the cab's windscreen leans back above this height
+const NOSE = 1.25;                                         // how far the windscreen top sits behind the cab front
+const WHEEL_R = .43, WHEEL_Y = .37;
+
+/** Car body: the cross-section extruded along z, centred; cab = which end (+1 / −1 / 0) gets the raked windscreen. */
+function carShell(cab) {
+  const s = new THREE.Shape(), r = .55, roofW = SIDE - r;
+  s.moveTo(-SIDE, FLOOR); s.lineTo(SIDE, FLOOR); s.lineTo(SIDE, BELT); s.lineTo(SIDE, EAVE);
+  s.quadraticCurveTo(SIDE, ROOF - .12, roofW, ROOF - .05); s.lineTo(-roofW, ROOF - .05);
+  s.quadraticCurveTo(-SIDE, ROOF - .12, -SIDE, EAVE); s.lineTo(-SIDE, BELT); s.lineTo(-SIDE, FLOOR);
+  const g = new THREE.ExtrudeGeometry(s, { depth: CAR, bevelEnabled: false, curveSegments: 3 }).translate(0, 0, -CAR / 2);
+  if (cab) {   // rake the cab end: everything above the belt line slopes back in a straight line
+    const p = g.attributes.position;
+    for (let i = 0; i < p.count; i++) {
+      const z = p.getZ(i); if (Math.abs(z - cab * CAR / 2) > 1e-3) continue;
+      p.setZ(i, z - cab * rakeAt(p.getY(i)));
+    }
+    g.computeVertexNormals();
+  }
+  return g;
+}
+/** How far the cab front surface sits behind the cab end at height y. */
+const rakeAt = y => NOSE * THREE.MathUtils.clamp((y - BELT) / (ROOF - BELT), 0, 1);
+
 function buildTrain(group, c, dir) {
-  const g = new THREE.Group(), body = mat(0xeef1f4, .45, .2), stripe = mat(0x2f6fd1, .5), dark = mat(0x22262b, .4, .4), glass = mat(0x2a3440, .15, .5);
-  const CAR = 19;
-  for (let k = 0; k < 4; k++) {
-    const car = new THREE.Group(); car.position.z = -k * (CAR + .8);
-    { const m = box(3, 3.2, CAR, body); m.position.set(0, 2.3, 0); car.add(m); }
-    { const m = box(3.04, .45, CAR - .2, stripe); m.position.set(0, 1.6, 0); car.add(m); }
-    { const m = box(3.06, .8, CAR - 1.6, glass); m.position.set(0, 2.75, 0); car.add(m); }
-    { const m = box(2.6, .6, CAR - 1, dark); m.position.set(0, .5, 0); car.add(m); }
-    if (k === 0) { const m = box(2.9, 1.2, .2, glass); m.position.set(0, 3, CAR / 2 + .02); car.add(m); }
+  const M = {
+    body: mat(0xe8ecf0, .32, .55),                  // stainless steel
+    band: mat(0x2f6fd1, .45, .1), accent: mat(0x63b8ff, .4, .1),
+    door: mat(0xcdd3da, .35, .5), glass: mat(0x18222e, .08, .85),
+    under: mat(0x2a2d32, .7, .3), roof: mat(0xaeb5bd, .55, .4),
+    lamp: new THREE.MeshStandardMaterial({ color: 0xfff6e0, emissive: 0xfff1cc, emissiveIntensity: 1.8 }),
+    tail: new THREE.MeshStandardMaterial({ color: 0x661010, emissive: 0xff2a1a, emissiveIntensity: 1.6 }),
+  };
+  const parts = Object.fromEntries(Object.keys(M).map(k => [k, []]));
+  const add = (k, geo, x = 0, y = 0, z = 0, rx = 0, ry = 0, rz = 0) => {
+    geo.rotateX(rx).rotateY(ry).rotateZ(rz).translate(x, y, z);
+    parts[k].push(geo.index ? geo.toNonIndexed() : geo); return geo;
+  };
+  const B = (k, w, h, d, x, y, z, rx = 0) => add(k, new THREE.BoxGeometry(w, h, d), x, y, z, rx);
+  // both sides at once (x mirrored)
+  const B2 = (k, w, h, d, x, y, z) => { B(k, w, h, d, x, y, z); B(k, w, h, d, -x, y, z); };
+  const SKIN = SIDE + .015;                         // fittings sit a hair proud of the body side
+  const g = new THREE.Group();
+
+  for (let n = 0; n < NCARS; n++) {
+    const z0 = -n * (CAR + GAP), cab = n === 0 ? 1 : n === NCARS - 1 ? -1 : 0;
+    for (const k in parts) parts[k] = [];
+    add('body', carShell(cab), 0, 0, z0);
+    // livery: blue band under the windows, thin light-blue line above them
+    B2('band', .03, .34, CAR - .02, SKIN, 1.78, z0);
+    const cut = cab ? rakeAt(3.26) + .05 : .02;                  // the upper line stops short of the raked cab face
+    B2('accent', .03, .07, CAR - cut, SKIN, 3.22, z0 - cab * cut / 2);
+    // three double doors a side, each leaf with a tall window, and the side windows between them
+    const doors = [-6.4, 0, 6.4];
+    for (const dz of doors) {
+      B2('door', .03, 2.05, 1.36, SKIN + .005, FLOOR + 1.07, z0 + dz);
+      for (const leaf of [-.34, .34]) B2('glass', .04, .95, .5, SKIN + .01, 2.6, z0 + dz + leaf);
+      B2('under', .045, 2.05, .03, SKIN + .01, FLOOR + 1.07, z0 + dz);      // the seam between the leaves
+    }
+    const wins = [[-3.2, 4.2], [3.2, 4.2], [-8.25, 2.1], [8.25, 2.1]];
+    for (const [wz, w] of wins) {
+      if (cab && Math.sign(wz) === cab && Math.abs(wz) > 7) { B2('glass', .04, .8, .9, SKIN + .005, 2.65, z0 + wz - cab * .2); continue; }   // small cab side window
+      B2('glass', .04, .84, w, SKIN + .005, 2.66, z0 + wz);
+    }
+    // roof: air-conditioning units; a pantograph on the second car
+    for (const rz of [-5, 5]) { B('roof', 2.1, .32, 3.4, 0, ROOF + .1, z0 + rz); B('under', 1.7, .06, 2.6, 0, ROOF + .29, z0 + rz); }
+    if (n === 1) {
+      B('under', 1.2, .2, 1.4, 0, ROOF + .05, z0);
+      add('roof', new THREE.CylinderGeometry(.035, .035, 1.6, 5), 0, ROOF + .65, z0 - .45, -.9);
+      add('roof', new THREE.CylinderGeometry(.035, .035, 1.3, 5), 0, ROOF + .65, z0 + .2, .95);
+      B('roof', 1.8, .06, .25, 0, ROOF + 1.15, z0 - .05);
+    }
+    // underframe: equipment boxes between the bogies, then two bogies with four wheels each
+    B('under', 2.5, .5, CAR - 7.2, 0, FLOOR - .27, z0);
+    for (const ez of [-2.2, 1.6]) B('roof', 2.3, .42, 1.6, 0, FLOOR - .48, z0 + ez);
+    for (const bz of [-(CAR / 2 - 2.5), CAR / 2 - 2.5]) {
+      B('under', 2.1, .32, 2.7, 0, WHEEL_Y + .2, z0 + bz);
+      B2('under', .1, .26, 2.9, 1.0, WHEEL_Y + .05, z0 + bz);                // side frames with the axle boxes
+      for (const az of [-1.05, 1.05]) for (const sx of [-1, 1])
+        add('under', new THREE.CylinderGeometry(WHEEL_R, WHEEL_R, .13, 12), sx * GAUGE / 2, WHEEL_Y, z0 + bz + az, 0, 0, Math.PI / 2);
+    }
+    // gangway bellows to the next car
+    if (n < NCARS - 1) B('under', 2.2, 2.6, GAP + .2, 0, FLOOR + 1.35, z0 - CAR / 2 - GAP / 2);
+    if (cab) {   // cab end: raked windscreen, destination sign, lights, skirt and coupler
+      // the glass and sign lie on the raked face, a few cm proud of it
+      const zf = z0 + cab * CAR / 2, rake = Math.atan2(NOSE, ROOF - BELT), onFace = y => zf - cab * (rakeAt(y) - .04);
+      B('glass', 2.5, 1.05, .04, 0, BELT + .62, onFace(BELT + .62), -cab * rake);
+      B('under', 1.5, .22, .04, 0, ROOF - .45, onFace(ROOF - .45), -cab * rake);   // destination sign
+      B('lamp', 1.1, .1, .045, 0, ROOF - .45, onFace(ROOF - .45) + cab * .012, -cab * rake);   // its lit text strip
+      for (const sx of [-1, 1]) {   // leading end: headlights on; trailing end: red tail lights on
+        B(cab > 0 ? 'lamp' : 'glass', .34, .16, .05, sx * 1.0, 1.72, zf + cab * .01);
+        B(cab > 0 ? 'glass' : 'tail', .14, .14, .05, sx * 1.32, 1.72, zf + cab * .01);
+      }
+      B('band', 2.4, .34, .04, 0, 1.78, zf + cab * .01);
+      B('under', 2.7, .5, .3, 0, FLOOR - .2, zf - cab * .1);                // skirt / snowplough
+      B('under', .35, .3, .7, 0, FLOOR - .5, zf + cab * .25);              // coupler
+    }
+
+    // each car is its own group so it can ride the track's rise and fall (fx)
+    const car = new THREE.Group(); car.position.z = z0;
+    for (const [k, list] of Object.entries(parts)) {
+      if (!list.length) continue;
+      const m = new THREE.Mesh(mergeGeometries(list).translate(0, 0, -z0), M[k]);
+      m.castShadow = k !== 'lamp' && k !== 'tail'; m.receiveShadow = true; car.add(m);
+    }
     g.add(car);
   }
+
   const f = frameAt(c + TRACKS[0]);
-  g.userData = { origin: f.p.clone().add(new THREE.Vector3(0, .25, 0)), dir: dir.clone(), len: 4 * (CAR + .8) };
+  // origin: the train's local y = 0 is .25 above the track bed (wheels on the rail heads)
+  g.userData = { origin: f.p.clone().add(new THREE.Vector3(0, .25, 0)), dir: dir.clone(), len: NCARS * (CAR + GAP), bedY: trackY(c, TRACKS[0], dir) };
   g.rotation.y = Math.atan2(dir.x, dir.z); g.visible = false;
   g.traverse(o => { o.userData.noOcclude = true; });
   group.add(g);
