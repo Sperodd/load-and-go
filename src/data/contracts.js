@@ -5,6 +5,9 @@
 //   bumps     speed bumps            potholes  [[frac, side]]
 //   rough     [[from, to, amplitude]]   wind  [[from, to, speed m/s, dir ±1]]
 //   snow      true = snowy road     crosswalks  zebra crossings (decoration, start of the 4 m crossing)
+//   stoplights  traffic lights (start of the crossing they guard; put a crosswalk at the same spot)
+//   equipment  loading equipment handed out, { strap, divider, pallet: count } (src/equipment/); none = no equipment
+//   guide     equipment tutorial checklist [{ tool, text }] shown while loading
 //   Each mechanic's data format is described at the top of its file in src/mechanics/.
 //   items     [[type, count, requiredCount]]
 export const CONTRACTS = [
@@ -30,4 +33,16 @@ export const CONTRACTS = [
     pts: [[0, 0, 0], [0, 40, 0], [10, 80, 2], [45, 95, 4], [70, 80, 6], [65, 50, 7], [90, 30, 8], [125, 40, 8], [135, 75, 8], [115, 105, 7], [120, 140, 5], [155, 155, 3], [190, 140, 2]],
     bumps: [.25, .6], rough: [[.3, .48, .035], [.7, .85, .045]],
     items: [['piano', 1, 1], ['fridge', 1, 1], ['sofa', 1, 0], ['bookshelf', 2, 0], ['box_m', 4, 2], ['fragile', 3, 0], ['plant', 2, 0], ['chair', 2, 0], ['table', 1, 0]] },
+  { id: 'c5', title: '시내 카페 납품', client: '의뢰인 · 카페 「모퉁이」 사장님', desc: '신호등이 많은 시내라 급정거가 잦아요. 새 장비로 짐을 단단히 고정해 보세요!', theme: 'city', kmh: 45, base: 450000,
+    mechanic: 'stoplight', support: ['bump'],
+    // first map with equipment: it teaches all three tools
+    equipment: { strap: 6, divider: 2, pallet: 2 },
+    guide: [
+      { tool: 'divider', text: '칸막이를 세워 작은 짐이 앞으로 쏠리지 않게 막기' },
+      { tool: 'strap', text: '냉장고를 스트랩으로 묶기 (Q/E로 앞뒤 방향)' },
+      { tool: 'pallet', text: '그릇 박스를 완충 팔레트에 올리기' },
+    ],
+    pts: [[0, 0], [0, 45], [0, 90], [20, 125], [60, 135], [105, 135], [140, 150], [150, 190], [150, 235], [175, 265], [215, 270], [255, 270]],
+    stoplights: [.15, .38, .6, .82], crosswalks: [.15, .38, .6, .82], bumps: [.27, .7, .93],
+    items: [['fridge', 1, 1], ['fragile', 4, 3], ['mirror', 1, 1], ['lamp', 2, 1], ['box_m', 4, 2], ['table', 2, 0], ['chair', 4, 0], ['plant', 2, 0]] },
 ];

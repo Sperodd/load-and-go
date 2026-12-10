@@ -8,7 +8,7 @@ import { save } from '../systems/save.js';
 import { tanAt } from '../world/roadFrame.js';
 import { setTruckPose } from '../world/truck.js';
 import { physStep } from '../physics/cargoSim.js';
-import { speedLimit, roadInput, truckAccel, onDrive } from '../mechanics/index.js';
+import { speedLimit, brakeLimit, roadInput, truckAccel, onDrive } from '../mechanics/index.js';
 
 /** Precompute target speed per metre from curvature, mechanics (bumps, rough, ...) and accel limits. */
 export function prepareProfile() {
@@ -22,7 +22,7 @@ export function prepareProfile() {
   }
   pr[0] = 0;
   for (let i = 1; i < N; i++) pr[i] = Math.min(pr[i], Math.sqrt(pr[i - 1] ** 2 + 2 * dr.acc));
-  for (let i = N - 2; i >= 0; i--) pr[i] = Math.min(pr[i], Math.sqrt(pr[i + 1] ** 2 + 2 * dr.brk));
+  for (let i = N - 2; i >= 0; i--) pr[i] = Math.min(pr[i], Math.sqrt(pr[i + 1] ** 2 + 2 * Math.max(dr.brk, brakeLimit(C, i))));   // mechanics may force harder stops
   C.prof = pr; C.kap = kap;
   C.curveWarn = []; let inC = false;
   for (let i = 0; i < N; i++) {

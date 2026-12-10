@@ -19,6 +19,7 @@
 //
 // Driving / physics (data = the parsed course data, C = ctx.course)
 // speedLimit(data, s, vmax)         target speed cap (m/s) at arc length s, or Infinity
+// brakeLimit(data, s)               braking the driver may use at s (m/s²), or 0 = normal (sudden stops)
 // roadInput(data, s, side)          vertical road displacement (m) under a wheel (side ±1)
 // truckAccel(data, C, s, v, t)      extra acceleration (THREE.Vector3, world) felt by the truck, or null
 // bedFriction(data)                 multiplier on the truck bed friction
@@ -43,9 +44,10 @@ import wind from './wind.js';
 import rough from './rough.js';
 import snow from './snow.js';
 import crosswalk from './crosswalk.js';
+import stoplight from './stoplight.js';
 
 /** Order matters only for display (card tags, route bar, warnings). */
-export const MECHANICS = [bump, pothole, wind, rough, snow, crosswalk];
+export const MECHANICS = [bump, pothole, wind, rough, snow, stoplight, crosswalk];
 export const MECHANIC_BY_ID = Object.fromEntries(MECHANICS.map(m => [m.id, m]));
 
 const present = raw => Array.isArray(raw) ? raw.length > 0 : !!raw;
@@ -71,6 +73,11 @@ export function speedLimit(C, s, vmax) {
   let v = Infinity;
   for (const [m, d] of active(C)) if (m.speedLimit) v = Math.min(v, m.speedLimit(d, s, vmax));
   return v;
+}
+export function brakeLimit(C, s) {
+  let a = 0;
+  for (const [m, d] of active(C)) if (m.brakeLimit) a = Math.max(a, m.brakeLimit(d, s));
+  return a;
 }
 export function roadInput(C, s, side) {
   let u = 0;
