@@ -185,7 +185,8 @@ function showGuide(list, T) {
 const concrete = () => new THREE.MeshStandardMaterial({ map: getTex('concrete'), color: 0xc9c6bf, roughness: .9 });
 const ROOF_SEE = .16;                          // roof opacity while the truck is under it
 /** Register a roof material that turns see-through (to opacity `to`) while the truck is under it. */
-const fadeMat = (m, to = ROOF_SEE) => { m.userData.fadeTo = to; fade.push(m); return m; };
+// fading walls turn see-through around the truck: kept out of static batches (render/mergeStatic.js)
+const fadeMat = (m, to = ROOF_SEE) => { m.userData.fadeTo = to; m.userData.noMerge = true; fade.push(m); return m; };
 const meshIn = (group, geo, m, shadow = true) => { const o = new THREE.Mesh(geo, m); o.castShadow = shadow; o.receiveShadow = true; o.userData.noOcclude = true; group.add(o); return o; };
 
 /** Side walls, the ceiling underside with light strips, and the slab top. */

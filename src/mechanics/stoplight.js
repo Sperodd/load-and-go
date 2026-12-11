@@ -40,6 +40,7 @@ export default {
       const lamp = (z, col) => { const m = new THREE.MeshStandardMaterial({ color: 0x222222, emissive: col, emissiveIntensity: 0 }); const l = new THREE.Mesh(new THREE.CircleGeometry(.12, 16), m); l.rotation.y = Math.PI / 2; l.position.set(.16, 4.9, z); g.add(l); return m; };
       g.add(pole, arm, head);
       const red = lamp(3.25, 0xff2a1a); lamp(2.9, 0xffb01a); const green = lamp(2.55, 0x2aff6a);   // red on the left as the driver sees it
+      red.userData.live = green.userData.live = true;   // switched in fx: never swapped for a look-alike material (render/mergeStatic.js)
       placeOnRoad(g, p + STOP_TO_CROSS - 2.6, -(RS - .45), 0, Math.PI / 2);   // at the crosswalk's stop line
       group.add(g);
       lights.push({ s: p, red, green });

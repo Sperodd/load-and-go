@@ -65,7 +65,12 @@ function buildOccluders(C) {
   C.props?.updateMatrixWorld(true);
   C.props?.traverse(o => {
     if (!o.isMesh || o.userData.noOcclude) return;
-    if (o.isInstancedMesh) {
+    if (o.userData.occluders) {   // a static batch (render/mergeStatic.js): the boxes of the props it was made of
+      for (const b of o.userData.occluders) {
+        if (b.isEmpty() || Math.max(b.max.x - b.min.x, b.max.z - b.min.z) > LONG) continue;
+        add({ box: b }, b.min.x, b.min.z, b.max.x, b.max.z);
+      }
+    } else if (o.isInstancedMesh) {
       if (!o.geometry.boundingBox) o.geometry.computeBoundingBox();
       for (let i = 0; i < o.count; i++) {
         o.getMatrixAt(i, _m); _m.premultiply(o.matrixWorld);

@@ -2,12 +2,13 @@
 //   terrain.js (heightfield) → road.js (surface + markings) →
 //   roadside.js (signs, rails, lamps) → scenery.js (trees, buildings, sky props)
 import * as THREE from 'three';
-import { ctx } from '../core/ctx.js';
+import { ctx, DBG } from '../core/ctx.js';
 import { V3, rngOf } from '../core/util.js';
 import { CONTRACTS } from '../data/contracts.js';
 import { THEMES, checkThemes } from '../themes/index.js';
 import { scene, applyEnv } from '../render/stage.js';
 import { disposeObj } from '../render/textures.js';
+import { mergeStatic } from '../render/mergeStatic.js';
 import { buildTerrain } from './terrain.js';
 import { buildRoad } from './road.js';
 import { buildRoadside } from './roadside.js';
@@ -57,7 +58,7 @@ export function buildCourse(idx) {
   // far ground / sea beyond the terrain grid
   if (TH.sea) {
     const sea = new THREE.Mesh(new THREE.PlaneGeometry(5000, 5000), new THREE.MeshStandardMaterial({ color: 0x2a86c2, roughness: .2, metalness: .1, transparent: true, opacity: .9 }));
-    sea.rotation.x = -Math.PI / 2; sea.position.y = -.7; group.add(sea); C.sea = sea;
+    sea.rotation.x = -Math.PI / 2; sea.position.y = -.7; sea.userData.dynamic = true; group.add(sea); C.sea = sea;
   }
   // flat ground frame around (not under) the terrain grid, so it never pokes through dips
   const farM = new THREE.MeshStandardMaterial({ color: new THREE.Color(TH.terrain.cols.a).lerp(new THREE.Color(TH.terrain.cols.b), .5), roughness: 1 });
@@ -74,6 +75,7 @@ export function buildCourse(idx) {
   buildScenery(C, props, rng);
 
   C.trimesh = mergeTrimesh([terrain.trimesh, ...road.solids.map(g => ({ v: g.attributes.position.array, i: g.index.array }))]);
+  if (!DBG.noBatch) C.batching = mergeStatic(group, [group, props]);   // same-material static meshes → one draw call per area (__lg.DBG.noBatch: off, for A/B checks)
   setSnow(!!TH.snow); setRain(!!TH.rain); setNight(!!TH.night);
 }
 

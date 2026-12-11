@@ -41,6 +41,9 @@
 // buildRoad(data, api)              road surface meshes (api: see world/road.js)
 // buildRoadside(data, api)          signs and props beside the road (api: see world/roadside.js)
 //                                   api.keepOut(x, z, r) keeps scenery (trees, buildings) out of that circle
+// After building, static meshes sharing a material are merged (render/mergeStatic.js). Anything fx moves or
+// shows/hides needs userData.dynamic on its group; materials fx recolours need material.userData.live, and
+// ones it fades need material.userData.noMerge.
 //
 // UI
 // tag(raw)                          contract card tag text, or null

@@ -87,7 +87,7 @@ function board(group, s, o) {
     for (let i = 0; i < 9; i++) { c.beginPath(); c.arc(40 + i * 22, h / 2, 7, 0, 7); c.fill(); }
     c.beginPath(); c.moveTo(20, h / 2); c.lineTo(70, h / 2 - 40); c.lineTo(70, h / 2 + 40); c.closePath(); c.fill();
   });
-  const m = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 2 }); boards.push(m);
+  const m = new THREE.MeshStandardMaterial({ map: tex, emissive: 0xffffff, emissiveMap: tex, emissiveIntensity: 2 }); m.userData.live = true; boards.push(m);
   const face = new THREE.Mesh(new THREE.PlaneGeometry(2, 1), m); face.position.set(0, 2.4, -.08); face.rotation.y = Math.PI;
   const back = new THREE.Mesh(new THREE.BoxGeometry(2.1, 1.1, .12), frame); back.position.y = 2.4;
   const mast = new THREE.Mesh(new THREE.BoxGeometry(.12, 1.8, .12), frame); mast.position.y = 1.2;

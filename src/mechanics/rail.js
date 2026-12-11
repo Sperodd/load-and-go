@@ -79,7 +79,8 @@ export default {
       buildTracks(group, c, dir);
       for (let o = -TRACK_HALF; o <= TRACK_HALF; o += 10) for (const t of TRACKS) { const p = frameAt(c + t).p.addScaledVector(dir, o); keepOut(p.x, p.z, 7); }
       const gear = [crossingGear(group, c - 1.4, -1), crossingGear(group, c + CROSS_LEN + 1.4, 1)];
-      crossings.push({ c, gear, train: buildTrain(group, c, dir), t0: null });
+      const train = buildTrain(group, c, dir); train.userData.dynamic = true;   // runs in fx (render/mergeStatic.js)
+      crossings.push({ c, gear, train, t0: null });
     }
   },
 
@@ -163,11 +164,11 @@ function crossingGear(group, s, side) {
   const lamps = [];
   for (const dx of [-.32, .32]) {
     const hood = box(.3, .3, .2, black); hood.position.set(dx, 2.8, 0); g.add(hood);
-    const m = new THREE.MeshStandardMaterial({ color: 0x441111, emissive: 0xff2010, emissiveIntensity: 0 }); lamps.push(m);
+    const m = new THREE.MeshStandardMaterial({ color: 0x441111, emissive: 0xff2010, emissiveIntensity: 0 }); m.userData.live = true; lamps.push(m);
     const l = new THREE.Mesh(new THREE.CircleGeometry(.12, 16), m); l.position.set(dx, 2.8, -.11); l.rotation.y = Math.PI; g.add(l);
   }
   // the arm pivots at the post; down it lies across the lane (local +x points at the road centre), up it stands on end
-  const arm = new THREE.Group(); arm.position.set(0, 1.1, 0);
+  const arm = new THREE.Group(); arm.position.set(0, 1.1, 0); arm.userData.dynamic = true;   // swings in fx (render/mergeStatic.js)
   const bar = new THREE.Mesh(new THREE.BoxGeometry(ROAD_R + .4, .1, .1), new THREE.MeshStandardMaterial({ map: getTex('stripes'), color: 0xff6060, roughness: .6 }));
   bar.position.x = (ROAD_R + .4) / 2; bar.castShadow = true; arm.add(bar); arm.rotation.z = ARM_UP; g.add(arm);
   placeOnRoad(g, s, side * (RS - .4), 0, side < 0 ? 0 : Math.PI); group.add(g);

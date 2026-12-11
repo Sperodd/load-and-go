@@ -68,7 +68,7 @@ export const getTex = k => {
 };
 /** Register more generators (see envTextures.js) without growing this file. */
 export function registerTex(gens) { Object.assign(TEXGEN, gens); }
-const isShared = t => Object.values(texCache).includes(t);
+export const isShared = t => Object.values(texCache).includes(t);
 
 export function mat(c, rough = .75, metal = 0, em = null) {
   const m = new THREE.MeshStandardMaterial({ color: c, roughness: rough, metalness: metal });

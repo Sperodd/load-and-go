@@ -140,6 +140,7 @@ export default {
           const lip = new THREE.Mesh(new THREE.BoxGeometry(RW, .034, .09), lipM); lip.position.set(0, -.012, e * (PLATE / 2 - .05)); pivot.add(lip);
           const rail = new THREE.Mesh(new THREE.BoxGeometry(.06, .034, PLATE - .03), lipM); rail.position.set(e * (RW / 2 - .03), -.012, 0); pivot.add(rail);
         }
+        pivot.userData.dynamic = true;   // rocks in fx: never baked into a static batch (render/mergeStatic.js)
         group.add(pivot); rockers.push({ r, pivot });
       }
     }

@@ -194,7 +194,7 @@ function placeOncoming(g, s) {
 
 /** Low-poly 15-ton dump truck: cab, grille, lights, a steel tipper body, three axles. Origin on the ground, +z forward. */
 function dumpTruck() {
-  const g = new THREE.Group(), wheels = [];
+  const g = new THREE.Group(), wheels = []; g.userData.dynamic = true;   // drives in fx (render/mergeStatic.js)
   const cabM = mat(0x2f62a8, .45, .25), white = mat(0xeef0f2, .5, .1), dark = mat(0x23262b, .6, .3), steel = mat(0x8c9096, .6, .55);
   const glass = mat(0x1d2630, .1, .8), tyre = mat(0x1a1a1c, .9), rim = mat(0xb9bec4, .4, .6);
   const lamps = new THREE.MeshStandardMaterial({ color: 0xfff4da, emissive: 0xfff0c8, emissiveIntensity: 1.2 });
