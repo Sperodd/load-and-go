@@ -42,7 +42,8 @@ const BOX = `
   <path d="M5 11 16 6.5 27 11 16 15.5Z" fill="${P.card}"/>
   <path d="M5 11 16 15.5V28L5 23.5Z" fill="${P.cardSide}"/>
   <path d="M27 11 16 15.5V28l11-4.5Z" fill="${P.cardDark}"/>
-  <path d="M10.5 8.8 21.5 13.2" stroke="${P.tape}" stroke-width="2.4"/>
+  <path d="M9.6 9.1 11.4 8.4 22.4 12.9 20.6 13.6Z" fill="${P.tape}" stroke="none"/>
+  <path d="M5 11 16 6.5 27 11 16 15.5Z"/>
   <path d="M7.5 17.5l4 1.6v2.6l-4-1.6z" fill="#fff" stroke-width="1"/>`;
 
 // ---------------------------------------------------------------- cargo items
@@ -54,14 +55,18 @@ export const CARGO = {
   dishes: `
     <ellipse cx="16" cy="24" rx="12" ry="3.5" fill="${P.white}"/>
     <path d="M5 12h22a11 9 0 0 1-22 0z" fill="#fbfaf6"/>
-    <path d="M6.4 16h19.2" stroke="#4d8fd1" stroke-width="2"/>
+    <path d="M5.6 15H26.4L25 17.2H7Z" fill="#4d8fd1" stroke="none"/>
+    <path d="M5 12h22a11 9 0 0 1-22 0z"/>
     <ellipse cx="16" cy="12" rx="11" ry="2.5" fill="#e8eef5"/>`,
 
   chair: `
-    <rect x="9" y="3" width="14" height="13" rx="2" fill="#c47a45"/>
-    <path d="M13 6v7M16 6v7M19 6v7" stroke="#8a4f26"/>
-    <path d="M9 20v9M23 20v9M12 20v6M20 20v6" stroke-width="2.2"/>
-    <path d="M6 16h20l-2 4H8z" fill="${P.woodLight}"/>`,
+    <path d="M10.5 21v5M21.5 21v5" stroke-width="2"/>
+    <path d="M8 21v8M24 21v8" stroke-width="2.4"/>
+    <path d="M8.5 17V5.5a3.5 3.5 0 0 1 3.5-3.5h8a3.5 3.5 0 0 1 3.5 3.5V17z" fill="#c47a45"/>
+    <rect x="11.5" y="5" width="9" height="8" rx="1.5" fill="${P.woodLight}" stroke-width="1.2"/>
+    <path d="M8.5 15.5h15l2.5 3.5H6z" fill="#e8a565"/>
+    <path d="M9.6 16.2h12.8l1.4 2H8.2z" fill="#f28b7a" stroke-width="1"/>
+    <rect x="6" y="19" width="20" height="2.6" rx=".8" fill="${P.woodDark}"/>`,
 
   'floor-lamp': `
     <circle cx="16" cy="9" r="8.5" fill="#fff3b0" stroke="none"/>
@@ -84,7 +89,8 @@ export const CARGO = {
 
   mattress: `
     <rect x="3" y="11" width="26" height="12" rx="3" fill="#d6e8fb"/>
-    <path d="M3.5 15.5h25" stroke="#8fb6e3"/>
+    <path d="M3 15.5h26" stroke="#8fb6e3" stroke-linecap="butt"/>
+    <rect x="3" y="11" width="26" height="12" rx="3"/>
     <g fill="#7ea8d8" stroke="none"><circle cx="9" cy="19.3" r="1"/><circle cx="16" cy="19.3" r="1"/><circle cx="23" cy="19.3" r="1"/></g>
     <path d="M6 23v2.5M26 23v2.5" stroke-width="2"/>`,
 
@@ -185,8 +191,9 @@ export const CARGO = {
 
   'glass-pane': `
     <path d="M7 3 25 6v23L7 26z" fill="${P.glass}"/>
-    <path d="M25 6v23" stroke="#4a9fc4" stroke-width="2.6"/>
-    <path d="M10 10.5l4.5-4M10 16l9-8M15 22.5l6.5-5.5" stroke="${P.shine}" stroke-width="1.6"/>`,
+    <path d="M22.5 5.6 25 6v23l-2.5-.4z" fill="#4a9fc4" stroke="none"/>
+    <path d="M10.5 10.5l3.5-3.2M10.5 15.5l8-7M15 22l5.5-4.7" stroke="${P.shine}" stroke-width="1.6"/>
+    <path d="M7 3 25 6v23L7 26z"/>`,
 
   'pipe-bundle': `
     <g fill="${P.metal}"><circle cx="16" cy="11" r="5.4"/><circle cx="10.4" cy="20.6" r="5.4"/><circle cx="21.6" cy="20.6" r="5.4"/></g>
@@ -216,9 +223,10 @@ export const CARGO = {
 
   'water-tank': `
     <path d="M8 20v9M24 20v9M8 25.5h16" stroke-width="2"/>
-    <rect x="5" y="4" width="22" height="16" rx="5" fill="#46a6e8"/>
-    <path d="M5.6 9.5h20.8M5.6 15h20.8" stroke="#2f86c9" stroke-width="1.2"/>
     <rect x="13" y="2" width="6" height="3" rx="1" fill="#2f86c9"/>
+    <rect x="5" y="4" width="22" height="16" rx="5" fill="#46a6e8"/>
+    <path d="M5 9.5h22M5 14.5h22" stroke="#2f86c9" stroke-width="1.2" stroke-linecap="butt"/>
+    <rect x="5" y="4" width="22" height="16" rx="5"/>
     <path d="M9 6.5c1-.8 2-1 3-1" stroke="#bfe6ff" stroke-width="1.4"/>`,
 
   'fish-tank': `
@@ -241,7 +249,8 @@ export const CARGO = {
 
   watermelon: `
     <ellipse cx="16" cy="17" rx="13" ry="11" fill="#5cb85c"/>
-    <path d="M9.5 7.5c-3 5-3 14 0 19M16 6c-2 6-2 16 0 22M22.5 7.5c3 5 3 14 0 19" stroke="#2f7a3a" stroke-width="1.8"/>
+    <path d="M10.2 9.2c-2.6 4.5-2.6 11.3 0 15.6M16 7.8c-1.8 5.5-1.8 13 0 18.4M21.8 9.2c2.6 4.5 2.6 11.3 0 15.6" stroke="#2f7a3a" stroke-width="1.8"/>
+    <ellipse cx="16" cy="17" rx="13" ry="11"/>
     <path d="M16 6c0-1.5 1-2.8 2.5-3.3" stroke="#6b4a2a"/>
     <path d="M7 13c.5-2 1.5-3.5 3-4.5" stroke="#c8f0c0" stroke-width="1.5"/>`,
 
@@ -275,7 +284,7 @@ export const CARGO = {
     <path d="M3 23a4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0v5H3z" fill="#5b6a86"/>
     <path d="M3 16a4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0v5H3z" fill="#6c7c9a"/>
     <path d="M3 9a4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0v5H3z" fill="#7d8eae"/>
-    <path d="M16 4v25" stroke="#d9a441" stroke-width="2"/>`,
+    <path d="M16 6.2v21.3" stroke="#d9a441" stroke-width="2" stroke-linecap="butt"/>`,
 
   'vending-machine': `
     <rect x="6" y="2.5" width="20" height="27" rx="2" fill="${P.red}"/>
@@ -312,9 +321,11 @@ export const CARGO = {
   'wedding-cake': `
     <path d="M2.5 28.5h27" stroke-width="2"/>
     <rect x="4" y="20" width="24" height="8" rx="1.5" fill="#fffaf2"/>
-    <path d="M4.6 22.6c2 1.5 3.6 1.5 5.4 0s3.6-1.5 5.4 0 3.6 1.5 5.4 0 3.6-1.5 5.4 0" stroke="#f48fb1" stroke-width="1.6"/>
+    <path d="M5.6 22.6c1.9 1.4 3.4 1.4 5.2 0s3.4-1.4 5.2 0 3.4 1.4 5.2 0 3.4-1.4 5.2 0" stroke="#f48fb1" stroke-width="1.6"/>
+    <rect x="4" y="20" width="24" height="8" rx="1.5"/>
     <rect x="7.5" y="13.5" width="17" height="6.5" rx="1.5" fill="#fffaf2"/>
-    <path d="M8 15.8c1.9 1.4 3.4 1.4 5.2 0s3.4-1.4 5.2 0 3.4 1.4 5.2 0" stroke="#f48fb1" stroke-width="1.6"/>
+    <path d="M9 15.8c1.7 1.3 3.1 1.3 4.7 0s3.1-1.3 4.6 0 3.1 1.3 4.7 0" stroke="#f48fb1" stroke-width="1.6"/>
+    <rect x="7.5" y="13.5" width="17" height="6.5" rx="1.5"/>
     <rect x="11" y="8.5" width="10" height="5" rx="1.5" fill="#fffaf2"/>
     <path d="M16 7.6c-1.5-1.2-3-2.2-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.4-1.5 2.4-3 3.6z" fill="${P.red}"/>`,
 };
