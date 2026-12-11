@@ -10,6 +10,7 @@ import { icon } from './icons.js';
 import { IS_TOUCH } from '../systems/graphics.js';
 import { openEquipTutorial } from './tutorial.js';
 import { tool, offered, stockLeft, usedCount, equipCost, EQUIP_BY_ID } from '../equipment/index.js';
+import { art } from './art.js';
 
 /** @param onSelect (type|null) => void · @param onEquip (toolId|null) => void */
 export function renderInv(onSelect, onEquip) {
@@ -24,14 +25,14 @@ export function renderInv(onSelect, onEquip) {
     const reqLeft = left.filter(i => i.required).length;
     const r = document.createElement('div'); r.className = 'row' + (ghost.type === t ? ' sel' : '') + (left.length ? '' : ' done');
     r.title = `${d.name} · ${d.mass}kg · ${d.str < 160 ? '매우 약함' : d.str < 400 ? '약함' : d.str < 1000 ? '보통' : '튼튼'}${d.traits.length ? ' · ' + d.traits.map(t => t.text).join(' · ') : ''}`;
-    r.innerHTML = `<div class="em">${icon(d.icon)}</div><div class="nm"><b>${d.name}</b>${meta(left.length, all.length, d, reqLeft)}<small>${d.mass}kg · ${fragTxt(d.str)} · 운송료 ${fmt(d.fee)}</small>${d.traits.length ? `<div class="traits">${d.traits.map(traitHtml).join(' · ')}</div>` : ""}${reqLeft ? `<div class="req">${icon('star', { fill: true })} 필수 ${reqLeft}개 남음</div>` : ''}</div><div class="cnt">${left.length}<small style="opacity:.6">/${all.length}</small></div>`;
+    r.innerHTML = `<div class="em">${art(d.art)}</div><div class="nm"><b>${d.name}</b>${meta(left.length, all.length, d, reqLeft)}<small>${d.mass}kg · ${fragTxt(d.str)} · 운송료 ${fmt(d.fee)}</small>${d.traits.length ? `<div class="traits">${d.traits.map(traitHtml).join(' · ')}</div>` : ""}${reqLeft ? `<div class="req">${icon('star', { fill: true })} 필수 ${reqLeft}개 남음</div>` : ''}</div><div class="cnt">${left.length}<small style="opacity:.6">/${all.length}</small></div>`;
     r.onclick = () => { if (left.length) onSelect(ghost.type === t ? null : t); };
     el.appendChild(r);
   }
   renderEquip(onEquip);
 }
 
-const traitHtml = t => `${icon(t.icon)} ${t.text}`;
+const traitHtml = t => `${art(t.art)} ${t.text}`;
 
 /** The compact second line of a tile on touch screens: count · fragility dot · weight · ⚠ traits · ★ required left. */
 const FRAG_COL = s => s < 160 ? '#ff6b6b' : s < 400 ? '#ffb44d' : s < 1000 ? '#cfd6e6' : '#3ccf7a';
@@ -48,7 +49,7 @@ function renderEquip(onEquip) {
   for (const [e, n] of off) {
     const left = stockLeft(e.id), r = document.createElement('div');
     r.className = 'row' + (tool.id === e.id ? ' sel' : '') + (left ? '' : ' done');
-    r.innerHTML = `<div class="em">${icon(e.icon)}</div><div class="nm"><b>${e.name}</b>${IS_TOUCH ? meta(left, n).replace('</span>', `</span>&nbsp;${fmt(e.cost)}`) : ''}<small>개당 ${fmt(e.cost)}</small></div><div class="cnt">${left}<small style="opacity:.6">/${n}</small></div>`;
+    r.innerHTML = `<div class="em">${art(e.art)}</div><div class="nm"><b>${e.name}</b>${IS_TOUCH ? meta(left, n).replace('</span>', `</span>&nbsp;${fmt(e.cost)}`) : ''}<small>개당 ${fmt(e.cost)}</small></div><div class="cnt">${left}<small style="opacity:.6">/${n}</small></div>`;
     r.onclick = () => { if (left || tool.id === e.id) onEquip(tool.id === e.id ? null : e.id); };
     el.appendChild(r);
   }
@@ -72,10 +73,10 @@ export function renderGhostInfo() {
   const el = $('#ghostInfo');
   if (tool.id) {
     const e = EQUIP_BY_ID[tool.id]; el.classList.remove('hide');
-    el.innerHTML = `<b>${icon(e.icon)} ${e.name}</b><br>${e.help}<br><small>개당 ${fmt(e.cost)} · 남은 수 ${stockLeft(e.id)}</small>`;
+    el.innerHTML = `<b>${art(e.art)} ${e.name}</b><br>${e.help}<br><small>개당 ${fmt(e.cost)} · 남은 수 ${stockLeft(e.id)}</small>`;
     return;
   }
   if (!ghost.type) { el.classList.add('hide'); return; }
   const d = ITEMS[ghost.type]; el.classList.remove('hide');
-  el.innerHTML = `<b>${icon(d.icon)} ${d.name}</b><br>${d.size.x.toFixed(2)}×${d.size.y.toFixed(2)}×${d.size.z.toFixed(2)}m<br>${d.mass}kg · ${fragTxt(d.str)}<br>물건 가치 ${fmt(d.value)}${IS_TOUCH ? '<br>운송료 ' + fmt(d.fee) : ''}${d.traits.length ? '<br>' + d.traits.map(traitHtml).join('<br>') : ""}`;
+  el.innerHTML = `<b>${art(d.art)} ${d.name}</b><br>${d.size.x.toFixed(2)}×${d.size.y.toFixed(2)}×${d.size.z.toFixed(2)}m<br>${d.mass}kg · ${fragTxt(d.str)}<br>물건 가치 ${fmt(d.value)}${IS_TOUCH ? '<br>운송료 ' + fmt(d.fee) : ''}${d.traits.length ? '<br>' + d.traits.map(traitHtml).join('<br>') : ""}`;
 }

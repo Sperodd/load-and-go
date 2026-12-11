@@ -1,0 +1,424 @@
+// Colour illustrations: cargo items, loading equipment and item traits.
+//
+// These are the small full-colour pictures the player sees next to cargo names
+// (loading list, info box, cargo panel while driving, result table, toasts),
+// equipment names and the item trait lines. The thin outline icons used for
+// buttons and HUD are a different set: see icons.js.
+//
+// HOW TO EDIT
+//   * Every picture is plain SVG markup in a 32×32 box, listed under its name
+//     in CARGO, EQUIPMENT or TRAITS below. Change a colour (fill="#…"), move a
+//     shape or replace the whole string; nothing else needs to change.
+//   * Outline colour and width are shared by every picture: INK and LINE.
+//     A shape can still override them with its own stroke / stroke-width.
+//   * Colours used by several pictures live in P (palette) so they stay alike.
+//   * Data files point at a picture by name: items use `art: 'fridge'`,
+//     equipment `art: 'strap'`, traits (data/items.js traitsOf) `'trait-…'`.
+//   * To add one: add an entry here, then give the item/equipment its name.
+//   * Open tools/art-preview.html (with the dev server running) to see every
+//     picture at large and in-game sizes on the game's dark panel colour.
+//
+// Style rules: flat colours, no gradients, rounded joins, one outline colour;
+// keep shapes chunky so they still read at 16–24 px.
+
+/** Outline colour and width shared by every picture. */
+export const INK = '#3b2f2f';
+export const LINE = 1.6;
+
+/** Material colours that several pictures share. */
+const P = {
+  card: '#efc48c', cardSide: '#e0a565', cardDark: '#c98a4b', tape: '#fff3d0',
+  wood: '#d08b52', woodLight: '#dd935a', woodDark: '#b06e3c', woodDeep: '#8e5530',
+  metal: '#a7b1bc', metalLight: '#c9d3dd', metalDark: '#8d99a6', steel: '#68718a',
+  glass: '#bfe9f7', water: '#4fa3e3', waterLight: '#7fcdef',
+  white: '#f5f2ea', red: '#e5533d', yellow: '#ffcf4d', green: '#6cc26a', blue: '#3d8fe0',
+  led: '#5ee08a', shine: '#ffffff', motion: '#7b8794',
+};
+
+/** Draws `body` shrunk around the middle, keeping the outline width the same. */
+const scaled = (k, body) => `<g transform="translate(16 18) scale(${k}) translate(-16 -18)" stroke-width="${(LINE / k).toFixed(2)}">${body}</g>`;
+
+const BOX = `
+  <path d="M5 11 16 6.5 27 11 16 15.5Z" fill="${P.card}"/>
+  <path d="M5 11 16 15.5V28L5 23.5Z" fill="${P.cardSide}"/>
+  <path d="M27 11 16 15.5V28l11-4.5Z" fill="${P.cardDark}"/>
+  <path d="M10.5 8.8 21.5 13.2" stroke="${P.tape}" stroke-width="2.4"/>
+  <path d="M7.5 17.5l4 1.6v2.6l-4-1.6z" fill="#fff" stroke-width="1"/>`;
+
+// ---------------------------------------------------------------- cargo items
+export const CARGO = {
+  'box-small': scaled(.7, BOX),
+  'box-medium': scaled(.85, BOX),
+  'box-large': BOX,
+
+  dishes: `
+    <ellipse cx="16" cy="24" rx="12" ry="3.5" fill="${P.white}"/>
+    <path d="M5 12h22a11 9 0 0 1-22 0z" fill="#fbfaf6"/>
+    <path d="M6.4 16h19.2" stroke="#4d8fd1" stroke-width="2"/>
+    <ellipse cx="16" cy="12" rx="11" ry="2.5" fill="#e8eef5"/>`,
+
+  chair: `
+    <rect x="9" y="3" width="14" height="13" rx="2" fill="#c47a45"/>
+    <path d="M13 6v7M16 6v7M19 6v7" stroke="#8a4f26"/>
+    <path d="M9 20v9M23 20v9M12 20v6M20 20v6" stroke-width="2.2"/>
+    <path d="M6 16h20l-2 4H8z" fill="${P.woodLight}"/>`,
+
+  'floor-lamp': `
+    <circle cx="16" cy="9" r="8.5" fill="#fff3b0" stroke="none"/>
+    <path d="M16 13v14" stroke-width="2"/>
+    <ellipse cx="16" cy="28" rx="6" ry="1.8" fill="${P.motion}"/>
+    <path d="M10 13 12.5 4h7L22 13z" fill="${P.yellow}"/>`,
+
+  tv: `
+    <path d="M12 23l-2 5h12l-2-5" fill="#6b7482"/>
+    <rect x="3" y="6" width="26" height="17" rx="2.5" fill="#3d4452"/>
+    <rect x="5.5" y="8.5" width="21" height="12" rx="1" fill="${P.water}"/>
+    <path d="M8.5 12.5l3-2.5M8.5 16.5l6.5-5.5" stroke="#c9e8ff" stroke-width="1.4"/>`,
+
+  'potted-plant': `
+    <path d="M16 18C10 18 6 14 6 8c5 0 10 3 10 10z" fill="${P.green}"/>
+    <path d="M16 18c0-7 4-12 10-12 0 7-4 12-10 12z" fill="#4fae55"/>
+    <path d="M16 18c-2-5-1-10 2-14 3 4 2 10-2 14z" fill="#8fda7f"/>
+    <path d="M8.5 19h15l-2 9h-11z" fill="#e07b4f"/>
+    <rect x="7" y="16.5" width="18" height="3.5" rx="1" fill="#ef9468"/>`,
+
+  mattress: `
+    <rect x="3" y="11" width="26" height="12" rx="3" fill="#d6e8fb"/>
+    <path d="M3.5 15.5h25" stroke="#8fb6e3"/>
+    <g fill="#7ea8d8" stroke="none"><circle cx="9" cy="19.3" r="1"/><circle cx="16" cy="19.3" r="1"/><circle cx="23" cy="19.3" r="1"/></g>
+    <path d="M6 23v2.5M26 23v2.5" stroke-width="2"/>`,
+
+  sofa: `
+    <rect x="5" y="8" width="22" height="9" rx="3" fill="#e76f5f"/>
+    <path d="M12.3 9.5v6M19.7 9.5v6" stroke-width="1.2"/>
+    <path d="M6 24v3M26 24v3" stroke-width="2"/>
+    <rect x="4" y="16" width="24" height="6" rx="2" fill="#f28b7a"/>
+    <path d="M12 17v4M20 17v4" stroke-width="1.2"/>
+    <rect x="2" y="12" width="5" height="12" rx="2.5" fill="#d95c4c"/>
+    <rect x="25" y="12" width="5" height="12" rx="2.5" fill="#d95c4c"/>`,
+
+  fridge: `
+    <rect x="8" y="2.5" width="16" height="27" rx="2.5" fill="#eef3f8"/>
+    <path d="M8 12h16"/>
+    <path d="M11.5 6v3M11.5 15v5" stroke-width="2"/>
+    <rect x="18" y="16" width="3.5" height="3.5" rx=".6" fill="#ff8a65" stroke-width="1"/>
+    <circle cx="19.5" cy="6.5" r="1.6" fill="${P.green}" stroke-width="1"/>`,
+
+  'dining-table': `
+    <circle cx="14.5" cy="7.5" r="2.2" fill="${P.red}"/>
+    <circle cx="18" cy="8" r="1.9" fill="#8bcf5a"/>
+    <path d="M11.5 10a4.5 3 0 0 0 9 0z" fill="#f4c542"/>
+    <rect x="4.5" y="13" width="3" height="15" rx="1" fill="${P.woodDark}"/>
+    <rect x="24.5" y="13" width="3" height="15" rx="1" fill="${P.woodDark}"/>
+    <rect x="2" y="10" width="28" height="4" rx="1.5" fill="${P.wood}"/>`,
+
+  wardrobe: `
+    <rect x="6" y="3" width="20" height="24.5" rx="1.5" fill="#a8683a"/>
+    <rect x="8" y="5.5" width="6.5" height="20" rx=".8" fill="#c27f4a" stroke-width="1.2"/>
+    <rect x="17.5" y="5.5" width="6.5" height="20" rx=".8" fill="#c27f4a" stroke-width="1.2"/>
+    <circle cx="13" cy="15.5" r="1" fill="#ffd166" stroke-width="1"/>
+    <circle cx="19" cy="15.5" r="1" fill="#ffd166" stroke-width="1"/>
+    <rect x="5" y="2" width="22" height="2.8" rx="1" fill="${P.woodDeep}"/>
+    <path d="M8.5 27.5v2M23.5 27.5v2" stroke-width="2"/>`,
+
+  washer: `
+    <rect x="5" y="3" width="22" height="26" rx="3" fill="#f3f6f9"/>
+    <path d="M5 9h22"/>
+    <circle cx="9" cy="6" r="1.2" fill="#ff8a65" stroke-width="1"/>
+    <rect x="17" y="5" width="7" height="2" rx="1" fill="${P.green}" stroke-width="1"/>
+    <circle cx="16" cy="19" r="7" fill="#b9c4cf"/>
+    <circle cx="16" cy="19" r="5" fill="#7cc4f0"/>
+    <path d="M12.3 19.8c1.2 1 2.5 1 3.7 0s2.5-1 3.7 0" stroke="${P.shine}" stroke-width="1.3"/>`,
+
+  bookshelf: `
+    <rect x="5" y="3" width="22" height="26" rx="1.5" fill="#9c5f33"/>
+    <rect x="7" y="5" width="18" height="10" fill="#6e3f20"/>
+    <rect x="7" y="17" width="18" height="10" fill="#6e3f20"/>
+    <g stroke-width="1">
+      <rect x="8" y="7" width="3" height="8" fill="#e85d5d"/>
+      <rect x="11" y="6" width="2.5" height="9" fill="#4f9be0"/>
+      <rect x="13.5" y="8" width="3" height="7" fill="#f2c14e"/>
+      <rect x="17.5" y="6" width="2.5" height="9" fill="${P.green}"/>
+      <rect x="8" y="18" width="3" height="9" fill="#a675d6"/>
+      <rect x="11" y="20" width="3" height="7" fill="#f2994a"/>
+      <rect x="14" y="18" width="2.5" height="9" fill="#4fc1c1"/>
+      <rect x="19" y="19" width="3" height="8" fill="#e85d8f"/>
+    </g>`,
+
+  mirror: `
+    <path d="M10 29l3-7M22 29l-3-7" stroke-width="2"/>
+    <ellipse cx="16" cy="12.5" rx="8" ry="10.5" fill="#e8b84a"/>
+    <ellipse cx="16" cy="12.5" rx="5.8" ry="8.3" fill="${P.glass}" stroke-width="1.2"/>
+    <path d="M13 9.5l3-3M13 13.5l5.5-5.5" stroke="${P.shine}" stroke-width="1.6"/>`,
+
+  piano: `
+    <rect x="4" y="5" width="24" height="23" rx="1.5" fill="#4a3428"/>
+    <rect x="3" y="3.5" width="26" height="3" rx="1" fill="#5e4334"/>
+    <rect x="12" y="8.5" width="8" height="5" rx=".5" fill="#fffbe8" stroke-width="1"/>
+    <rect x="3" y="15" width="26" height="5" fill="#f7f4ee"/>
+    <g fill="#2a2a2a" stroke="none">
+      <rect x="6.5" y="15.5" width="1.7" height="2.8"/><rect x="9.6" y="15.5" width="1.7" height="2.8"/>
+      <rect x="14.6" y="15.5" width="1.7" height="2.8"/><rect x="17.7" y="15.5" width="1.7" height="2.8"/>
+      <rect x="20.8" y="15.5" width="1.7" height="2.8"/><rect x="25.6" y="15.5" width="1.7" height="2.8"/>
+    </g>
+    <path d="M14 25.5h1.5M17 25.5h1.5" stroke="#f2c14e" stroke-width="1.8"/>`,
+
+  'server-rack': `
+    <rect x="7" y="2.5" width="18" height="27" rx="2" fill="${P.steel}"/>
+    <g stroke-width="1" fill="#808aa2">
+      <rect x="9" y="5" width="14" height="5" rx=".6"/><rect x="9" y="11.5" width="14" height="5" rx=".6"/><rect x="9" y="18" width="14" height="5" rx=".6"/>
+    </g>
+    <g stroke="none">
+      <circle cx="11.2" cy="7.5" r="1" fill="${P.led}"/><circle cx="11.2" cy="14" r="1" fill="${P.led}"/><circle cx="11.2" cy="20.5" r="1" fill="${P.yellow}"/>
+      <circle cx="13.8" cy="7.5" r="1" fill="#49b6ff"/><circle cx="13.8" cy="14" r="1" fill="#49b6ff"/><circle cx="13.8" cy="20.5" r="1" fill="#49b6ff"/>
+    </g>
+    <path d="M16.5 7.5h4.5M16.5 14h4.5M16.5 20.5h4.5M10 25.5h12" stroke="#a7b0c3" stroke-width="1"/>`,
+
+  copier: `
+    <path d="M10.5 9V3h9l2 2v4" fill="#fff"/>
+    <path d="M13 5.5h5M13 7.5h5" stroke-width="1"/>
+    <path d="M5 12l2-3.5h18l2 3.5z" fill="#d3dae3"/>
+    <rect x="4" y="12" width="24" height="16" rx="2" fill="#e9edf2"/>
+    <rect x="7" y="14.5" width="7" height="3" rx=".6" fill="${P.green}" stroke-width="1"/>
+    <circle cx="23" cy="16" r="1.1" fill="#ff8a65" stroke-width="1"/>
+    <path d="M7 21h18M7 25h18" stroke-width="1.2"/>`,
+
+  'glass-pane': `
+    <path d="M7 3 25 6v23L7 26z" fill="${P.glass}"/>
+    <path d="M25 6v23" stroke="#4a9fc4" stroke-width="2.6"/>
+    <path d="M10 10.5l4.5-4M10 16l9-8M15 22.5l6.5-5.5" stroke="${P.shine}" stroke-width="1.6"/>`,
+
+  'pipe-bundle': `
+    <g fill="${P.metal}"><circle cx="16" cy="11" r="5.4"/><circle cx="10.4" cy="20.6" r="5.4"/><circle cx="21.6" cy="20.6" r="5.4"/></g>
+    <g fill="#59626e"><circle cx="16" cy="11" r="2.6"/><circle cx="10.4" cy="20.6" r="2.6"/><circle cx="21.6" cy="20.6" r="2.6"/></g>
+    <circle cx="16" cy="17" r="12.6" stroke="${P.red}" stroke-width="2.2"/>`,
+
+  'gas-cylinder': `
+    <path d="M9 27V12a7 7 0 0 1 14 0v15z" fill="${P.metalLight}"/>
+    <path d="M9 18h14v3.2H9z" fill="${P.yellow}"/>
+    <rect x="8" y="25" width="16" height="4" rx="1" fill="${P.metalDark}"/>
+    <rect x="14.5" y="4.5" width="3" height="2.5" fill="${P.metalDark}"/>
+    <rect x="12.5" y="2" width="7" height="3" rx="1" fill="${P.red}"/>
+    <path d="M12 10c.5-1.5 1.5-2.5 3-3" stroke="${P.shine}" stroke-width="1.4"/>`,
+
+  'tire-stack': `
+    <g fill="#3d3f47"><rect x="5" y="20" width="22" height="7.5" rx="3.5"/><rect x="5" y="13" width="22" height="7.5" rx="3.5"/><rect x="5" y="6" width="22" height="7.5" rx="3.5"/></g>
+    <path d="M10 15v3.5M16 15v3.5M22 15v3.5M10 22v3.5M16 22v3.5M22 22v3.5" stroke="${P.motion}" stroke-width="1.2"/>
+    <ellipse cx="16" cy="7" rx="11" ry="3.2" fill="#5a5d66"/>
+    <ellipse cx="16" cy="7" rx="5" ry="1.5" fill="#22242a"/>`,
+
+  'oil-drum': `
+    <path d="M7 6v20a9 3 0 0 0 18 0V6" fill="#2f74c9"/>
+    <path d="M7 12.5a9 3 0 0 0 18 0M7 19.5a9 3 0 0 0 18 0"/>
+    <path d="M16 15.8c-1.4 1.9-2.2 3-2.2 3.9a2.2 2.2 0 0 0 4.4 0c0-.9-.8-2-2.2-3.9z" fill="#ffd34d" stroke-width="1"/>
+    <ellipse cx="16" cy="6" rx="9" ry="3" fill="#5a98e0"/>
+    <circle cx="20" cy="5.8" r="1.1" fill="#2a2a2a" stroke="none"/>`,
+
+  'water-tank': `
+    <path d="M8 20v9M24 20v9M8 25.5h16" stroke-width="2"/>
+    <rect x="5" y="4" width="22" height="16" rx="5" fill="#46a6e8"/>
+    <path d="M5.6 9.5h20.8M5.6 15h20.8" stroke="#2f86c9" stroke-width="1.2"/>
+    <rect x="13" y="2" width="6" height="3" rx="1" fill="#2f86c9"/>
+    <path d="M9 6.5c1-.8 2-1 3-1" stroke="#bfe6ff" stroke-width="1.4"/>`,
+
+  'fish-tank': `
+    <rect x="3" y="7" width="26" height="19" rx="1.5" fill="#d7f1fb"/>
+    <path d="M3.8 11.5h24.4V25.3H3.8z" fill="${P.waterLight}" stroke="none"/>
+    <path d="M7 25c-1.5-3 1.5-5 0-9.5" stroke="#3daa5c" stroke-width="1.8"/>
+    <path d="M11 18c2.5-3 7-3 9 0-2 3-6.5 3-9 0z" fill="#ff8c42"/>
+    <path d="M20 18l3.5-2.5v5z" fill="#ff8c42"/>
+    <circle cx="13.2" cy="17.4" r=".6" fill="#2a2a2a" stroke="none"/>
+    <g fill="#fff" stroke-width=".8"><circle cx="24" cy="13.8" r="1"/><circle cx="25.5" cy="11" r=".7"/></g>
+    <rect x="2.5" y="5.5" width="27" height="2.5" rx="1" fill="#4a5568"/>
+    <rect x="2.5" y="25.5" width="27" height="2.5" rx="1" fill="#4a5568"/>`,
+
+  'egg-carton': `
+    <ellipse cx="9" cy="14" rx="3.6" ry="4.6" fill="#fff6e4"/>
+    <ellipse cx="23" cy="14" rx="3.6" ry="4.6" fill="#fff6e4"/>
+    <ellipse cx="16" cy="13" rx="3.6" ry="4.6" fill="#f2d1a8"/>
+    <path d="M3 17h26l-2 9H5z" fill="#d9b382"/>
+    <path d="M12.5 17v9M19.5 17v9" stroke-width="1.2"/>`,
+
+  watermelon: `
+    <ellipse cx="16" cy="17" rx="13" ry="11" fill="#5cb85c"/>
+    <path d="M9.5 7.5c-3 5-3 14 0 19M16 6c-2 6-2 16 0 22M22.5 7.5c3 5 3 14 0 19" stroke="#2f7a3a" stroke-width="1.8"/>
+    <path d="M16 6c0-1.5 1-2.8 2.5-3.3" stroke="#6b4a2a"/>
+    <path d="M7 13c.5-2 1.5-3.5 3-4.5" stroke="#c8f0c0" stroke-width="1.5"/>`,
+
+  'rice-sack': `
+    <path d="M9 9c-3 4-4 10-3 16a3 3 0 0 0 3 3h14a3 3 0 0 0 3-3c1-6 0-12-3-16z" fill="#f1e4c3"/>
+    <path d="M11 9 9.5 4l3 2L16 3l3.5 3 3-2L21 9z" fill="#e6d4a8"/>
+    <path d="M10 9.2h12" stroke="#c0392b" stroke-width="2.4"/>
+    <path d="M16 25v-9" stroke="#7a9a3a"/>
+    <g fill="#e3b13c" stroke-width="1">
+      <ellipse cx="14" cy="17" rx="1.2" ry="1.8" transform="rotate(-30 14 17)"/><ellipse cx="18" cy="17" rx="1.2" ry="1.8" transform="rotate(30 18 17)"/>
+      <ellipse cx="14" cy="20.5" rx="1.2" ry="1.8" transform="rotate(-30 14 20.5)"/><ellipse cx="18" cy="20.5" rx="1.2" ry="1.8" transform="rotate(30 18 20.5)"/>
+    </g>`,
+
+  onggi: `
+    <path d="M10 8C4 11 4 23 9 28h14c5-5 5-17-1-20z" fill="#8a4b2a"/>
+    <path d="M10.5 14c-.8 3-.6 6 .6 9" stroke="#c98a5e" stroke-width="1.8"/>
+    <rect x="9.5" y="6.5" width="13" height="2.5" rx="1" fill="#7a4022"/>
+    <path d="M10 6.5a6 3 0 0 1 12 0z" fill="#6e3a20"/>
+    <circle cx="16" cy="3.2" r="1.1" fill="#6e3a20"/>`,
+
+  'stone-lantern': `
+    <rect x="9" y="26" width="14" height="3" rx="1" fill="#9aa1a8"/>
+    <rect x="13" y="18" width="6" height="8" fill="#b4bac0"/>
+    <rect x="9" y="16" width="14" height="3" rx="1" fill="#a3aab1"/>
+    <rect x="10.5" y="10" width="11" height="6.5" fill="#b4bac0"/>
+    <rect x="13.5" y="11.5" width="5" height="3.5" fill="#ffd34d" stroke-width="1"/>
+    <path d="M6 10.5 16 4l10 6.5z" fill="${P.metalDark}"/>
+    <circle cx="16" cy="3.2" r="1.4" fill="${P.metalDark}"/>`,
+
+  'roof-tiles': `
+    <path d="M3 23a4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0v5H3z" fill="#5b6a86"/>
+    <path d="M3 16a4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0v5H3z" fill="#6c7c9a"/>
+    <path d="M3 9a4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0 4.33 4.33 0 0 1 8.67 0v5H3z" fill="#7d8eae"/>
+    <path d="M16 4v25" stroke="#d9a441" stroke-width="2"/>`,
+
+  'vending-machine': `
+    <rect x="6" y="2.5" width="20" height="27" rx="2" fill="${P.red}"/>
+    <rect x="8.5" y="5" width="11" height="15" rx="1" fill="#dff3fb" stroke-width="1.2"/>
+    <g stroke-width="1">
+      <rect x="9.5" y="6.5" width="2.6" height="4.5" fill="#4f9be0"/><rect x="12.7" y="6.5" width="2.6" height="4.5" fill="${P.green}"/><rect x="15.9" y="6.5" width="2.6" height="4.5" fill="#f2c14e"/>
+      <rect x="9.5" y="13" width="2.6" height="4.5" fill="#f28b7a"/><rect x="12.7" y="13" width="2.6" height="4.5" fill="#a675d6"/><rect x="15.9" y="13" width="2.6" height="4.5" fill="#4fc1c1"/>
+      <rect x="21" y="6" width="3" height="5" rx=".6" fill="#ffd34d"/>
+    </g>
+    <rect x="9" y="22.5" width="10" height="3.5" rx="1" fill="${INK}"/>
+    <g fill="#fff" stroke="none"><circle cx="22.5" cy="14" r=".9"/><circle cx="22.5" cy="17" r=".9"/></g>`,
+
+  skis: `
+    <g transform="rotate(18 16 16)">
+      <rect x="9.5" y="2.5" width="4.5" height="27" rx="2.25" fill="${P.red}"/>
+      <rect x="17" y="2.5" width="4.5" height="27" rx="2.25" fill="${P.blue}"/>
+      <rect x="9" y="15" width="5.5" height="3.5" rx=".8" fill="#3b3f4a"/>
+      <rect x="16.5" y="15" width="5.5" height="3.5" rx=".8" fill="#3b3f4a"/>
+      <path d="M11.75 5v6M19.25 5v6" stroke="#fff" stroke-width="1.2"/>
+    </g>`,
+
+  kayak: `
+    <g transform="rotate(-25 16 16)">
+      <path d="M1 16c5-4.5 25-4.5 30 0-5 4.5-25 4.5-30 0z" fill="${P.yellow}"/>
+      <path d="M5 16h5M22 16h5" stroke="${P.red}" stroke-width="1.6"/>
+      <ellipse cx="16" cy="16" rx="4" ry="1.7" fill="${INK}"/>
+    </g>
+    <g transform="rotate(40 16 16)">
+      <path d="M5 16h22" stroke-width="1.8"/>
+      <ellipse cx="4.5" cy="16" rx="3" ry="1.6" fill="${P.blue}"/>
+      <ellipse cx="27.5" cy="16" rx="3" ry="1.6" fill="${P.blue}"/>
+    </g>`,
+
+  'wedding-cake': `
+    <path d="M2.5 28.5h27" stroke-width="2"/>
+    <rect x="4" y="20" width="24" height="8" rx="1.5" fill="#fffaf2"/>
+    <path d="M4.6 22.6c2 1.5 3.6 1.5 5.4 0s3.6-1.5 5.4 0 3.6 1.5 5.4 0 3.6-1.5 5.4 0" stroke="#f48fb1" stroke-width="1.6"/>
+    <rect x="7.5" y="13.5" width="17" height="6.5" rx="1.5" fill="#fffaf2"/>
+    <path d="M8 15.8c1.9 1.4 3.4 1.4 5.2 0s3.4-1.4 5.2 0 3.4 1.4 5.2 0" stroke="#f48fb1" stroke-width="1.6"/>
+    <rect x="11" y="8.5" width="10" height="5" rx="1.5" fill="#fffaf2"/>
+    <path d="M16 7.6c-1.5-1.2-3-2.2-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.4-1.5 2.4-3 3.6z" fill="${P.red}"/>`,
+};
+
+// ---------------------------------------------------------- loading equipment
+export const EQUIPMENT = {
+  // A ratchet strap: orange webbing with a steel buckle and end hooks.
+  strap: `
+    <path d="M3.5 22c5-7 9 1 12.5-5s8-7 12.5-9" stroke-width="5.6"/>
+    <path d="M3.5 22c5-7 9 1 12.5-5s8-7 12.5-9" stroke="#ffb020" stroke-width="3"/>
+    <rect x="12.5" y="14" width="7" height="6" rx="1.2" fill="${P.metal}" transform="rotate(-35 16 17)"/>
+    <circle cx="3.5" cy="22" r="1.8" fill="${P.metal}"/>
+    <circle cx="28.5" cy="8" r="1.8" fill="${P.metal}"/>`,
+
+  // A plywood panel between two steel posts.
+  divider: `
+    <rect x="4" y="5" width="3" height="21" rx="1" fill="${P.metal}"/>
+    <rect x="25" y="5" width="3" height="21" rx="1" fill="${P.metal}"/>
+    <rect x="6.5" y="7" width="19" height="16" rx="1" fill="#e0b07a"/>
+    <path d="M9 11c3 1 7-1 11 0M10 15c3 1 8-1 12 0M9 19c3 1 6-1 10 0" stroke="#b9834d" stroke-width="1.1"/>
+    <path d="M2.5 27h7M22.5 27h7" stroke-width="2.2"/>`,
+
+  // A wooden deck on springs.
+  pallet: `
+    <path d="M7 11l-2 2 4 2-4 2 4 2-2 2M16 11l-2 2 4 2-4 2 4 2-2 2M25 11l-2 2 4 2-4 2 4 2-2 2" stroke="${P.motion}" stroke-width="1.8"/>
+    <rect x="3" y="7" width="26" height="4" rx="1" fill="#d9a066"/>
+    <path d="M11.7 7v4M20.3 7v4" stroke-width="1.2"/>
+    <rect x="3" y="21" width="26" height="4" rx="1" fill="#b9834d"/>
+    <path d="M5 25v2.5M16 25v2.5M27 25v2.5" stroke-width="2.4"/>`,
+};
+
+// ------------------------------------------- item traits (data/items.js traitsOf)
+export const TRAITS = {
+  // 액체가 출렁임: a glass with a wave of water.
+  'trait-slosh': `
+    <path d="M8 5h16l-2 23H10z" fill="#e8f6fd"/>
+    <path d="M8.95 15.5c2.3-1.8 4.7 1.8 7.05 0s4.7 1.8 7.05 0L22 28H10z" fill="${P.water}"/>
+    <path d="M12 20.5c1 .8 2 .8 3 0" stroke="#bfe6ff" stroke-width="1.3"/>`,
+
+  // 무게중심 높음: a tall box with its centre-of-mass mark near the top.
+  'trait-top-heavy': `
+    <path d="M5 28.5h22" stroke-width="2"/>
+    <rect x="10" y="3" width="12" height="25" rx="1.5" fill="#f2c14e"/>
+    <circle cx="16" cy="9" r="3.4" fill="#fff"/>
+    <path d="M16 5.6V9h3.4A3.4 3.4 0 0 0 16 5.6zM16 12.4V9h-3.4a3.4 3.4 0 0 0 3.4 3.4z" fill="${INK}"/>`,
+
+  // 쉽게 넘어짐: a thin box tipping over, with motion marks.
+  'trait-tippy': `
+    <path d="M4 28.5h22" stroke-width="2"/>
+    <rect x="10" y="4" width="7" height="24" rx="1.5" fill="#f28b7a" transform="rotate(16 14 28)"/>
+    <path d="M12 6c-1.5 1.5-2.5 3-3 5M9 4c-1.8 1.4-3 3-3.8 5" stroke="${P.red}" stroke-width="1.6"/>`,
+
+  // 잘 미끄러짐: an ice cube sliding.
+  'trait-slippery': `
+    <path d="M8 12 17 8l9 4v11l-9 4-9-4z" fill="${P.glass}"/>
+    <path d="M8 12l9 4 9-4M17 16v11" stroke-width="1.2"/>
+    <path d="M11 14.5l2.2 1" stroke="${P.shine}" stroke-width="1.6"/>
+    <path d="M2 18h3.5M1 22h4.5" stroke="#4a9fc4" stroke-width="1.6"/>`,
+
+  // 잘 안 미끄러짐: a magnet.
+  'trait-grippy': `
+    <path d="M8 4v12a8 8 0 0 0 16 0V4h-5v12a3 3 0 0 1-6 0V4z" fill="${P.red}"/>
+    <path d="M8 4h5v4H8zM19 4h5v4h-5z" fill="${P.metalLight}"/>`,
+
+  // 굴러다님: a rolling ball.
+  'trait-rolls': `
+    <path d="M2 13h4M1 17h5M2 21h4" stroke="${P.motion}" stroke-width="1.6"/>
+    <circle cx="19" cy="17" r="9" fill="#ff6b5b"/>
+    <path d="M12.5 10.5c4.5 2.5 8.5 7.5 9.5 14.5" stroke="#fff" stroke-width="3"/>
+    <circle cx="19" cy="17" r="9"/>`,
+
+  // 넘어지면 구름: a drum lying on its side.
+  'trait-rolls-tipped': `
+    <path d="M8 10h14a4.5 7 0 0 1 0 14H8z" fill="#2f74c9"/>
+    <path d="M15 10v14" stroke-width="1.2"/>
+    <ellipse cx="8" cy="17" rx="4.5" ry="7" fill="#5a98e0"/>
+    <path d="M9 28.5h14M20 26.5l3 2-3 2" stroke="${P.motion}" stroke-width="1.6"/>`,
+
+  // 잘 튐: a bouncing ball.
+  'trait-bouncy': `
+    <path d="M6 28.5h20" stroke-width="2"/>
+    <path d="M10 25c2-2 4-2 6 0 2-2 4-2 6 0" stroke="${P.motion}" stroke-width="1.6"/>
+    <circle cx="16" cy="10" r="7" fill="#ff9a3c"/>
+    <path d="M9 10h14M16 3v14" stroke-width="1.2"/>
+    <path d="M16 19v2.5" stroke="${P.motion}" stroke-width="1.6"/>`,
+};
+
+/** Every picture by name. */
+export const ART = { ...CARGO, ...EQUIPMENT, ...TRAITS };
+
+const warned = new Set();
+
+/**
+ * Inline SVG markup for a colour illustration, sized 1em so it follows the
+ * surrounding font size. Unknown names draw a grey "?" tile (and warn once).
+ * @param {string} name  key in CARGO / EQUIPMENT / TRAITS
+ * @param {{cls?: string, label?: string}} [opt]  extra class · accessible name
+ */
+export function art(name, { cls = '', label = '' } = {}) {
+  let body = ART[name];
+  if (body === undefined) {
+    if (!warned.has(name)) { warned.add(name); console.warn(`art.js: no picture named "${name}"`); }
+    body = `<rect x="5" y="5" width="22" height="22" rx="4" fill="#c9d3dd"/><path d="M13 13a3 3 0 1 1 4 2.8c-.7.3-1 .9-1 1.6V18M16 22v.5" stroke-width="2"/>`;
+  }
+  const a11y = label ? `role="img" aria-label="${label}"` : 'aria-hidden="true"';
+  return `<svg class="art art-${name}${cls ? ' ' + cls : ''}" viewBox="0 0 32 32" width="1em" height="1em" fill="none" stroke="${INK}" stroke-width="${LINE}" stroke-linecap="round" stroke-linejoin="round" ${a11y}>${body}</svg>`;
+}

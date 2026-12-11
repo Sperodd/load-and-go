@@ -25,6 +25,7 @@ import { buildRouteBar, renderCargo } from '../ui/driveHud.js';
 import { renderResult } from '../ui/result.js';
 import { icon } from '../ui/icons.js';
 import { maybeContractTutorial, garageGuideDue, openGarageGuide } from '../ui/tutorial.js';
+import { art } from '../ui/art.js';
 
 // ---- simulation → UI wiring
 export function refreshLoadUI() { renderInv(pickType, pickEquip); renderLoadStats(); renderGhostInfo(); guideCheer(); }
@@ -41,11 +42,11 @@ function guideCheer() {
 
 on('load:changed', refreshLoadUI);
 on('toast', ({ msg, cls }) => toast(msg, cls));
-on('item:lost', it => { toast(`${icon(it.def.icon)} ${it.def.name} 낙하!`, 'bad'); Snd.play('impactPunch_heavy'); });
-on('item:unloaded', it => { toast(`${icon(it.def.icon)} ${it.def.name}이(가) 떨어져서 다시 내렸어요`, 'warn'); refreshLoadUI(); });
+on('item:lost', it => { toast(`${art(it.def.art)} ${it.def.name} 낙하!`, 'bad'); Snd.play('impactPunch_heavy'); });
+on('item:unloaded', it => { toast(`${art(it.def.art)} ${it.def.name}이(가) 떨어져서 다시 내렸어요`, 'warn'); refreshLoadUI(); });
 on('item:broken', it => { tintItem(it); floater(it, `${icon('package-x')} 파손!`); toast(`${icon('package-x')} ${it.def.name} 파손!`, 'bad'); Snd.play(it.def.snd.brk); });
 on('drive:warn', msg => { toast(msg, 'warn'); Snd.warn(); });
-on('equip:broken', ({ tool }) => { toast(`${icon('package-x')} ${icon(tool.icon)} ${tool.name}이(가) 끊어졌어요!`, 'bad'); Snd.play('impactPunch_heavy'); });
+on('equip:broken', ({ tool }) => { toast(`${icon('package-x')} ${art(tool.art)} ${tool.name}이(가) 끊어졌어요!`, 'bad'); Snd.play('impactPunch_heavy'); });
 on('drive:arrive', () => toast(`${icon('flag')} 도착! 짐 상태를 확인하는 중…`, 'good'));
 
 // ---- screens
@@ -94,7 +95,7 @@ export async function depart() {
   const miss = items.filter(i => i.required && i.state !== 'loaded');
   const guide = (CONTRACTS[ctx.curIdx].guide || []).filter(g => !usedCount(g.tool));
   if (guide.length) {
-    const ok = await confirmBox('아직 안 써 본 장비가 있어요', `이 계약은 새 장비를 익히는 곳이에요: ${guide.map(g => icon(EQUIP_BY_ID[g.tool].icon) + ' ' + EQUIP_BY_ID[g.tool].name).join(', ')}<br>장비 없이 출발하면 짐이 크게 상할 수 있어요.`);
+    const ok = await confirmBox('아직 안 써 본 장비가 있어요', `이 계약은 새 장비를 익히는 곳이에요: ${guide.map(g => art(EQUIP_BY_ID[g.tool].art) + ' ' + EQUIP_BY_ID[g.tool].name).join(', ')}<br>장비 없이 출발하면 짐이 크게 상할 수 있어요.`);
     if (!ok) return;
   }
   for (const w of departChecks(ctx.course, items, ctx.truck.spec)) {
@@ -102,7 +103,7 @@ export async function depart() {
     if (!ok) return;
   }
   if (miss.length) {
-    const ok = await confirmBox('필수 화물이 남아 있어요', `${miss.map(i => icon(i.def.icon) + ' ' + i.def.name).join(', ')}<br>필수 화물을 빼고 출발하면 <b>계약 실패</b>로 계약금을 받지 못합니다.`);
+    const ok = await confirmBox('필수 화물이 남아 있어요', `${miss.map(i => art(i.def.art) + ' ' + i.def.name).join(', ')}<br>필수 화물을 빼고 출발하면 <b>계약 실패</b>로 계약금을 받지 못합니다.`);
     if (!ok) return;
   }
   selectType(null); controls.enabled = false;

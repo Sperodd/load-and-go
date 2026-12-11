@@ -33,7 +33,7 @@ function makePanel(h, m) {
 }
 
 export default {
-  id: 'divider', name: '임시 칸막이', icon: 'divider', cost: 5000, target: 'floor', snd: 'impactPlank_medium',
+  id: 'divider', name: '임시 칸막이', art: 'divider', cost: 5000, target: 'floor', snd: 'impactPlank_medium',
   help: '적재함 바닥을 클릭해 세워요. 펜스와 같은 높이의 벽입니다. Q/E: 가로 ↔ 세로.',
 
   makePreview: () => new THREE.Group(),

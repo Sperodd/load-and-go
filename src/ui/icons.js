@@ -76,46 +76,6 @@ const PATHS = {
   'suspension': '<path d="M12 2v3"/><path d="m8 5 8 2-8 2 8 2-8 2 8 2"/><path d="M12 15v3"/><circle cx="12" cy="20" r="2"/>',   // custom
   'crane': '<path d="M6 22V2"/><path d="M2 6h20"/><path d="M2 6l4-4 8 4"/><path d="M18 6v7"/><path d="M16 13h4v3h-4z"/><path d="M3 22h6"/>',   // custom
   'maple-leaf': '<path d="M12 2l1.5 4 3-1.5-.5 4 4-1-1.5 3.5 2.5 1.5-5 2 .5 2.5-4.5-1-4.5 1 .5-2.5-5-2 2.5-1.5L4 7.5l4 1-.5-4 3 1.5z"/><path d="M12 16v6"/>',   // custom
-  // ---- phase 3: cargo items, equipment, item traits
-  'utensils-crossed': '<path d="m16 2-2.3 2.3a3 3 0 0 0 0 4.2l1.8 1.8a3 3 0 0 0 4.2 0L22 8"/><path d="M15 15 3.3 3.3a4.2 4.2 0 0 0 0 6l7.3 7.3c.7.7 2 .7 2.8 0zm0 0 7 7"/><path d="m2.1 21.8 6.4-6.3"/><path d="m19 5-7 7"/>',
-  'lamp-floor': '<path d="M12 10v12"/><path d="M17.929 7.629A1 1 0 0 1 17 9H7a1 1 0 0 1-.928-1.371l2-5A1 1 0 0 1 9 2h6a1 1 0 0 1 .928.629z"/><path d="M9 22h6"/>',
-  'tv': '<path d="m17 2-5 5-5-5"/><rect width="20" height="15" x="2" y="7" rx="2"/>',
-  'bed-double': '<path d="M2 20v-8a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v8"/><path d="M4 10V6a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v4"/><path d="M12 4v6"/><path d="M2 18h20"/>',
-  'sofa': '<path d="M20 9V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v3"/><path d="M2 16a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2v-5a2 2 0 0 0-4 0v1.5a.5.5 0 0 1-.5.5h-11a.5.5 0 0 1-.5-.5V11a2 2 0 0 0-4 0z"/><path d="M4 18v2"/><path d="M20 18v2"/><path d="M12 4v9"/>',
-  'refrigerator': '<path d="M5 6a4 4 0 0 1 4-4h6a4 4 0 0 1 4 4v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2z"/><path d="M5 10h14"/><path d="M15 7v6"/>',
-  'washing-machine': '<path d="M3 6h3"/><path d="M17 6h.01"/><rect width="18" height="20" x="3" y="2" rx="2"/><circle cx="12" cy="13" r="5"/><path d="M12 18a2.5 2.5 0 0 0 0-5 2.5 2.5 0 0 1 0-5"/>',
-  'library': '<path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/>',
-  'piano': '<path d="M10 13v4"/><path d="M14 13v4"/><path d="M18 13v4"/><path d="M2 13h20"/><path d="M22 11.5A3.5 3.5 0 0 0 18.5 8a3.52 3.52 0 0 1-3.173-2A7 7 0 0 0 2 9v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2z"/><path d="M6 13v4"/>',
-  'server': '<rect width="20" height="8" x="2" y="2" rx="2" ry="2"/><rect width="20" height="8" x="2" y="14" rx="2" ry="2"/><line x1="6" x2="6.01" y1="6" y2="6"/><line x1="6" x2="6.01" y1="18" y2="18"/>',
-  'printer': '<path d="M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"/><path d="M6 9V3a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v6"/><rect x="6" y="14" width="12" height="8" rx="1"/>',
-  'egg': '<path d="M12 2C8 2 4 8 4 14a8 8 0 0 0 16 0c0-6-4-12-8-12"/>',
-  'magnet': '<path d="m12 15 4 4"/><path d="M2.352 10.648a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.029-6.029a1 1 0 1 1 3 3l-6.029 6.029a1.205 1.205 0 0 0 0 1.704l2.296 2.296a1.205 1.205 0 0 0 1.704 0l6.365-6.367A1 1 0 0 0 8.716 4.282z"/><path d="m5 8 4 4"/>',
-  'volleyball': '<path d="M11 7a16 16 20 0 1 10.98 4.362"/><path d="M12 12a13 13 0 0 1-8.66 5"/><path d="M16.83 13.634a16 16 0 0 1-9.267 7.328"/><path d="M20.66 17A13 13 0 0 0 12 12a13 13 0 0 1 0-10"/><path d="M8.17 15.366a16 16 0 0 1-1.713-11.69"/><circle cx="12" cy="12" r="10"/>',
-  'move-vertical': '<path d="M12 2v20"/><path d="m8 18 4 4 4-4"/><path d="m8 6 4-4 4 4"/>',
-  'chair': '<path d="M7 3v18"/><path d="M7 3h3a1 1 0 0 1 1 1v9"/><path d="M7 13h10a1 1 0 0 1 1 1v7"/>',   // custom
-  'potted-plant': '<path d="M7 14h10l-1.5 7h-7z"/><path d="M12 14V8"/><path d="M12 11C9 11 6.5 9 6.5 6 9.5 6 12 8 12 11z"/><path d="M12 8c0-3 2.5-5 5.5-5 0 3-2.5 5-5.5 5z"/>',   // custom
-  'dining-table': '<path d="M2 9h20"/><path d="M4 9v11"/><path d="M20 9v11"/><path d="M4 13h16"/>',   // custom
-  'wardrobe': '<rect x="5" y="2" width="14" height="18" rx="1"/><path d="M12 2v18"/><path d="M10 10v2"/><path d="M14 10v2"/><path d="M7 20v2"/><path d="M17 20v2"/>',   // custom
-  'standing-mirror': '<ellipse cx="12" cy="9" rx="5" ry="7"/><path d="M12 16v5"/><path d="M8 21h8"/><path d="m10 8 2-2"/><path d="m10 11.5 4-4"/>',   // custom
-  'glass-pane': '<rect x="4" y="3" width="16" height="18" rx="1"/><path d="m8 10 3-3"/><path d="m8 15 8-8"/>',   // custom
-  'pipe-bundle': '<circle cx="7.5" cy="16" r="4.5"/><circle cx="16.5" cy="16" r="4.5"/><circle cx="12" cy="8" r="4.5"/><circle cx="7.5" cy="16" r="1"/><circle cx="16.5" cy="16" r="1"/><circle cx="12" cy="8" r="1"/>',   // custom
-  'gas-cylinder': '<path d="M7 21V11a5 5 0 0 1 10 0v10z"/><path d="M10 6V3h4v3"/><path d="M7 15h10"/>',   // custom
-  'tire-stack': '<rect x="4" y="3" width="16" height="5" rx="2.5"/><rect x="4" y="9.5" width="16" height="5" rx="2.5"/><rect x="4" y="16" width="16" height="5" rx="2.5"/>',   // custom
-  'oil-drum': '<rect x="6" y="2" width="12" height="20" rx="2"/><path d="M6 8.5h12"/><path d="M6 15.5h12"/><path d="M14.5 5h0"/>',   // custom
-  'water-tank': '<rect x="5" y="2" width="14" height="13" rx="3"/><path d="M8.5 8.5c1.2 1 2.3 1 3.5 0s2.3-1 3.5 0"/><path d="M8 15v7"/><path d="M16 15v7"/><path d="M8 19h8"/>',   // custom
-  'fish-tank': '<rect x="2" y="4" width="20" height="16" rx="1"/><path d="M2 8h20"/><path d="M7 14c2-2.5 5-2.5 7 0-2 2.5-5 2.5-7 0z"/><path d="m14 14 3-2v4z"/>',   // custom
-  'watermelon': '<path d="M3 8a9 9 0 0 0 18 0z"/><path d="M6 8.5a6 6 0 0 0 12 0"/><circle cx="10" cy="10.5" r=".5"/><circle cx="14" cy="10.5" r=".5"/><circle cx="12" cy="12.5" r=".5"/>',   // custom
-  'rice-sack': '<path d="M7 7c-2 3-3 7-2 12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2c1-5 0-9-2-12"/><path d="M7 7h10"/><path d="M9 7 8 3"/><path d="M15 7l1-4"/><path d="M12 7V3"/><path d="M10 14h4"/>',   // custom
-  'onggi': '<path d="M11 2.5h2"/><path d="M8 5h8"/><path d="M8 5c-4 3-4.5 12-.5 16h9c4-4 3.5-13-.5-16"/>',   // custom
-  'stone-lantern': '<path d="M12 2v2"/><path d="M5 9l7-5 7 5z"/><rect x="8" y="9" width="8" height="5"/><path d="M11 11.5h2"/><path d="M10 14v6"/><path d="M14 14v6"/><path d="M7 21h10"/>',   // custom
-  'roof-tiles': '<path d="M3 7a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M3 13a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/><path d="M3 19a3 3 0 0 0 6 0 3 3 0 0 0 6 0 3 3 0 0 0 6 0"/>',   // custom
-  'vending-machine': '<rect x="4" y="2" width="16" height="20" rx="1"/><rect x="7" y="5" width="7" height="9" rx=".5"/><path d="M17 5v4"/><path d="M8 18h5"/>',   // custom
-  'skis': '<path d="M3 19 16.5 5.5a1.8 1.8 0 0 1 3 1.5"/><path d="M7 21.5 20.5 8"/><path d="m8 12 2.5 2.5"/>',   // custom
-  'kayak': '<path d="M2 14c4 3 16 3 20 0-4-2.5-16-2.5-20 0z"/><path d="M10 13.6h4"/><path d="m6 5 12 14"/><path d="m3.5 6 4-2"/><path d="m16.5 20 4-2"/>',   // custom
-  'wedding-cake': '<rect x="4" y="15" width="16" height="6" rx="1"/><rect x="6.5" y="10" width="11" height="5" rx="1"/><rect x="9" y="5.5" width="6" height="4.5" rx="1"/><path d="M12 5.5V3"/>',   // custom
-  'strap': '<path d="M2 10h7"/><path d="M15 10h7"/><path d="M2 14h7"/><path d="M15 14h7"/><rect x="9" y="7" width="6" height="10" rx="1"/><path d="M12 7v10"/>',   // custom
-  'divider': '<rect x="5" y="3" width="14" height="14" rx="1"/><path d="M8 8c2 1 6-1 8 0"/><path d="M8 12c2 1 6-1 8 0"/><path d="M8 17v4"/><path d="M16 17v4"/><path d="M5 21h6"/><path d="M13 21h6"/>',   // custom
-  'pallet': '<path d="M4 9V5h16v4"/><path d="M2 9h20"/><path d="M2 13h20"/><path d="M3 13v6"/><path d="M12 13v6"/><path d="M21 13v6"/><path d="M2 19h20"/>',   // custom
 };
 
 /**

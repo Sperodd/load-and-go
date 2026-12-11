@@ -15,6 +15,7 @@ import { heightSignTex, plateTex } from '../render/mechTextures.js';
 import { aabbHalf } from '../physics/worlds.js';
 import { ROAD_R, ROAD_S, buildStrip, placeOnRoad, frameAt } from '../world/roadFrame.js';
 import { icon } from '../ui/icons.js';
+import { art } from '../ui/art.js';
 
 const RS = ROAD_R + ROAD_S, WALL = RS + .35;   // inner face of the side walls
 const SLAB = 1.2;                              // ceiling slab thickness (m)
@@ -111,7 +112,7 @@ export default {
   departCheck(list, items, T) {
     const lim = Math.min(...list.map(t => t.lim)), room = clearance(lim, T), tall = tallItems(items, room);
     if (!tall.length) return null;
-    const names = [...new Set(tall.map(it => icon(it.def.icon) + ' ' + it.def.name))].join(', ');
+    const names = [...new Set(tall.map(it => art(it.def.art) + ' ' + it.def.name))].join(', ');
     return { title: `${icon('height-limit')} 높이 제한보다 높은 짐이 있어요`, text: `${names}<br>터널 높이 제한은 ${+lim.toFixed(2)}m, 적재함 바닥에서 <b>${room.toFixed(2)}m</b>까지예요. 이대로 가면 천장에 부딪힙니다. 눕히거나 낮게 실어 보세요.` };
   },
 

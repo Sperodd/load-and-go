@@ -432,3 +432,6 @@ body.touch .wcSizer{display:flex;align-items:center;gap:8px;height:44px;padding:
 #routeMarks .m{color:#ffd35a;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
 #routeMarks .m .ico{display:block}
 .up .uh i{color:var(--or2);display:flex}
+/* colour illustrations (src/ui/art.js): a little larger than text inline, exactly 1em in icon slots */
+.art{display:inline-block;flex:none;width:1.3em;height:1.3em;vertical-align:-.3em}
+.em .art,.etHero .art,.etBig .art{width:1em;height:1em;vertical-align:middle}

@@ -56,7 +56,7 @@ function layout(g, aA, pA, pB, aB, rot) {
 }
 
 export default {
-  id: 'strap', name: '고정 스트랩', icon: 'strap', cost: 3000, target: 'item', snd: 'impactMetal_medium',
+  id: 'strap', name: '고정 스트랩', art: 'strap', cost: 3000, target: 'item', snd: 'impactMetal_medium',
   help: '실은 짐을 클릭하면 양쪽 고리에 묶어요. Q/E: 좌우 ↔ 앞뒤 방향. 급정거에는 앞뒤 방향!',
 
   makePreview: () => makeStrapMesh(previewMat()),

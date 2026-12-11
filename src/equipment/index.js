@@ -10,7 +10,7 @@
 // fee at settlement. Contracts without `equipment` show no equipment at all.
 //
 // ─── Tool definition ─────────────────────────────────────────────────────
-// id, name, icon, cost     shown in the loading HUD (icon: a name from ui/icons.js) · rental fee per piece (won)
+// id, name, art, cost      shown in the loading HUD (art: a picture name from ui/art.js) · rental fee per piece (won)
 // help                     one-line usage hint shown while the tool is held
 // target                   'floor' = placed on the bed floor · 'item' = attached to a loaded item
 // makePreview(api)         translucent THREE object shown while the tool is held
