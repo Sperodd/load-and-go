@@ -22,14 +22,14 @@ function bookParts() {
 }
 
 export const ITEMS = {
-  box_s: { name: '작은 박스', emoji: '📦', mass: 6, value: 40000, str: 1800, parts: [B(.4, .35, .4, 0, .175, 0, 0xffffff, { tex: 'card' })] },
-  box_m: { name: '중간 박스', emoji: '📦', mass: 12, value: 60000, str: 1700, parts: [B(.55, .45, .5, 0, .225, 0, 0xffffff, { tex: 'card' })] },
-  box_l: { name: '큰 박스', emoji: '📦', mass: 18, value: 80000, str: 1600, parts: [B(.7, .6, .6, 0, .3, 0, 0xffffff, { tex: 'card' })] },
-  fragile: { name: '그릇 박스', emoji: '🍽️', mass: 10, value: 250000, str: 120, parts: [B(.5, .4, .5, 0, .2, 0, 0xffffff, { tex: 'fragile' })] },
+  box_s: { name: '작은 박스', emoji: '📦', mass: 6, value: 40000, str: 500, parts: [B(.4, .35, .4, 0, .175, 0, 0xffffff, { tex: 'card' })] },
+  box_m: { name: '중간 박스', emoji: '📦', mass: 12, value: 60000, str: 600, parts: [B(.55, .45, .5, 0, .225, 0, 0xffffff, { tex: 'card' })] },
+  box_l: { name: '큰 박스', emoji: '📦', mass: 18, value: 80000, str: 700, parts: [B(.7, .6, .6, 0, .3, 0, 0xffffff, { tex: 'card' })] },
+  fragile: { name: '그릇 박스', emoji: '🍽️', mass: 10, value: 250000, str: 200, parts: [B(.5, .4, .5, 0, .2, 0, 0xffffff, { tex: 'fragile' })] },
   chair: { name: '의자', emoji: '🪑', mass: 7, value: 80000, str: 550, parts: [
     B(.46, .06, .46, 0, .45, 0, COL.wood), B(.05, .42, .05, .19, .21, .19, COL.woodD), B(.05, .42, .05, -.19, .21, .19, COL.woodD),
     B(.05, .42, .05, .19, .21, -.19, COL.woodD), B(.05, .42, .05, -.19, .21, -.19, COL.woodD), B(.46, .5, .05, 0, .73, -.205, COL.wood)] },
-  lamp: { name: '스탠드 조명', emoji: '🛋️', mass: 5, value: 120000, str: 110, parts: [
+  lamp: { name: '스탠드 조명', emoji: '🛋️', mass: 5, value: 120000, str: 150, parts: [
     CY(.16, .04, 0, .02, 0, COL.black), CY(.025, 1.3, 0, .69, 0, COL.metal, { metal: .7, rough: .3 }), CY(.22, .28, 0, 1.42, 0, COL.cream, { rt: .13, rb: .22 }),
     SP(.06, 0, 1.36, 0, 0xfff5c0, { d: 1, em: 0xffd77a })] },
   tv: { name: 'TV', emoji: '📺', mass: 12, value: 900000, str: 150, parts: [
@@ -38,27 +38,27 @@ export const ITEMS = {
   plant: { name: '화분', emoji: '🪴', mass: 15, value: 150000, str: 220, parts: [
     CY(.2, .36, 0, .18, 0, COL.terra, { rt: .2, rb: .15 }), SP(.32, 0, .64, 0, COL.green),
     SP(.18, .2, .78, .1, 0x5fae48, DC), SP(.16, -.18, .8, -.08, 0x3f8a30, DC), SP(.14, .05, .9, -.15, 0x6cbf52, DC)] },
-  mattress: { name: '매트리스', emoji: '🛏️', mass: 25, value: 500000, str: 2500, parts: [B(1.4, .25, 1.9, 0, .125, 0, 0xffffff, { tex: 'mattress' })] },
-  sofa: { name: '3인 소파', emoji: '🛋️', mass: 60, value: 1200000, str: 2000, parts: [
+  mattress: { name: '매트리스', emoji: '🛏️', mass: 25, value: 500000, str: 1200, parts: [B(1.4, .25, 1.9, 0, .125, 0, 0xffffff, { tex: 'mattress' })] },
+  sofa: { name: '3인 소파', emoji: '🛋️', mass: 60, value: 1200000, str: 1000, parts: [
     B(2.0, .42, .85, 0, .21, 0, COL.fabric), B(2.0, .45, .22, 0, .645, -.315, COL.fabric),
     B(.2, .25, .85, .9, .545, 0, COL.fabricD), B(.2, .25, .85, -.9, .545, 0, COL.fabricD),
     B(.78, .09, .6, .4, .465, .1, 0x6894c4, DC), B(.78, .09, .6, -.4, .465, .1, 0x6894c4, DC)] },
-  fridge: { name: '냉장고', emoji: '🧊', mass: 80, value: 1800000, str: 2000, parts: [
+  fridge: { name: '냉장고', emoji: '🧊', mass: 80, value: 1800000, str: 1500, parts: [
     B(.7, 1.75, .7, 0, .875, 0, COL.white, { rough: .35 }), B(.7, .012, .004, 0, 1.15, .351, 0x888888, DC),
     B(.035, .45, .04, -.27, 1.45, .37, COL.metal, { d: 1, metal: .8, rough: .25 }), B(.035, .35, .04, -.27, .8, .37, COL.metal, { d: 1, metal: .8, rough: .25 })] },
   table: { name: '식탁', emoji: '🍴', mass: 25, value: 400000, str: 900, parts: [
     B(1.4, .05, .8, 0, .735, 0, COL.wood), B(.06, .71, .06, .62, .355, .33, COL.woodD), B(.06, .71, .06, -.62, .355, .33, COL.woodD),
     B(.06, .71, .06, .62, .355, -.33, COL.woodD), B(.06, .71, .06, -.62, .355, -.33, COL.woodD)] },
-  wardrobe: { name: '옷장', emoji: '🚪', mass: 70, value: 700000, str: 1600, parts: [
+  wardrobe: { name: '옷장', emoji: '🚪', mass: 70, value: 700000, str: 900, parts: [
     B(1.0, 1.9, .55, 0, .95, 0, COL.woodD), B(.012, 1.8, .004, 0, .95, .276, 0x3a2412, DC),
     SP(.025, .06, 1.0, .29, COL.metal, DC), SP(.025, -.06, 1.0, .29, COL.metal, DC)] },
-  washer: { name: '세탁기', emoji: '🫧', mass: 65, value: 900000, str: 2400, parts: [
+  washer: { name: '세탁기', emoji: '🫧', mass: 65, value: 900000, str: 900, parts: [
     B(.6, .85, .6, 0, .425, 0, COL.white, { rough: .35 }), CY(.2, .03, 0, .42, .3, 0x9aa8b8, { d: 1, axis: 'z', metal: .6, rough: .3 }),
     CY(.15, .036, 0, .42, .3, 0x2f4560, { d: 1, axis: 'z', metal: .5, rough: .1 }), B(.6, .1, .02, 0, .78, .3, 0xdadada, DC)] },
   bookshelf: { name: '책장', emoji: '📚', mass: 35, value: 250000, str: 1000, parts: [B(.8, 1.8, .3, 0, .9, -.0, COL.wood, { d: 0 }), ...bookParts().map(p => ({ ...p, p: [p.p[0], p.p[1], p.p[2] + .07] }))] },
   mirror: { name: '전신 거울', emoji: '🪞', mass: 8, value: 300000, str: 70, parts: [
     B(.8, 1.2, .05, 0, .6, 0, 0xc9a86a), B(.7, 1.1, .006, 0, .6, .027, 0xdfe8f0, { d: 1, metal: 1, rough: .05 })] },
-  piano: { name: '업라이트 피아노', emoji: '🎹', mass: 220, value: 6000000, str: 1500, parts: [
+  piano: { name: '업라이트 피아노', emoji: '🎹', mass: 220, value: 6000000, str: 800, parts: [
     B(1.5, 1.25, .6, 0, .625, 0, 0x121216, { rough: .18 }), B(1.5, .1, .28, 0, .72, .44, 0x121216, { rough: .18 }),
     B(1.4, .025, .2, 0, .78, .46, 0xf6f6f0, DC), B(1.2, .3, .02, 0, 1.0, .305, 0x2a2018, DC)] },
 };
