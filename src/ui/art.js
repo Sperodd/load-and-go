@@ -52,8 +52,8 @@ const BOX_SIZE = 1.15;
 // ---------------------------------------------------------------- cargo items
 export const CARGO = {
   // One drawing at three sizes. BOX_SIZE grows or shrinks all three together;
-  // the small : medium : large ratio stays .7 : .85 : 1.
-  'box-small': scaled(.7 * BOX_SIZE, BOX),
+  // the small : medium : large ratio stays .78 : .85 : 1.
+  'box-small': scaled(.78 * BOX_SIZE, BOX),
   'box-medium': scaled(.85 * BOX_SIZE, BOX),
   'box-large': scaled(BOX_SIZE, BOX),
 
