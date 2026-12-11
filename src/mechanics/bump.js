@@ -5,6 +5,7 @@ import * as THREE from 'three';
 import { Snd } from '../systems/audio.js';
 import { BUMP_LEN, BUMP_H } from '../world/roadFrame.js';
 import { canvasTex } from '../render/textures.js';
+import { icon } from '../ui/icons.js';
 
 const SLOW = 24 / 3.6;            // crossing speed (m/s)
 const SLOW_BEFORE = 12, SLOW_AFTER = 4;
@@ -19,7 +20,7 @@ const getTeethTex = () => teethTex ??= canvasTex(256, 96, (g, w, h) => {
 });
 
 export default {
-  id: 'bump', key: 'bumps', name: '과속방지턱', icon: '🚧',
+  id: 'bump', key: 'bumps', name: '과속방지턱', icon: 'speed-bump',
 
   parse: (raw, L) => raw.map(f => f * L),
 
@@ -33,7 +34,7 @@ export default {
 
   onDrive(list, { s, prevS, T, warn }) {
     list.forEach((b, i) => {
-      warn('b' + i, s > b - WARN_AHEAD && s < b, '🚧 과속방지턱!');
+      warn('b' + i, s > b - WARN_AHEAD && s < b, `${icon('speed-bump')} 과속방지턱!`);
       if (prevS + T.wb / 2 < b && s + T.wb / 2 >= b) Snd.thud(.7);   // front axle
       if (prevS - T.wb / 2 < b && s - T.wb / 2 >= b) Snd.thud(.6);   // rear axle
     });
@@ -65,6 +66,6 @@ export default {
 
   buildRoadside(list, { sign }) { for (const b of list) sign(b - SIGN_AHEAD, -1, 'warnBump', .85, 1); },
 
-  tag: raw => `🚧 방지턱 ×${raw.length}`,
-  routeMarks: list => list.map(b => [b, '🚧']),
+  tag: raw => `${icon('speed-bump')} 방지턱 ×${raw.length}`,
+  routeMarks: list => list.map(b => [b, icon('speed-bump')]),
 };

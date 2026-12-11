@@ -66,7 +66,7 @@ export function goGarage() {
 
 function buyUpgrade(u, nx) {
   save.money -= nx[1]; save.upg[u.k]++; persist(); updateMoney(); Snd.cash();
-  renderGarage(buyUpgrade); toast(`${u.icon} ${nx[0]} 장착 완료!`, 'good');
+  renderGarage(buyUpgrade); toast(`${icon(u.icon)} ${nx[0]} 장착 완료!`, 'good');
   if (u.k === 'truck' || u.k === 'rail') { buildTruck(); setTruckPose(0); }
 }
 

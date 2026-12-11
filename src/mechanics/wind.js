@@ -9,6 +9,7 @@ import { scene } from '../render/stage.js';
 import { getTex } from '../render/textures.js';
 import { aabbHalf } from '../physics/worlds.js';
 import { frameAt, placeOnRoad } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const AIR_DENSITY = 1.2, DRAG_COEF = 1.15;
 const RAMP = 15;                    // wind builds up / dies down over this many metres at zone ends
@@ -27,7 +28,7 @@ export function windAt(s, t, zones = ctx.course?.mech?.wind || []) {
 let cur = null;   // wind for the current physics step
 
 export default {
-  id: 'wind', key: 'wind', name: '강풍', icon: '💨',
+  id: 'wind', key: 'wind', name: '강풍', icon: 'wind',
 
   parse: (raw, L) => raw.map(([a, b, v, dir]) => [a * L, b * L, v, dir]),
 
@@ -45,7 +46,7 @@ export default {
     b.addForceAtPoint({ x: F * cur.dir, y: 0, z: 0 }, { x: t.x, y: (bot + top) / 2, z: t.z }, true);
   },
 
-  onDrive(zones, { s, warn }) { zones.forEach((w, i) => warn('w' + i, s > w[0] - WARN_AHEAD && s < w[0], '💨 강풍 구간 진입!')); },
+  onDrive(zones, { s, warn }) { zones.forEach((w, i) => warn('w' + i, s > w[0] - WARN_AHEAD && s < w[0], `${icon('wind')} 강풍 구간 진입!`)); },
 
   /** Warning sign + striped wind sock leaning downwind. */
   buildRoadside(zones, { sign, group, postM, RS }) {
@@ -61,7 +62,7 @@ export default {
 
   fx: updateWindFX,
 
-  tag: () => '💨 강풍',
+  tag: () => `${icon('wind')} 강풍`,
   routeZones: zones => zones.map(w => [w[0], w[1], '#4fb3ff']),
 };
 

@@ -3,7 +3,7 @@
 // Coastal pines, bare rock, a lighthouse on the point and the kayak club at
 // the finish. Field reference: city.js.
 export default {
-  id: 'cliff', tag: '🌊 해안 절벽길',
+  id: 'cliff', icon: 'waves', tag: '해안 절벽길',
 
   top: 0x3a8ee6, bot: 0xd8eefc, fog: [110, 600], sun: 2.8, hemi: [0xd6f0ff, 0x7a8a62, 1.0],
   sea: true,

@@ -19,6 +19,7 @@ import { Snd } from '../systems/audio.js';
 import { frameAt, tanAt, LANE, ROAD_R, ROAD_S } from '../world/roadFrame.js';
 import { mat } from '../render/textures.js';
 import '../render/mechTextures.js';
+import { icon } from '../ui/icons.js';
 
 const CRAWL = 22 / 3.6;          // speed on the grade (m/s)
 const WARN_AHEAD = 40, SIGN_AHEAD = 34;
@@ -51,7 +52,7 @@ function grade(a, b) {
 let oncoming = [];               // { z, g, wheels } built per stop (fx moves them)
 
 export default {
-  id: 'steep', key: 'steep', name: '급경사', icon: '⛰',
+  id: 'steep', key: 'steep', name: '급경사', icon: 'mountain',
 
   parse: (raw, L) => raw.map(([a, b, stop]) => ({ a: a * L, b: b * L, stop: stop != null ? stop * L : null, ph: 'idle' })),
 
@@ -117,10 +118,10 @@ export default {
   onDrive(list, { s, warn }) {
     list.forEach((z, i) => {
       z.pct ??= grade(z.a, z.b);
-      warn('st' + i, s > z.a - WARN_AHEAD && s < z.a, `⛰ ${z.pct > 0 ? '오르막' : '내리막'} ${Math.abs(z.pct)}% 급경사!`);
+      warn('st' + i, s > z.a - WARN_AHEAD && s < z.a, `${icon('mountain')} ${z.pct > 0 ? '오르막' : '내리막'} ${Math.abs(z.pct)}% 급경사!`);
       if (z.stop == null) return;
-      warn('sw' + i, s > z.stop - 30 && s < z.stop, '🚛 맞은편에서 덤프트럭! 갓길로 비켜 정차');
-      warn('sh' + i, z.ph === 'roll', '⛰ 언덕 출발! 차가 뒤로 밀립니다');
+      warn('sw' + i, s > z.stop - 30 && s < z.stop, `${icon('dump-truck')} 맞은편에서 덤프트럭! 갓길로 비켜 정차`);
+      warn('sh' + i, z.ph === 'roll', `${icon('mountain')} 언덕 출발! 차가 뒤로 밀립니다`);
     });
   },
 
@@ -163,9 +164,9 @@ export default {
     }
   },
 
-  tag: () => '⛰ 급경사',
+  tag: () => `${icon('mountain')} 급경사`,
   routeZones: list => list.map(z => [z.a, z.b, '#9a6a3a']),
-  routeMarks: list => list.filter(z => z.stop != null).map(z => [z.stop, '🚛']),
+  routeMarks: list => list.filter(z => z.stop != null).map(z => [z.stop, icon('dump-truck')]),
 };
 
 // ---------------------------------------------------------------- oncoming dump truck

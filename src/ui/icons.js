@@ -2,7 +2,8 @@
 // that sizes with the text (1em) and takes the text colour (currentColor), so CSS styles icons like words.
 //
 // Icons from Lucide v1.90.0 (https://lucide.dev), ISC License, see docs/ASSETS.md. Paths are copied as they
-// are; only the <svg> wrapper is shared. 24×24 canvas, stroke 2, round caps and joins.
+// are; only the <svg> wrapper is shared. 24×24 canvas, stroke 2, round caps and joins. Icons marked
+// `// custom` are drawn for this game in the same style (Lucide has no speed bump, pothole, ...).
 //
 // In index.html, <i data-icon="name"></i> placeholders are swapped for the icon by fillIcons() at start.
 // Text that names an icon (toasts, labels) uses the same function: `${icon('truck')} 출발!`.
@@ -41,6 +42,40 @@ const PATHS = {
   'flag': '<path d="M4 22V4a1 1 0 0 1 .4-.8A6 6 0 0 1 8 2c3 0 5 2 7.333 2q2 0 3.067-.8A1 1 0 0 1 20 4v10a1 1 0 0 1-.4.8A6 6 0 0 1 16 16c-3 0-5-2-8-2a6 6 0 0 0-4 1.528"/>',
   'arrow-left': '<path d="m12 19-7-7 7-7"/><path d="M19 12H5"/>',
   'arrow-right': '<path d="M5 12h14"/><path d="m12 5 7 7-7 7"/>',
+  // ---- phase 2: mechanics, map themes, upgrades
+  'construction': '<rect x="2" y="6" width="20" height="8" rx="1"/><path d="M17 14v7"/><path d="M7 14v7"/><path d="M17 3v3"/><path d="M7 3v3"/><path d="M10 14 2.3 6.3"/><path d="m14 6 7.7 7.7"/><path d="m8 6 8 8"/>',
+  'wind': '<path d="M12.8 19.6A2 2 0 1 0 14 16H2"/><path d="M17.5 8a2.5 2.5 0 1 1 2 4H2"/><path d="M9.8 4.4A2 2 0 1 1 11 8H2"/>',
+  'snowflake': '<path d="m10 20-1.25-2.5L6 18"/><path d="M10 4 8.75 6.5 6 6"/><path d="m14 20 1.25-2.5L18 18"/><path d="m14 4 1.25 2.5L18 6"/><path d="m17 21-3-6h-4"/><path d="m17 3-3 6 1.5 3"/><path d="M2 12h6.5L10 9"/><path d="m20 10-1.5 2 1.5 2"/><path d="M22 12h-6.5L14 15"/><path d="m4 10 1.5 2L4 14"/><path d="m7 21 3-6-1.5-3"/><path d="m7 3 3 6h4"/>',
+  'train-front': '<path d="M8 3.1V7a4 4 0 0 0 8 0V3.1"/><path d="m9 15-1-1"/><path d="m15 15 1-1"/><path d="M9 19c-2.8 0-5-2.2-5-5v-4a8 8 0 0 1 16 0v4c0 2.8-2.2 5-5 5Z"/><path d="m8 19-2 3"/><path d="m16 19 2 3"/>',
+  'mountain': '<path d="M9.895 2.553a1 1 0 0 0-1.777-.021l-.061.135-6 17A1 1 0 0 0 3 21h18a1 1 0 0 0 .942-1.336l-5-14a1 1 0 0 0-1.717-.296l-1.208 1.993a1 1 0 0 1-1.752-.067z"/>',
+  'droplet': '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5S5 13 5 15a7 7 0 0 0 7 7"/>',
+  'building-2': '<path d="M10 12h4"/><path d="M10 8h4"/><path d="M14 21v-3a2 2 0 0 0-4 0v3"/><path d="M6 10H4a2 2 0 0 0-2 2v7a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-2"/><path d="M6 21V5a2 2 0 0 1 2-2h8a2 2 0 0 1 2 2v16"/>',
+  'waves': '<path d="M2 12q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 19q2.5 2 5 0t5 0 5 0 5 0"/><path d="M2 5q2.5 2 5 0t5 0 5 0 5 0"/>',
+  'sunset': '<path d="M12 9V3"/><path d="m15 6-3 3-3-3"/><path d="M16 17a4 4 0 0 0-8 0"/><path d="m19.07 9.93-1.41 1.41"/><path d="M2 17h2"/><path d="M20 17h2"/><path d="M22 21H2"/><path d="m4.93 9.93 1.41 1.41"/>',
+  'apple': '<path d="M12 6.528V3a1 1 0 0 1 1-1"/><path d="M18.237 21A15 15 0 0 0 22 11a6 6 0 0 0-10-4.472A6 6 0 0 0 2 11a15.1 15.1 0 0 0 3.763 10 3 3 0 0 0 3.648.648 5.5 5.5 0 0 1 5.178 0A3 3 0 0 0 18.237 21"/>',
+  'cloud-rain': '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M16 14v6"/><path d="M8 14v6"/><path d="M12 16v6"/>',
+  'cloud-snow': '<path d="M4 14.899A7 7 0 1 1 15.71 8h1.79a4.5 4.5 0 0 1 2.5 8.242"/><path d="M8 15h.01"/><path d="M8 19h.01"/><path d="M12 17h.01"/><path d="M12 21h.01"/><path d="M16 15h.01"/><path d="M16 19h.01"/>',
+  'leaf': '<path d="M11 20a10 10 0 0 0 10-10 25.9 25.9 0 0 0-1.04-7.281 1 1 0 0 0-1.755-.325C15.833 5.5 13 5.5 9.8 6.1A7 7 0 0 0 11 20"/><path d="M2 21a5 5 0 0 1 2.911-4.544C7.613 15.212 8.351 15.24 11 13"/>',
+  'cylinder': '<ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M3 5v14a9 3 0 0 0 18 0V5"/>',
+  'brick-wall': '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M12 9v6"/><path d="M16 15v6"/><path d="M16 3v6"/><path d="M3 15h18"/><path d="M3 9h18"/><path d="M8 15v6"/><path d="M8 3v6"/>',
+  'grid-2x2': '<path d="M12 3v18"/><path d="M3 12h18"/><rect x="3" y="3" width="18" height="18" rx="2"/>',
+  'bubbles': '<path d="M7.001 15.085A1.5 1.5 0 0 1 9 16.5"/><circle cx="18.5" cy="8.5" r="3.5"/><circle cx="7.5" cy="16.5" r="5.5"/><circle cx="7.5" cy="4.5" r="2.5"/>',
+  'graduation-cap': '<path d="M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z"/><path d="M22 10v6"/><path d="M6 12.5V16a6 3 0 0 0 12 0v-3.5"/>',
+  'corner-up-right': '<path d="m15 14 5-5-5-5"/><path d="M4 20v-7a4 4 0 0 1 4-4h12"/>',
+  // custom icons, drawn to match Lucide: 24×24, stroke 2, round caps and joins, outline only
+  'speed-bump': '<path d="M2 18h3c2 0 3.5-6 7-6s5 6 7 6h3"/><path d="m10 12.4-.8 3.4"/><path d="m14 12.4.8 3.4"/>',   // custom
+  'pothole': '<ellipse cx="12" cy="14" rx="8.5" ry="4.5"/><path d="M7 13c2-1.6 8-1.6 10 0"/><path d="m20 12 2-2.5"/><path d="m4 16-2 2.5"/>',   // custom
+  'traffic-light': '<rect x="8" y="2" width="8" height="16" rx="2"/><circle cx="12" cy="6" r="1"/><circle cx="12" cy="10" r="1"/><circle cx="12" cy="14" r="1"/><path d="M12 18v4"/>',   // custom
+  'height-limit': '<path d="M3 21V11a9 9 0 0 1 18 0v10"/><path d="M12 9v10"/><path d="m9.5 11.5 2.5-2.5 2.5 2.5"/><path d="m9.5 16.5 2.5 2.5 2.5-2.5"/>',   // custom
+  'dump-truck': '<path d="M9 17H3a1 1 0 0 1-1-1v-3.5L4.5 8H9z"/><path d="M2 12.5h7"/><path d="M11 15h11V5l-11 4z"/><path d="M9 17h6"/><circle cx="6" cy="18" r="2"/><circle cx="18" cy="18" r="2"/>',   // custom
+  'steel-plate': '<rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 12h18"/><circle cx="6.5" cy="8.5" r=".5"/><circle cx="17.5" cy="8.5" r=".5"/><circle cx="6.5" cy="15.5" r=".5"/><circle cx="17.5" cy="15.5" r=".5"/>',   // custom
+  'rocks': '<path d="M2 20h20"/><path d="M3.5 20 5 14l4-2.5 3 3.5.5 5"/><path d="m13 20 1.5-4.5L18 13l3 3 .5 4"/>',   // custom
+  'rough-road': '<path d="M2 19h20"/><path d="m2 14 3-2.5 2.5 2 3-3.5 3 3.5 2.5-2 3 2.5 3-1.5"/>',   // custom
+  'dunes': '<path d="M2 15c3-4 6-6 9-6s5 3 8 3h3"/><path d="M2 20c3-2.5 6-3.5 10-3.5s6 1 10 0"/>',   // custom
+  'crosswalk': '<path d="M5 4v16"/><path d="M9.67 4v16"/><path d="M14.33 4v16"/><path d="M19 4v16"/>',   // custom
+  'suspension': '<path d="M12 2v3"/><path d="m8 5 8 2-8 2 8 2-8 2 8 2"/><path d="M12 15v3"/><circle cx="12" cy="20" r="2"/>',   // custom
+  'crane': '<path d="M6 22V2"/><path d="M2 6h20"/><path d="M2 6l4-4 8 4"/><path d="M18 6v7"/><path d="M16 13h4v3h-4z"/><path d="M3 22h6"/>',   // custom
+  'maple-leaf': '<path d="M12 2l1.5 4 3-1.5-.5 4 4-1-1.5 3.5 2.5 1.5-5 2 .5 2.5-4.5-1-4.5 1 .5-2.5-5-2 2.5-1.5L4 7.5l4 1-.5-4 3 1.5z"/><path d="M12 16v6"/>',   // custom
 };
 
 /**

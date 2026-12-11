@@ -18,6 +18,7 @@ import { getTex } from '../render/textures.js';
 import '../render/mechTextures.js';
 import { ctx, DS } from '../core/ctx.js';
 import { LANE, frameAt, roadQuat } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const PLATE = 2;                    // plate length (m)
 const BASE = .025;                  // plate thickness above the asphalt
@@ -59,7 +60,7 @@ function heightAt(z, s, o, R) {
 }
 
 export default {
-  id: 'plates', key: 'plates', name: '복공판', icon: '🔩',
+  id: 'plates', key: 'plates', name: '복공판', icon: 'steel-plate',
 
   parse(raw, L) {
     return raw.map(([a, b], k) => {
@@ -91,8 +92,8 @@ export default {
 
   onDrive(list, { s, prevS, T, warn }) {
     list.forEach((z, i) => {
-      warn('pl' + i, s > z.a - WARN_AHEAD && s < z.a, '🔩 복공판 구간! 덜컹거립니다');
-      if (z.rock.length) warn('pr' + i, s > z.rock[0].s0 - 18 && s < z.rock[0].s0, '⚠ 들뜬 복공판! 한쪽 바퀴가 꺼집니다');
+      warn('pl' + i, s > z.a - WARN_AHEAD && s < z.a, `${icon('steel-plate')} 복공판 구간! 덜컹거립니다`);
+      if (z.rock.length) warn('pr' + i, s > z.rock[0].s0 - 18 && s < z.rock[0].s0, `${icon('triangle-alert')} 들뜬 복공판! 한쪽 바퀴가 꺼집니다`);
       const front = s + T.wb / 2, pf = prevS + T.wb / 2;
       if (front > z.a && front < z.b + 1 && Math.floor((front - z.a) / PLATE) !== Math.floor((pf - z.a) / PLATE)) Snd.play('impactMetal_medium', .22 + Math.random() * .15);
       // raised plates: clunk as the wheel drops onto the end, clank as it flips, BANG as it snaps back
@@ -167,6 +168,6 @@ export default {
 
   buildRoadside(list, { sign }) { for (const z of list) sign(z.a - SIGN_AHEAD, -1, 'warnPlates', .85, 1); },
 
-  tag: () => '🔩 복공판',
+  tag: () => `${icon('steel-plate')} 복공판`,
   routeZones: list => list.map(z => [z.a, z.b, '#8d949c']),
 };

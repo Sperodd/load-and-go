@@ -2,6 +2,7 @@
 // own random jolts, so the cargo is rattled continuously. The driver slows to 80 %.
 //   contract: rough: [[from, to, amplitude m], ...]   (from / to are fractions)
 import { noise1 } from '../core/util.js';
+import { icon } from '../ui/icons.js';
 
 const SLOW = .8;                    // fraction of the course speed limit
 const EASE = 5;                     // amplitude ramps in / out over this many metres
@@ -9,7 +10,7 @@ const WARN_AHEAD = 25, SIGN_AHEAD = 22;
 const PAINT_GAP = 2;                // lane paint stops this far before / after the section
 
 export default {
-  id: 'rough', key: 'rough', name: '비포장', icon: '〰',
+  id: 'rough', key: 'rough', name: '비포장', icon: 'rough-road',
 
   parse: (raw, L) => raw.map(([a, b, amp]) => [a * L, b * L, amp]),
 
@@ -24,7 +25,7 @@ export default {
     return u;
   },
 
-  onDrive(list, { s, warn }) { list.forEach((r, i) => warn('r' + i, s > r[0] - WARN_AHEAD && s < r[0], '〰 비포장 구간!')); },
+  onDrive(list, { s, warn }) { list.forEach((r, i) => warn('r' + i, s > r[0] - WARN_AHEAD && s < r[0], `${icon('rough-road')} 비포장 구간!`)); },
 
   markingCuts(list) {
     const cuts = list.map(r => [r[0] - PAINT_GAP, r[1] + PAINT_GAP]);
@@ -39,6 +40,6 @@ export default {
 
   buildRoadside(list, { sign }) { for (const r of list) sign(r[0] - SIGN_AHEAD, -1, 'warnRough', .85, 1); },
 
-  tag: () => '〰 비포장',
+  tag: () => `${icon('rough-road')} 비포장`,
   routeZones: list => list.map(r => [r[0], r[1], '#b07a45']),
 };

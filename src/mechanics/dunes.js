@@ -7,6 +7,7 @@
 //   contract: dunes: [[from, to, wavelength m, height m (trough to crest)], ...]   (from / to are fractions)
 import '../render/mechTextures.js';
 import { LANE } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const EASE = 8;                     // swells grow / fade over this many metres
 const SKEW = .55;                   // phase difference between the left and right wheel (rad)
@@ -22,7 +23,7 @@ function swell(z, s, ph) {
 const phaseAt = o => SKEW * (o + LANE) / TRACK / 2;   // ±SKEW/2 at our two wheel tracks
 
 export default {
-  id: 'dunes', key: 'dunes', name: '모래 둔덕', icon: '〰',
+  id: 'dunes', key: 'dunes', name: '모래 둔덕', icon: 'dunes',
 
   parse: (raw, L) => raw.map(([a, b, lam, h]) => ({ a: a * L, b: b * L, lam, h })),
 
@@ -32,7 +33,7 @@ export default {
     return u;
   },
 
-  onDrive(list, { s, warn }) { list.forEach((z, i) => warn('dn' + i, s > z.a - WARN_AHEAD && s < z.a, '〰 모래 둔덕! 출렁임이 점점 커집니다')); },
+  onDrive(list, { s, warn }) { list.forEach((z, i) => warn('dn' + i, s > z.a - WARN_AHEAD && s < z.a, `${icon('dunes')} 모래 둔덕! 출렁임이 점점 커집니다`)); },
 
   markingCuts: list => { const cuts = list.map(z => [z.a - 1, z.b + 1]); return { centre: cuts, edge: cuts }; },
 
@@ -48,6 +49,6 @@ export default {
 
   buildRoadside(list, { sign }) { for (const z of list) sign(z.a - SIGN_AHEAD, -1, 'warnDunes', .85, 1); },
 
-  tag: () => '〰 모래 둔덕',
+  tag: () => `${icon('dunes')} 모래 둔덕`,
   routeZones: list => list.map(z => [z.a, z.b, '#e0b35a']),
 };

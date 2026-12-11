@@ -3,7 +3,7 @@
 // cones, young street trees. The road works (`works` mechanic) and steel deck
 // plates (`plates`) belong to the map. Field reference: city.js.
 export default {
-  id: 'construction', tag: '🏗 신도시 공사장',
+  id: 'construction', icon: 'crane', tag: '신도시 공사장',
 
   top: 0x8fb8e0, bot: 0xeee2cc, fog: [80, 420], sun: 2.6, sunColor: 0xfff0dc, hemi: [0xe8eef8, 0x9a8a68, 1.0],
 

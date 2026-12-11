@@ -14,6 +14,7 @@ import { mat, getTex, textTex } from '../render/textures.js';
 import { heightSignTex, plateTex } from '../render/mechTextures.js';
 import { aabbHalf } from '../physics/worlds.js';
 import { ROAD_R, ROAD_S, buildStrip, placeOnRoad, frameAt } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const RS = ROAD_R + ROAD_S, WALL = RS + .35;   // inner face of the side walls
 const SLAB = 1.2;                              // ceiling slab thickness (m)
@@ -90,7 +91,7 @@ function tallItems(items, room) {
 }
 
 export default {
-  id: 'tunnel', key: 'tunnels', name: '높이 제한', icon: '🚇',
+  id: 'tunnel', key: 'tunnels', name: '높이 제한', icon: 'height-limit',
 
   parse: (raw, L) => raw.map(([a, b, lim]) => ({ a: a * L, b: b * L, lim })),
 
@@ -111,10 +112,10 @@ export default {
     const lim = Math.min(...list.map(t => t.lim)), room = clearance(lim, T), tall = tallItems(items, room);
     if (!tall.length) return null;
     const names = [...new Set(tall.map(it => it.def.emoji + ' ' + it.def.name))].join(', ');
-    return { title: '🚇 높이 제한보다 높은 짐이 있어요', text: `${names}<br>터널 높이 제한은 ${+lim.toFixed(2)}m, 적재함 바닥에서 <b>${room.toFixed(2)}m</b>까지예요. 이대로 가면 천장에 부딪힙니다. 눕히거나 낮게 실어 보세요.` };
+    return { title: `${icon('height-limit')} 높이 제한보다 높은 짐이 있어요`, text: `${names}<br>터널 높이 제한은 ${+lim.toFixed(2)}m, 적재함 바닥에서 <b>${room.toFixed(2)}m</b>까지예요. 이대로 가면 천장에 부딪힙니다. 눕히거나 낮게 실어 보세요.` };
   },
 
-  onDrive(list, { s, warn }) { list.forEach((t, i) => warn('tn' + i, s > t.a - WARN_AHEAD && s < t.a, `🚇 높이 제한 ${+t.lim.toFixed(2)}m 구간!`)); },
+  onDrive(list, { s, warn }) { list.forEach((t, i) => warn('tn' + i, s > t.a - WARN_AHEAD && s < t.a, `${icon('height-limit')} 높이 제한 ${+t.lim.toFixed(2)}m 구간!`)); },
 
   /** The walls, roof and mound hide whatever is inside: only the portals can be seen through. */
   sightBlocked(list, a, b) {
@@ -149,9 +150,9 @@ export default {
     }
   },
 
-  tag: raw => `🚇 높이 ${+Math.min(...raw.map(t => t[2])).toFixed(2)}m`,
+  tag: raw => `${icon('height-limit')} 높이 ${+Math.min(...raw.map(t => t[2])).toFixed(2)}m`,
   routeZones: list => list.map(t => [t.a, t.b, '#8c8f99']),
-  routeMarks: list => list.map(t => [t.a, '🚇']),
+  routeMarks: list => list.map(t => [t.a, icon('height-limit')]),
 };
 
 /** Move a ceiling slab into place for the truck at arc length s (bed frame). */

@@ -181,13 +181,13 @@
 | Impact Sounds (효과음 60개) | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 필수 아님 (`assets/audio/sfx/KENNEY_LICENSE.txt`) |
 | Happy Clappy Loop (배경음악) | OwlishMedia | https://opengameart.org/content/happy-clappy-loop | CC0 1.0 | 필수 아님 |
 | 엔진음, UI 효과음 | 프로젝트 자체 코드 | `src/systems/` | — | — |
-| UI 아이콘 (버튼·HUD 33종) | Lucide v1.90.0 | https://lucide.dev | ISC | 필수 (저작권·허가 문구 유지, 아래 전문) |
+| UI 아이콘 (버튼·HUD·기믹·테마·업그레이드 52종) | Lucide v1.90.0 | https://lucide.dev | ISC | 필수 (저작권·허가 문구 유지, 아래 전문) |
 
 > CC-BY처럼 크레딧이 필요한 에셋을 추가하면 이 표에 꼭 적고, 게임 안 크레딧 화면에도 넣어야 합니다.
 
 ### Lucide 아이콘 (`src/ui/icons.js`)
 
-버튼과 HUD 아이콘은 [Lucide](https://lucide.dev) v1.90.0의 SVG 경로를 그대로 옮겨 씁니다(`lucide-static` 패키지의 `icons/*.svg`). 새 Lucide 아이콘을 추가할 때는 같은 방식으로 `PATHS`에 경로만 넣고, 직접 그린 아이콘은 이름 옆 주석에 "custom"이라고 적어 구분해 주세요. ISC 라이선스는 아래 저작권·허가 문구를 함께 배포하는 조건으로 사용·수정·배포를 허락합니다.
+버튼과 HUD 아이콘은 [Lucide](https://lucide.dev) v1.90.0의 SVG 경로를 그대로 옮겨 씁니다(`lucide-static` 패키지의 `icons/*.svg`). 기믹·테마 아이콘 중 Lucide에 없는 13종(방지턱, 포트홀, 신호등, 높이 제한, 덤프트럭, 복공판, 돌길, 비포장, 모래 둔덕, 횡단보도, 서스펜션, 타워 크레인, 단풍잎)은 같은 규칙(24×24, 선 두께 2, 둥근 끝, 채우지 않음)으로 이 프로젝트에서 직접 그렸고 `// custom`이 붙어 있습니다. 새 Lucide 아이콘을 추가할 때는 같은 방식으로 `PATHS`에 경로만 넣고, 직접 그린 아이콘은 이름 옆 주석에 "custom"이라고 적어 구분해 주세요. ISC 라이선스는 아래 저작권·허가 문구를 함께 배포하는 조건으로 사용·수정·배포를 허락합니다.
 
 ```
 ISC License

@@ -3,7 +3,7 @@
 // truck's headlights; the aquarium shop glows at the finish. Puddles are the
 // `rain` mechanic. Field reference: city.js.
 export default {
-  id: 'rainnight', tag: '🌧 비 오는 밤거리',
+  id: 'rainnight', icon: 'cloud-rain', tag: '비 오는 밤거리',
 
   top: 0x0b1226, bot: 0x26304a, fog: [30, 260],
   // moonlight: the directional light, cool and soft, from high on the moon's side; a dim blue sky fill

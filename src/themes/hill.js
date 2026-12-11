@@ -1,7 +1,7 @@
 // ⛰ Hill: rolling green countryside, gravel shoulders, scattered farmhouses
 // and a mix of broadleaf trees and conifers. Field reference: city.js.
 export default {
-  id: 'hill', tag: '⛰ 언덕길',
+  id: 'hill', icon: 'mountain', tag: '언덕길',
 
   top: 0x5aa8f5, bot: 0xeaf4ff, fog: [100, 520], sun: 2.7, hemi: [0xd8ecff, 0x748f4a, .95],
 

@@ -2,7 +2,7 @@
 // bales in the fields, a red barn and a small country station on the railway
 // that the road keeps crossing (the `rail` mechanic). Field reference: city.js.
 export default {
-  id: 'orchard', tag: '🍎 기찻길 과수원',
+  id: 'orchard', icon: 'apple', tag: '기찻길 과수원',
 
   top: 0x4f9ce8, bot: 0xf4ecd2, fog: [100, 520], sun: 2.8, sunColor: 0xfff0d0, hemi: [0xe8f0ff, 0x8a9a4a, 1.0],
 

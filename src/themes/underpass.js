@@ -2,7 +2,7 @@
 // Glass towers, ginkgo trees and low concrete underpasses (the `tunnel` mechanic)
 // with the client's data centre at the finish. Field reference: city.js.
 export default {
-  id: 'underpass', tag: '🌁 고가도로 도심',
+  id: 'underpass', icon: 'building-2', tag: '고가도로 도심',
 
   top: 0x8fb0cc, bot: 0xdfe6ea, fog: [70, 380], sun: 2.2, sunColor: 0xfff4e6, hemi: [0xdde8f0, 0x707468, 1.05],
 

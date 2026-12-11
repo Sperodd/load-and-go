@@ -8,13 +8,14 @@ import { rngOf } from '../core/util.js';
 import { LANE } from '../world/roadFrame.js';
 import { rockGeo } from '../world/props.js';
 import '../render/mechTextures.js';
+import { icon } from '../ui/icons.js';
 
 const SLOW = .7;
 const TRACK = .85;                  // wheel track offset from the lane centre (m), the 1 t truck
 const WARN_AHEAD = 30, SIGN_AHEAD = 26;
 
 export default {
-  id: 'rubble', key: 'rubble', name: '돌길', icon: '🪨',
+  id: 'rubble', key: 'rubble', name: '돌길', icon: 'rocks',
 
   /** Stones per wheel track: { s, h, len } sorted by s (seeded, the same every drive). */
   parse(raw, L) {
@@ -38,7 +39,7 @@ export default {
     return u;
   },
 
-  onDrive(list, { s, warn }) { list.forEach((z, i) => warn('rb' + i, s > z.a - WARN_AHEAD && s < z.a, '🪨 돌길! 바퀴 밑에서 돌이 튑니다')); },
+  onDrive(list, { s, warn }) { list.forEach((z, i) => warn('rb' + i, s > z.a - WARN_AHEAD && s < z.a, `${icon('rocks')} 돌길! 바퀴 밑에서 돌이 튑니다`)); },
 
   markingCuts: list => ({ centre: list.map(z => [z.a, z.b]), edge: [] }),
 
@@ -66,6 +67,6 @@ export default {
 
   buildRoadside(list, { sign }) { for (const z of list) sign(z.a - SIGN_AHEAD, -1, 'warnRubble', .85, 1); },
 
-  tag: () => '🪨 돌길',
+  tag: () => `${icon('rocks')} 돌길`,
   routeZones: list => list.map(z => [z.a, z.b, '#7d7468']),
 };

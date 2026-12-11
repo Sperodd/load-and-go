@@ -3,11 +3,12 @@
 //   contract: potholes: [[frac, side], ...]   side 1 = left wheels, -1 = right wheels
 import * as THREE from 'three';
 import { LANE, POT_LEN, POT_D, POT_W } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const WARN_AHEAD = 25;
 
 export default {
-  id: 'pothole', key: 'potholes', name: '포트홀', icon: '🕳',
+  id: 'pothole', key: 'potholes', name: '포트홀', icon: 'pothole',
 
   parse: (raw, L) => raw.map(([f, side]) => ({ s: f * L, side })),
 
@@ -17,7 +18,7 @@ export default {
     return u;
   },
 
-  onDrive(list, { s, warn }) { list.forEach((p, i) => warn('p' + i, s > p.s - WARN_AHEAD && s < p.s, '🕳 포트홀 주의!')); },
+  onDrive(list, { s, warn }) { list.forEach((p, i) => warn('p' + i, s > p.s - WARN_AHEAD && s < p.s, `${icon('pothole')} 포트홀 주의!`)); },
 
   /**
    * The asphalt ribbon is split around each pothole and that short piece is
@@ -37,7 +38,7 @@ export default {
     });
   },
 
-  tag: raw => `🕳 포트홀 ×${raw.length}`,
+  tag: raw => `${icon('pothole')} 포트홀 ×${raw.length}`,
 };
 
 // ---------------------------------------------------------------- pothole mesh

@@ -201,7 +201,7 @@ items: [['piano', 1, 1], ['mattress', 1, 1], ['box_m', 3, 2], ['box_s', 4, 0], .
 
 ```js
 export default {
-  id: 'hill', tag: '⛰ 언덕길',                        // 계약의 theme 값 · 계약 카드 태그
+  id: 'hill', icon: 'mountain', tag: '언덕길',          // 계약의 theme 값 · 계약 카드 태그 아이콘(src/ui/icons.js 이름)과 글자
   top: 0x5aa8f5, bot: 0xeaf4ff,                       // 하늘 위쪽 색, 지평선 색 (안개 색도 이 값)
   fog: [100, 520], sun: 2.7,                          // 안개 시작·끝 거리(m), 햇빛 세기
   hemi: [0xd8ecff, 0x748f4a, .95],                    // 하늘빛, 땅 반사빛, 세기

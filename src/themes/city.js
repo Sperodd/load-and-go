@@ -3,7 +3,7 @@
 const BROADLEAF = [0x4c9a3e, 0x5fae48, 0x3f8a33, 0x77b84a, 0x4b8f5a];
 
 export default {
-  id: 'city', tag: '🏙 시내',
+  id: 'city', icon: 'building-2', tag: '시내',
 
   // ---- sky, fog and light (render/stage.js)
   top: 0x4f9cf0, bot: 0xd5ebff,            // sky gradient top / horizon (horizon = fog colour)

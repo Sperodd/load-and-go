@@ -11,6 +11,7 @@ import { Snd } from '../systems/audio.js';
 import { mat, getTex } from '../render/textures.js';
 import '../render/mechTextures.js';
 import { frameAt, placeOnRoad, ROAD_R, ROAD_S } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const RS = ROAD_R + ROAD_S;
 const TRACKS = [2.2, 6.6];         // track centres after the crossing start (m)
@@ -28,7 +29,7 @@ let crossings = [];                // built crossing gear + train for fx
 const railsOf = c => TRACKS.flatMap(t => [c + t - GAUGE / 2, c + t + GAUGE / 2]);
 
 export default {
-  id: 'rail', key: 'rails', name: '철길 건널목', icon: '🚆',
+  id: 'rail', key: 'rails', name: '철길 건널목', icon: 'train-front',
 
   parse: (raw, L) => raw.map(f => f * L),
 
@@ -53,7 +54,7 @@ export default {
 
   onDrive(list, { s, prevS, T, warn }) {
     list.forEach((c, i) => {
-      warn('rl' + i, s > c - STOP_TO - 40 && s < c - STOP_TO, '🚆 철길 건널목! 일시정지');
+      warn('rl' + i, s > c - STOP_TO - 40 && s < c - STOP_TO, `${icon('train-front')} 철길 건널목! 일시정지`);
       for (const r of railsOf(c)) for (const ax of [T.wb / 2, -T.wb / 2]) if (prevS + ax < r && s + ax >= r) Snd.thud(.35);
     });
   },
@@ -106,8 +107,8 @@ export default {
     }
   },
 
-  tag: raw => `🚆 철길 ×${raw.length}`,
-  routeMarks: list => list.map(c => [c, '🚆']),
+  tag: raw => `${icon('train-front')} 철길 ×${raw.length}`,
+  routeMarks: list => list.map(c => [c, icon('train-front')]),
 };
 
 // ---------------------------------------------------------------- world building

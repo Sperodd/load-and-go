@@ -8,6 +8,7 @@ import { ctx } from '../core/ctx.js';
 import { canvasTex, mat } from '../render/textures.js';
 import { plateTex } from '../render/mechTextures.js';
 import { frameAt, placeOnRoad, LANE, ROAD_R } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const TAPER = 17;                   // length of each swerve (m)
 const SLOW = 30 / 3.6;
@@ -31,7 +32,7 @@ const getDrumTex = () => drumTex ??= canvasTex(64, 128, (g, w, h) => {
 }, true);
 
 export default {
-  id: 'works', key: 'works', name: '공사 구간', icon: '🚧',
+  id: 'works', key: 'works', name: '공사 구간', icon: 'construction',
 
   parse: (raw, L) => raw.map(([a, b, w = 3.4]) => ({ a: a * L, b: b * L, w })),
 
@@ -41,8 +42,8 @@ export default {
 
   onDrive(list, { s, warn }) {
     list.forEach((z, i) => {
-      warn('wk' + i, s > z.a - WARN_AHEAD && s < z.a, '🚧 공사 구간! 차로가 갑자기 바뀝니다');
-      warn('wx' + i, s > z.b - TAPER - 12 && s < z.b - TAPER, '↪ 원래 차로로 복귀!');
+      warn('wk' + i, s > z.a - WARN_AHEAD && s < z.a, `${icon('construction')} 공사 구간! 차로가 갑자기 바뀝니다`);
+      warn('wx' + i, s > z.b - TAPER - 12 && s < z.b - TAPER, `${icon('corner-up-right')} 원래 차로로 복귀!`);
     });
   },
 
@@ -75,7 +76,7 @@ export default {
     for (const m of boards) m.emissiveIntensity = on ? 2.2 : .15;
   },
 
-  tag: raw => `🚧 공사 구간 ×${raw.length}`,
+  tag: raw => `${icon('construction')} 공사 구간 ×${raw.length}`,
   routeZones: list => list.map(z => [z.a, z.b, '#ff8a1f']),
 };
 

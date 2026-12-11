@@ -5,7 +5,7 @@
 export const CROSS_LEN = 4;         // crossing length along the road (m)
 
 export default {
-  id: 'crosswalk', key: 'crosswalks', name: '횡단보도', icon: '🚸', gameplay: false,
+  id: 'crosswalk', key: 'crosswalks', name: '횡단보도', icon: 'crosswalk', gameplay: false,
 
   parse: (raw, L) => raw.map(f => f * L),
 

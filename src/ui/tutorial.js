@@ -11,6 +11,7 @@ import { getPref, setPref } from '../systems/save.js';
 import { EQUIP_BY_ID } from '../equipment/index.js';
 import { IS_TOUCH } from '../systems/graphics.js';
 import { UPGRADES } from '../data/progression.js';
+import { icon } from './icons.js';
 
 const SEEN = 'tutSeen';
 let page = 0, pages = 0, curKey = null, goAction = null;   // goAction: what the last page's main button does besides closing
@@ -146,7 +147,7 @@ export function openGarageGuide(money, upg, onGo) {
         ${tip('🧱', '적재함 펜스', '짐이 옆으로 넘어가지 않게 막아요.')}
       </ul>
       <p class="ctlTip">${can.length
-        ? `💡 지금 가진 돈 <b>${fmt(money)}</b>으로 바로 살 수 있어요: ${can.slice(0, 3).map(x => `${x.u.icon} ${x.lv[0]} (${fmt(x.lv[1])})`).join(' · ')}${can.length > 3 ? ` 외 ${can.length - 3}개` : ''}`
+        ? `💡 지금 가진 돈 <b>${fmt(money)}</b>으로 바로 살 수 있어요: ${can.slice(0, 3).map(x => `${icon(x.u.icon)} ${x.lv[0]} (${fmt(x.lv[1])})`).join(' · ')}${can.length > 3 ? ` 외 ${can.length - 3}개` : ''}`
         : `💡 지금 가진 돈은 <b>${fmt(money)}</b>. 가장 싼 업그레이드는 ${fmt(Math.min(...next.map(x => x.lv[1])))}부터예요.`}
         <br>차고는 결과 화면이나 계약 게시판의 <b>🔧 차고</b> 버튼으로 언제든 갈 수 있어요.</p>
     </section>`,

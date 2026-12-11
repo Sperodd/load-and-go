@@ -9,6 +9,7 @@ import { tanAt } from '../world/roadFrame.js';
 import { setTruckPose } from '../world/truck.js';
 import { physStep } from '../physics/cargoSim.js';
 import { speedLimit, brakeLimit, roadInput, truckAccel, onDrive, laneShift, driveControl } from '../mechanics/index.js';
+import { icon } from '../ui/icons.js';
 
 /** Precompute target speed per metre from curvature, mechanics (bumps, rough, ...) and accel limits. */
 export function prepareProfile() {
@@ -97,7 +98,7 @@ export function driveStep(dt) {
   // hazard warnings (once each) and per-step mechanic effects (sounds, ...)
   const warn = (key, cond, msg) => { if (cond && !DS.warned.has(key)) { DS.warned.add(key); emit('drive:warn', msg); } };
   onDrive(C, { s, prevS, T, warn });
-  C.curveWarn.forEach((c, i) => warn('c' + i, s > c - 30 && s < c, '↪ 급커브!'));
+  C.curveWarn.forEach((c, i) => warn('c' + i, s > c - 30 && s < c, `${icon('corner-up-right')} 급커브!`));
 }
 
 function onArrive() { ctx.state = 'arrive'; DS.arriveT = 0; emit('drive:arrive'); }

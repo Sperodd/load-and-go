@@ -9,7 +9,7 @@
 // and use its id in a contract's `theme` field (src/data/contracts.js).
 //
 // ─── Theme definition ────────────────────────────────────────────────────
-// id, tag                   id used by contracts · contract card tag ('🏙 시내')
+// id, icon, tag             id used by contracts · contract card tag: icon name (ui/icons.js) and text ('시내')
 // top, bot                  sky gradient colours (bot is also the fog colour)
 // fog [near, far]           fog distance (m)
 // sun, sunColor, hemi [sky, ground, intensity]   light (sunColor optional, warm for sunsets)

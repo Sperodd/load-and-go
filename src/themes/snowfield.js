@@ -3,7 +3,7 @@
 // lodge at the finish. Nothing stops the crosswind here (`wind` mechanic on a
 // `snow` road). Field reference: city.js.
 export default {
-  id: 'snowfield', tag: '🌨 눈보라 고원',
+  id: 'snowfield', icon: 'cloud-snow', tag: '눈보라 고원',
 
   top: 0xa9b9c9, bot: 0xeef2f6, fog: [35, 260], sun: 1.5, hemi: [0xf0f4ff, 0xc8d0dc, 1.3],
   snow: true,

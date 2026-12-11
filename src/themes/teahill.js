@@ -2,7 +2,7 @@
 // and mist, dark cedars along the ridges, a wooden pavilion and the tea house
 // at the top. Steep grades (`steep`) on a rain-wet road. Field reference: city.js.
 export default {
-  id: 'teahill', tag: '🍵 비 내리는 녹차밭',
+  id: 'teahill', icon: 'leaf', tag: '비 내리는 녹차밭',
 
   top: 0x9fb3b8, bot: 0xd9e2e0, fog: [25, 210], sun: 1.3, hemi: [0xe0ece8, 0x6a8a5a, 1.25],
   rain: true,

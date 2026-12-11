@@ -18,6 +18,7 @@
 import { CONTRACTS } from '../data/contracts.js';
 import { UPGRADES } from '../data/progression.js';
 import { save } from '../systems/save.js';
+import { icon } from '../ui/icons.js';
 
 const UPG = Object.fromEntries(UPGRADES.map(u => [u.k, u]));
 const contract = id => CONTRACTS.find(c => c.id === id);
@@ -33,7 +34,7 @@ export const REQUIREMENTS = [
   {
     key: 'upgrade',
     ok: (r, s) => (s.upg[r.upgrade] ?? 0) >= r.level,
-    text: r => { const u = UPG[r.upgrade]; return `${u.icon} ${u.name}: ${u.levels[r.level][0]} 이상`; },
+    text: r => { const u = UPG[r.upgrade]; return `${icon(u.icon)} ${u.name}: ${u.levels[r.level][0]} 이상`; },
     check: r => !UPG[r.upgrade] ? `없는 업그레이드 '${r.upgrade}'` : !UPG[r.upgrade].levels[r.level] ? `'${r.upgrade}'에 ${r.level}단계가 없습니다` : null,
   },
   {

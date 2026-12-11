@@ -11,7 +11,7 @@ export function buildRouteBar() {
   const zone = (a, b, col) => el.insertAdjacentHTML('beforeend', `<div class="z" style="left:${pc(a)};width:${((b - a) / C.L * 100).toFixed(2)}%;background:${col}"></div>`);
   for (const [a, b, col] of routeZones(C)) zone(a, b, col);
   for (const [s, html] of routeMarks(C)) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(s)}">${html}</div>`);
-  for (const c of C.curveWarn) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(c)};top:12px;font-size:10px">↪</div>`);
+  for (const c of C.curveWarn) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(c)};top:12px;font-size:10px">${icon('corner-up-right')}</div>`);
   $('#rtName').innerHTML = `${icon('truck')} ${CONTRACTS[ctx.curIdx].title}`;
 }
 

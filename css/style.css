@@ -428,3 +428,7 @@ body.touch .wcSizer{display:flex;align-items:center;gap:8px;height:44px;padding:
 #routeTruck{transform:translateX(-50%);color:var(--or2);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
 #routeTruck .ico{display:block}
 .fl .ico{vertical-align:-.15em}
+/* phase 2: mechanic marks on the route bar, upgrade icons in the garage */
+#routeMarks .m{color:#ffd35a;filter:drop-shadow(0 1px 1px rgba(0,0,0,.7))}
+#routeMarks .m .ico{display:block}
+.up .uh i{color:var(--or2);display:flex}

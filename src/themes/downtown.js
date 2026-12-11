@@ -5,7 +5,7 @@
 const BLOSSOM = [0xf7b6c8, 0xf3a2bb, 0xfbcadb, 0xee93ae, 0xf9d6e2];
 
 export default {
-  id: 'downtown', tag: '🌇 노을 카페거리',
+  id: 'downtown', icon: 'sunset', tag: '노을 카페거리',
 
   top: 0x3b5cc4, bot: 0xffc48e, fog: [85, 440], sun: 2.4, sunColor: 0xffb877, hemi: [0xffd3a8, 0x8a6a52, 1.0],
 

@@ -6,7 +6,7 @@ import desert from './desert.js';
 
 export default {
   ...desert,
-  id: 'desertworks', tag: '🛢 사막 플랜트',
+  id: 'desertworks', icon: 'cylinder', tag: '사막 플랜트',
 
   top: 0x5a9ad8, bot: 0xf0d2a0, fog: [90, 520],
 

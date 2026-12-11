@@ -128,18 +128,20 @@ src/mechanics/
 
 1. **파일 만들기:** `src/mechanics/puddle.js`. 비슷한 기존 기믹을 복사해서 시작하세요(구간형은 `rough.js`·`wind.js`, 지점형은 `bump.js`).
    ```js
-   // 💧 Puddle: ... (무엇을 하는지, 계약 데이터 형식)
+   // Puddle: ... (무엇을 하는지, 계약 데이터 형식)
    //   contract: puddles: [[from, to], ...]
+   import { icon } from '../ui/icons.js';
    export default {
-     id: 'puddle', key: 'puddles', name: '물웅덩이', icon: '💧',
+     id: 'puddle', key: 'puddles', name: '물웅덩이', icon: 'droplet',   // icon: src/ui/icons.js의 아이콘 이름
      parse: (raw, L) => raw.map(([a, b]) => [a * L, b * L]),
-     onDrive(list, { s, warn }) { list.forEach((p, i) => warn('pd' + i, s > p[0] - 25 && s < p[0], '💧 물웅덩이!')); },
+     onDrive(list, { s, warn }) { list.forEach((p, i) => warn('pd' + i, s > p[0] - 25 && s < p[0], `${icon('droplet')} 물웅덩이!`)); },
      buildRoadside(list, { sign }) { /* 경고 표지판 */ },
-     tag: raw => `💧 물웅덩이 ×${raw.length}`,
+     tag: raw => `${icon('droplet')} 물웅덩이 ×${raw.length}`,
      routeZones: list => list.map(p => [p[0], p[1], '#5aa0e6']),
      // + 실제 물리 효과 훅 (예: truckAccel, cargoForce)
    };
    ```
+   카드 태그·경고·경로 바 표시에는 이모지 대신 `icon('이름')`을 씁니다. 맞는 아이콘이 없으면 [Lucide](https://lucide.dev)에서 찾아 `src/ui/icons.js`의 `PATHS`에 경로를 붙여 넣거나, 같은 규칙(24×24, 선 두께 2, 둥근 끝, 채우지 않음)으로 직접 그리고 `// custom`을 붙이세요.
 2. **등록하기:** `src/mechanics/index.js`의 `import`와 `MECHANICS` 목록에 추가합니다. 목록 순서는 카드 태그와 경로 바 표시 순서입니다.
 3. **맵 만들기:** `src/data/contracts.js`에 이 기믹을 대표로 하는 계약을 추가합니다(`mechanic: 'puddle'`, `puddles: [...]`).
 4. **문서 고치기:** 이 문서의 "지금 맵들" 표, [GDD](GDD.md) 8장 계약 표, [에셋 정리표](ASSETS.md)의 도로 이벤트 소리 표.

@@ -11,7 +11,7 @@ const SWAY = 1.1;                   // peak sideways acceleration (m/s²)
 const SWAY_FULL_SPEED = 8;          // sway reaches full strength at this speed (m/s)
 
 export default {
-  id: 'snow', key: 'snow', name: '눈길', icon: '❄',
+  id: 'snow', key: 'snow', name: '눈길', icon: 'snowflake',
 
   parse: () => ({}),
 
@@ -24,5 +24,5 @@ export default {
 
   bedFriction: () => BED_FRICTION,
 
-  // no card tag: the theme tag (❄ 눈길) already says it
+  // no card tag: the theme tag (눈길) already says it
 };

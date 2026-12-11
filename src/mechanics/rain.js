@@ -14,6 +14,7 @@ import { scene } from '../render/stage.js';
 import { canvasTex } from '../render/textures.js';
 import '../render/mechTextures.js';
 import { frameAt, tanAt, LANE } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const BED_FRICTION = .8;
 const DEPTH = .035;                 // hollow under the water (m)
@@ -61,7 +62,7 @@ function swerveAt(p, s) {
 }
 
 export default {
-  id: 'rain', key: 'puddles', name: '빗길 물웅덩이', icon: '💧',
+  id: 'rain', key: 'puddles', name: '빗길 물웅덩이', icon: 'droplet',
 
   parse: (raw, L) => raw.map(([f, side, len = 3.2]) => ({ s: f * L, side, len, ph: null })),
 
@@ -99,7 +100,7 @@ export default {
 
   onDrive(list, { s, warn }) {
     list.forEach((p, i) => {
-      warn('pd' + i, s > p.s - WARN_AHEAD && s < p.s, '💧 물웅덩이! 바퀴가 미끄러집니다');
+      warn('pd' + i, s > p.s - WARN_AHEAD && s < p.s, `${icon('droplet')} 물웅덩이! 바퀴가 미끄러집니다`);
       warn('pb' + i, s > p.s + 2 && s < p.s + 12, '😱 휘청! 운전자가 급히 브레이크');
     });
   },
@@ -117,8 +118,8 @@ export default {
 
   fx: updateSplash,
 
-  tag: raw => `💧 물웅덩이 ×${raw.length}`,
-  routeMarks: list => list.map(p => [p.s, '💧']),
+  tag: raw => `${icon('droplet')} 물웅덩이 ×${raw.length}`,
+  routeMarks: list => list.map(p => [p.s, icon('droplet')]),
 };
 
 // ---------------------------------------------------------------- splash particles

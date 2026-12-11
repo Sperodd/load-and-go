@@ -13,7 +13,7 @@
 // ─── Mechanic definition ─────────────────────────────────────────────────
 // id          unique id, used in a contract's `mechanic` / `support` fields
 // key         contract field holding this mechanic's raw data
-// name, icon  shown to the player
+// name, icon  shown to the player (icon: a name from ui/icons.js)
 // gameplay    false = decoration only (no physical effect); never counts as a map's mechanic
 // parse(raw, L)                     contract data → course data in metres (L = route length)
 //

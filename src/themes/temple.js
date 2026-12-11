@@ -2,7 +2,7 @@
 // dark pines, rock outcrops, stone lanterns by the road, a stone pagoda and the
 // temple hall at the top (steep grades: the `steep` mechanic). Field reference: city.js.
 export default {
-  id: 'temple', tag: '🍁 단풍 산사길',
+  id: 'temple', icon: 'maple-leaf', tag: '단풍 산사길',
 
   top: 0x5c9ee8, bot: 0xf2e6d0, fog: [80, 460], sun: 2.6, sunColor: 0xffe8c8, hemi: [0xe8eeff, 0x8a6a40, 1.0],
 

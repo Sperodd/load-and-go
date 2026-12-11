@@ -1,7 +1,7 @@
 // 🌊 Coast: sandy shore beside the sea, concrete shoulders with guardrails,
 // palm groves with ferns and beach grass, and lots of rocks. Field reference: city.js.
 export default {
-  id: 'coast', tag: '🌊 해안도로',
+  id: 'coast', icon: 'waves', tag: '해안도로',
 
   top: 0x2f8fe6, bot: 0xd9f1ff, fog: [110, 560], sun: 2.9, hemi: [0xd6f0ff, 0xc8b27a, 1.0],
   sea: true,

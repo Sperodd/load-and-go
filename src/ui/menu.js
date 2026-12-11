@@ -10,7 +10,7 @@ import { lockState } from '../game/unlock.js';
 import { icon, stars as starIcons } from './icons.js';
 
 function hazTags(c) {
-  const t = [THEMES[c.theme]?.tag];
+  const th = THEMES[c.theme], t = [th && `${icon(th.icon)} ${th.tag}`];
   t.push(...contractTags(c));
   t.push(`${icon('gauge')} ${c.kmh}km/h`);
   return t.map(x => `<span>${x}</span>`).join('');
@@ -101,7 +101,7 @@ export function renderGarage(onBuy) {
   for (const u of UPGRADES) {
     const lv = save.upg[u.k], max = u.levels.length - 1, nx = lv < max ? u.levels[lv + 1] : null;
     const d = document.createElement('div'); d.className = 'up';
-    d.innerHTML = `<div class="uh"><i>${u.icon}</i>${u.name}</div><div class="lv">${u.levels.map((_, i) => `<b class="${i <= lv ? 'on' : ''}"></b>`).join('')}</div>
+    d.innerHTML = `<div class="uh"><i>${icon(u.icon)}</i>${u.name}</div><div class="lv">${u.levels.map((_, i) => `<b class="${i <= lv ? 'on' : ''}"></b>`).join('')}</div>
       <div class="cur">현재: ${u.levels[lv][0]}</div><div class="ud">${u.desc(lv)}</div>
       <div class="ub">${nx ? `<span>다음: <b>${nx[0]}</b><br><small style="opacity:.7">${u.desc(lv + 1)}</small></span>` : `<span>${icon('circle-check')} 최고 단계</span>`}</div>
       ${nx ? `<button class="primary" ${save.money < nx[1] ? 'disabled' : ''}>구매 · ${fmt(nx[1])}</button>` : ''}`;

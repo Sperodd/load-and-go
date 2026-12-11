@@ -3,7 +3,7 @@
 // Visual only: the slippery road is the `snow` MECHANIC (src/mechanics/snow.js).
 // Field reference: city.js.
 export default {
-  id: 'snow', tag: '❄ 눈길',
+  id: 'snow', icon: 'snowflake', tag: '눈길',
 
   top: 0x8fa9c2, bot: 0xe6ecf2, fog: [40, 300], sun: 1.7, hemi: [0xe8f0ff, 0xb9c4d2, 1.25],
   snow: true,

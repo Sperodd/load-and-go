@@ -2,7 +2,7 @@
 // a few oasis palms and the domed resort at the finish. The sand swells across
 // the road are the `dunes` mechanic. Field reference: city.js.
 export default {
-  id: 'desert', tag: '🏜 사막 오아시스',
+  id: 'desert', icon: 'dunes', tag: '사막 오아시스',
 
   top: 0x3f8fe0, bot: 0xf6dfb0, fog: [120, 600], sun: 3.1, sunColor: 0xfff0d0, hemi: [0xffe8c8, 0xc89a60, 1.1],
 

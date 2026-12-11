@@ -7,6 +7,7 @@
 import * as THREE from 'three';
 import { ctx, DS } from '../core/ctx.js';
 import { placeOnRoad } from '../world/roadFrame.js';
+import { icon } from '../ui/icons.js';
 
 const EMERGENCY = 6.0;              // braking deceleration for a red light (m/s², ≈0.6 g) — normal braking is 2.2–3.4
 const BRAKE_ZONE = 45;              // metres before the line where emergency braking is allowed
@@ -17,7 +18,7 @@ const STOP_TO_CROSS = 5;           // truck centre stops this far before the cro
 let lights = [];                    // [{ s, red, green }] of the built course, for the fx hook
 
 export default {
-  id: 'stoplight', key: 'stoplights', name: '신호등', icon: '🚦',
+  id: 'stoplight', key: 'stoplights', name: '신호등', icon: 'traffic-light',
 
   parse: (raw, L) => raw.map(f => f * L - STOP_TO_CROSS),
 
@@ -25,7 +26,7 @@ export default {
 
   brakeLimit: (list, s) => list.some(p => s > p - BRAKE_ZONE && s <= p) ? EMERGENCY : 0,
 
-  onDrive(list, { s, warn }) { list.forEach((p, i) => warn('sl' + i, s > p - WARN_AHEAD && s < p, '🚦 빨간불! 급정거합니다')); },
+  onDrive(list, { s, warn }) { list.forEach((p, i) => warn('sl' + i, s > p - WARN_AHEAD && s < p, `${icon('traffic-light')} 빨간불! 급정거합니다`)); },
 
   /** Signal pole on our side with a head hanging over the lane. */
   buildRoadside(list, { group, postM, RS }) {
@@ -57,6 +58,6 @@ export default {
     }
   },
 
-  tag: raw => `🚦 신호등 ×${raw.length}`,
-  routeMarks: list => list.map(p => [p, '🚦']),
+  tag: raw => `${icon('traffic-light')} 신호등 ×${raw.length}`,
+  routeMarks: list => list.map(p => [p, icon('traffic-light')]),
 };
