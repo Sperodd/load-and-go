@@ -39,7 +39,7 @@ export const REQUIREMENTS = [
   {
     key: 'stars',
     ok: (r, s) => totalStars(s) >= r.stars,
-    text: r => `★ 별 ${r.stars}개 모으기 (지금 ${totalStars()}개)`,
+    text: r => `별 ${r.stars}개 모으기 (지금 ${totalStars()}개)`,
     check: r => r.stars > 0 ? null : '별 개수가 잘못되었습니다',
   },
 ];

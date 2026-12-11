@@ -4,6 +4,7 @@ import * as THREE from 'three';
 import { ctx } from '../core/ctx.js';
 import { V3, Q, clamp } from '../core/util.js';
 import { emit } from '../core/events.js';
+import { icon } from '../ui/icons.js';
 import { ITEMS } from '../data/items.js';
 import { Snd } from '../systems/audio.js';
 import { camera } from '../render/stage.js';
@@ -109,7 +110,7 @@ export function updateGhost() {
 export function placeGhost() {
   if (tool.id) { useTool(); return; }
   if (!ghost.obj || !ghost.shown) return;
-  if (!ghost.ok) { emit('toast', { msg: '🚫 ' + ghost.why, cls: 'bad' }); return; }
+  if (!ghost.ok) { emit('toast', { msg: icon('ban') + ' ' + ghost.why, cls: 'bad' }); return; }
   const it = ctx.items.find(i => i.type === ghost.type && i.state === 'inv'); if (!it) return;
   it.state = 'loaded';
   it.body = createBody(ctx.physics.lw, it, ghost.obj.position, ghost.q, true);

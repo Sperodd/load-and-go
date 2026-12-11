@@ -2,12 +2,13 @@
 import { $, V3, fmt } from '../core/util.js';
 import { save } from '../systems/save.js';
 import { camera } from '../render/stage.js';
+import { icon } from './icons.js';
 
 const SCREENS = ['#menu', '#garage', '#loadUI', '#driveUI', '#result'];
 export function showScreen(id) { for (const s of SCREENS) $(s).classList.toggle('hide', s !== id); }
 
 export function updateMoney() {
-  const m = $('#money'); m.textContent = '💰 ' + fmt(save.money); m.classList.toggle('neg', save.money < 0);
+  const m = $('#money'); m.innerHTML = icon('coins') + ' ' + fmt(save.money); m.classList.toggle('neg', save.money < 0);
 }
 
 export function toast(html, cls = '') {
@@ -20,7 +21,7 @@ export function toast(html, cls = '') {
 const floaters = [];
 /** Text that floats up from an item's 3D position. */
 export function floater(it, text) {
-  const el = document.createElement('div'); el.className = 'fl'; el.textContent = text; $('#floaters').appendChild(el);
+  const el = document.createElement('div'); el.className = 'fl'; el.innerHTML = text;   // our own strings only (may hold an icon) $('#floaters').appendChild(el);
   floaters.push({ el, it, t: 0 });
 }
 export function updateFloaters(dt) {
@@ -37,7 +38,7 @@ export function updateFloaters(dt) {
 export function confirmBox(title, text, yes = '그래도 출발', no = '취소') {
   return new Promise(res => {
     $('#cfT').textContent = title; $('#cfP').innerHTML = text; $('#confirm').classList.remove('hide');
-    $('#cfYes').textContent = yes; $('#cfNo').textContent = no;
+    $('#cfYes').innerHTML = yes; $('#cfNo').innerHTML = no;
     $('#cfYes').onclick = () => { $('#confirm').classList.add('hide'); res(true); };
     $('#cfNo').onclick = () => { $('#confirm').classList.add('hide'); res(false); };
   });

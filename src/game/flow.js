@@ -23,6 +23,7 @@ import { renderContracts, renderGarage } from '../ui/menu.js';
 import { renderInv, renderLoadStats, renderGhostInfo, guideDone } from '../ui/loadHud.js';
 import { buildRouteBar, renderCargo } from '../ui/driveHud.js';
 import { renderResult } from '../ui/result.js';
+import { icon } from '../ui/icons.js';
 import { maybeContractTutorial, garageGuideDue, openGarageGuide } from '../ui/tutorial.js';
 
 // ---- simulation → UI wiring
@@ -35,17 +36,17 @@ let guideCheered = true;
 function guideCheer() {
   if (ctx.state !== 'load' || !CONTRACTS[ctx.curIdx].guide) return;
   if (!guideDone()) guideCheered = false;
-  else if (!guideCheered) { guideCheered = true; toast('✅ 장비 사용법을 모두 익혔어요! 이제 출발해 보세요', 'good'); }
+  else if (!guideCheered) { guideCheered = true; toast(`${icon('circle-check')} 장비 사용법을 모두 익혔어요! 이제 출발해 보세요`, 'good'); }
 }
 
 on('load:changed', refreshLoadUI);
 on('toast', ({ msg, cls }) => toast(msg, cls));
 on('item:lost', it => { toast(`${it.def.emoji} ${it.def.name} 낙하!`, 'bad'); Snd.play('impactPunch_heavy'); });
 on('item:unloaded', it => { toast(`${it.def.emoji} ${it.def.name}이(가) 떨어져서 다시 내렸어요`, 'warn'); refreshLoadUI(); });
-on('item:broken', it => { tintItem(it); floater(it, '💥 파손!'); toast(`💥 ${it.def.name} 파손!`, 'bad'); Snd.play(it.def.snd.brk); });
+on('item:broken', it => { tintItem(it); floater(it, `${icon('package-x')} 파손!`); toast(`${icon('package-x')} ${it.def.name} 파손!`, 'bad'); Snd.play(it.def.snd.brk); });
 on('drive:warn', msg => { toast(msg, 'warn'); Snd.warn(); });
-on('equip:broken', ({ tool }) => { toast(`💥 ${tool.emoji} ${tool.name}이(가) 끊어졌어요!`, 'bad'); Snd.play('impactPunch_heavy'); });
-on('drive:arrive', () => toast('🏁 도착! 짐 상태를 확인하는 중…', 'good'));
+on('equip:broken', ({ tool }) => { toast(`${icon('package-x')} ${tool.emoji} ${tool.name}이(가) 끊어졌어요!`, 'bad'); Snd.play('impactPunch_heavy'); });
+on('drive:arrive', () => toast(`${icon('flag')} 도착! 짐 상태를 확인하는 중…`, 'good'));
 
 // ---- screens
 export function goMenu() {
@@ -55,7 +56,7 @@ export function goMenu() {
   garageHint($('#btnGarage'));
 }
 
-/** The 🔧 garage buttons glow after contract #1 is cleared, until the garage has been opened once. */
+/** The garage buttons glow after contract #1 is cleared, until the garage has been opened once. */
 const garageHint = btn => btn?.classList.toggle('pulseHint', !!save.cleared.c1 && !getPref('garageVisited', false));
 
 export function goGarage() {
@@ -89,7 +90,7 @@ export function startContract(idx) {
 
 export async function depart() {
   const items = ctx.items, loaded = items.filter(i => i.state === 'loaded');
-  if (!loaded.length) { toast('🚫 짐을 하나 이상 실어 주세요', 'bad'); return; }
+  if (!loaded.length) { toast(`${icon('ban')} 짐을 하나 이상 실어 주세요`, 'bad'); return; }
   const miss = items.filter(i => i.required && i.state !== 'loaded');
   const guide = (CONTRACTS[ctx.curIdx].guide || []).filter(g => !usedCount(g.tool));
   if (guide.length) {
@@ -109,7 +110,7 @@ export async function depart() {
   for (const it of items) if (it.state === 'loaded') { it.damage = 0; it.pend = 0; it.slosh = null; }
   showScreen('#driveUI'); buildRouteBar(); renderCargo();
   resetCamLook(ctx.truck.group.position); Snd.init(); Snd.tone(330, .12, 'square', .07); Snd.tone(440, .2, 'square', .07, .12);
-  toast('🚚 출발!', 'good');
+  toast(`${icon('truck')} 출발!`, 'good');
 }
 
 export function unloadToMenu() { clearItems(); goMenu(); }
@@ -118,10 +119,10 @@ export function unloadToMenu() { clearItems(); goMenu(); }
 export function exitStage() {
   hideConfirm(); clearItems();
   resetDrive(); setTruckPose(0); resetCamLook(ctx.truck.group.position);
-  goMenu(); toast('🚪 스테이지에서 나왔어요', 'warn');
+  goMenu(); toast(`${icon('door-open')} 스테이지에서 나왔어요`, 'warn');
 }
 
-export function setSimSpeed(v) { ctx.simSpeed = v; $('#btnSpeed').textContent = `⏩ ${v}x`; }
+export function setSimSpeed(v) { ctx.simSpeed = v; $('#btnSpeed').innerHTML = `${icon('fast-forward')} ${v}x`; }
 export function cycleSimSpeed() { setSimSpeed(ctx.simSpeed === 1 ? 2 : ctx.simSpeed === 2 ? 4 : 1); }
 
 export function showResult() {

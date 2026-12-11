@@ -412,3 +412,19 @@ body.touch .wcSizer{display:flex;align-items:center;gap:8px;height:44px;padding:
 @keyframes pulseHint{0%,100%{box-shadow:0 0 0 0 rgba(255,138,31,.0),0 3px 0 rgba(0,0,0,.25)}50%{box-shadow:0 0 0 6px rgba(255,138,31,.35),0 3px 0 rgba(0,0,0,.25)}}
 .pulseHint::after{content:'NEW';position:absolute;top:-8px;right:-6px;font-size:10px;font-weight:900;padding:2px 6px;border-radius:8px;background:var(--red,#ff5a5a);color:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
 @media (prefers-reduced-motion:reduce){.pulseHint{animation:none;box-shadow:0 0 0 3px rgba(255,138,31,.5)}}
+
+/* ---- SVG icons (src/ui/icons.js): 1em, text colour; sit on the text baseline like a glyph */
+.ico{display:inline-block;width:1em;height:1em;vertical-align:-.14em;flex:none;overflow:visible}
+#money .ico{color:var(--yellow)}
+#btnSound .ico,#btnSettings .ico{font-size:18px;vertical-align:-.2em}
+.wcSkip .ico{font-size:17px;vertical-align:-.2em}
+.stars .ico{margin-right:1px}
+.stars .ico.off,.rhead .rs .ico.off{opacity:.45}
+.rhead .rs .ico{filter:drop-shadow(0 3px 0 #a86f00)}
+.rhead .rs{text-shadow:none}
+.req .ico{vertical-align:-.12em}
+.lock .lreq .ico{margin-right:3px}
+.wcSizer .ico{font-size:16px}
+#routeTruck{transform:translateX(-50%);color:var(--or2);filter:drop-shadow(0 1px 1px rgba(0,0,0,.6))}
+#routeTruck .ico{display:block}
+.fl .ico{vertical-align:-.15em}

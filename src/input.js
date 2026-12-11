@@ -12,11 +12,12 @@ import { openControlsTutorial } from './ui/tutorial.js';
 import { turnPage } from './ui/menu.js';
 import { initTouch } from './ui/touch.js';
 import { initPanelSize } from './ui/panelSize.js';
+import { icon } from './ui/icons.js';
 
 /** Keyboard shortcuts for rotating the held item (see ROTATIONS in loading.js). */
 const ROT_KEYS = { q: 'yl', e: 'yr', r: 'tx', f: 'tz' };
 
-function camCycle() { $('#btnCam').textContent = cycleCam(); Snd.click(); }
+function camCycle() { $('#btnCam').innerHTML = `${icon('video')} ${cycleCam()}`; Snd.click(); }
 
 export function bindInput() {
   initDocks(); initSettings(exitStage); initTouch(); initPanelSize();
@@ -62,5 +63,5 @@ export function bindInput() {
   $('#btnGarageBack').onclick = () => { Snd.click(); goMenu(); };
   $('#btnSpeed').onclick = () => { cycleSimSpeed(); Snd.click(); };
   $('#btnCam').onclick = camCycle;
-  $('#btnSound').onclick = () => { Snd.init(); Snd.setOn(!Snd.on); $('#btnSound').textContent = Snd.on ? '🔊' : '🔇'; };
+  $('#btnSound').onclick = () => { Snd.init(); Snd.setOn(!Snd.on); $('#btnSound').innerHTML = icon(Snd.on ? 'volume-2' : 'volume-x'); };
 }

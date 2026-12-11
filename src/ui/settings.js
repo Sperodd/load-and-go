@@ -5,6 +5,7 @@ import { ctx } from '../core/ctx.js';
 import { $ } from '../core/util.js';
 import { Snd } from '../systems/audio.js';
 import { confirmBox } from './common.js';
+import { icon } from './icons.js';
 import { gfxLevel, setGfx, IS_MOBILE } from '../systems/graphics.js';
 import { openWelcome } from './welcome.js';
 
@@ -55,7 +56,7 @@ async function exitAsk() {
   const driving = ctx.state !== 'load';
   const ok = await confirmBox('스테이지에서 나갈까요?',
     driving ? '지금 나가면 이번 운송은 <b>취소</b>되고 정산하지 않아요.<br>돈과 진행 상황은 그대로예요.'
-      : '실어 둔 짐은 모두 내려요. 계약 게시판으로 돌아갑니다.', '🚪 나가기', '계속 하기');
+      : '실어 둔 짐은 모두 내려요. 계약 게시판으로 돌아갑니다.', `${icon('door-open')} 나가기`, '계속 하기');
   if (!ok) return;
   closeSettings(); onExit();
 }

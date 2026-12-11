@@ -21,6 +21,7 @@ import { updateDriveText, drawG } from './ui/driveHud.js';
 import { bindInput } from './input.js';
 import { initWelcome } from './ui/welcome.js';
 import { initTutorial } from './ui/tutorial.js';
+import { fillIcons } from './ui/icons.js';
 
 const MAX_STEPS = 16;
 let acc = 0, last = performance.now(), hudT = 0;
@@ -74,6 +75,7 @@ function tick(now) {
 }
 
 // ---- boot
+fillIcons();
 bindInput();
 buildCourse(0); buildTruck(); resetDrive(); setTruckPose(0);
 resetCamLook(ctx.truck.group.position);

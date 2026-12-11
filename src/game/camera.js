@@ -6,7 +6,7 @@ import { camera, controls } from '../render/stage.js';
 import { frameAt, LANE } from '../world/roadFrame.js';
 import { sightBlocked } from '../mechanics/index.js';
 
-export const CAM_NAMES = ['🎥 추적 시점', '🎥 측면 시점', '🎥 적재함 시점', '🎥 영화 시점'];
+export const CAM_NAMES = ['추적 시점', '측면 시점', '적재함 시점', '영화 시점'];   // button label (input.js adds the icon)
 const camLook = new V3();
 let cin = null, menuAng = 0;
 

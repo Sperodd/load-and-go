@@ -3,6 +3,7 @@ import { ctx, DS } from '../core/ctx.js';
 import { $, G, clamp } from '../core/util.js';
 import { CONTRACTS } from '../data/contracts.js';
 import { routeZones, routeMarks } from '../mechanics/index.js';
+import { icon } from './icons.js';
 
 export function buildRouteBar() {
   const C = ctx.course, el = $('#routeMarks'); el.innerHTML = '';
@@ -11,7 +12,7 @@ export function buildRouteBar() {
   for (const [a, b, col] of routeZones(C)) zone(a, b, col);
   for (const [s, html] of routeMarks(C)) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(s)}">${html}</div>`);
   for (const c of C.curveWarn) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(c)};top:12px;font-size:10px">↪</div>`);
-  $('#rtName').textContent = `🚚 ${CONTRACTS[ctx.curIdx].title}`;
+  $('#rtName').innerHTML = `${icon('truck')} ${CONTRACTS[ctx.curIdx].title}`;
 }
 
 /** Cargo condition list. Redrawn every 0.1 s while driving, so it keeps the player's scroll position. */
@@ -24,7 +25,7 @@ export function renderCargo() {
     const cond = it.state === 'lost' ? 0 : 1 - it.damage; if (it.state === 'loaded' && !it.broken) ok++;
     const c = cond > .7 ? 'var(--green)' : cond > .35 ? '#ffb44d' : 'var(--red)';
     const tag = it.state === 'lost' ? '낙하' : it.broken ? '파손' : Math.round(cond * 100) + '%';
-    html += `<div class="crow ${it.state === 'lost' ? 'lost' : ''}"><div class="em">${it.def.emoji}</div><div class="nm">${it.def.name}${it.required ? ' <span class="req">★</span>' : ''}</div><div class="cb"><i style="width:${cond * 100}%;background:${c}"></i></div><div class="pc" style="color:${c}">${tag}</div></div>`;
+    html += `<div class="crow ${it.state === 'lost' ? 'lost' : ''}"><div class="em">${it.def.emoji}</div><div class="nm">${it.def.name}${it.required ? ` <span class="req">${icon('star', { fill: true })}</span>` : ''}</div><div class="cb"><i style="width:${cond * 100}%;background:${c}"></i></div><div class="pc" style="color:${c}">${tag}</div></div>`;
   }
   if (html !== cargoHtml) { const top = el.scrollTop; el.innerHTML = cargoHtml = html; el.scrollTop = top; }
   $('#cargoSum').textContent = `${ok}/${list.length} 정상`;

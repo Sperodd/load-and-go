@@ -4,6 +4,7 @@
 // The slider sits under the panel, outside the part that shrinks, so it stays under the finger.
 import { getPref, setPref } from '../systems/save.js';
 import { IS_TOUCH } from '../systems/graphics.js';
+import { icon } from './icons.js';
 
 const PREF = 'panelSize', MIN = 60, MAX = 100;
 const sliders = [];
@@ -12,7 +13,7 @@ export function initPanelSize() {
   if (!IS_TOUCH) return;
   for (const host of document.querySelectorAll('#welcome, #tut')) {
     const box = document.createElement('label'); box.className = 'wcSizer';
-    box.innerHTML = `<span aria-hidden="true">🔍</span><span class="wcSizerTx">패널 크기</span>
+    box.innerHTML = `${icon('search')}<span class="wcSizerTx">패널 크기</span>
       <input type="range" min="${MIN}" max="${MAX}" step="5" aria-label="안내 패널 크기"><b></b>`;
     host.appendChild(box);
     const input = box.querySelector('input');

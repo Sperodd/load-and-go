@@ -11,13 +11,13 @@
 <body>
 <canvas id="c"></canvas>
 <div id="loading"><div class="logo">LOAD<span>&amp;</span>GO</div><div id="loadMsg">물리 엔진 시동 거는 중…</div></div>
-<div id="topbar"><div id="money" class="panel">💰 0원</div><button id="btnSound" title="소리 켜기/끄기">🔊</button><button id="btnSettings" title="설정 (Esc: 주행 중 일시정지)">⚙️</button></div>
+<div id="topbar"><div id="money" class="panel"><i data-icon="coins"></i> 0원</div><button id="btnSound" title="소리 켜기/끄기" aria-label="소리 켜기/끄기"><i data-icon="volume-2"></i></button><button id="btnSettings" title="설정 (Esc: 주행 중 일시정지)" aria-label="설정"><i data-icon="settings"></i></button></div>
 
 <!-- ===== Contract board ===== -->
 <div id="menu" class="screen hide">
   <div class="hero"><div class="logo big">LOAD<span>&amp;</span>GO</div><div class="tag">트럭에 짐을 쌓고, 물리 엔진을 믿고, 출발하세요.</div></div>
   <div class="board panel">
-    <div class="boardHead"><h2>📋 계약 게시판</h2><button id="btnGarage">🔧 차고 · 업그레이드</button></div>
+    <div class="boardHead"><h2><i data-icon="clipboard-list"></i> 계약 게시판</h2><button id="btnGarage"><i data-icon="wrench"></i> 차고 · 업그레이드</button></div>
     <div id="contracts"></div>
     <div id="pager"></div>
   </div>
@@ -25,19 +25,19 @@
 
 <!-- ===== Garage ===== -->
 <div id="garage" class="screen hide"><div class="panel gpanel">
-  <div class="boardHead"><h2>🔧 차고</h2><button id="btnGarageBack">← 계약 게시판</button></div>
+  <div class="boardHead"><h2><i data-icon="wrench"></i> 차고</h2><button id="btnGarageBack"><i data-icon="arrow-left"></i> 계약 게시판</button></div>
   <div id="upgrades"></div>
 </div></div>
 
 <!-- ===== Loading phase ===== -->
 <div id="loadUI" class="hide">
-  <div id="inv" class="panel"><button id="invToggle" class="invToggle" aria-expanded="true" aria-label="짐 목록 접기·펴기"><span class="chev">▾</span><span class="tgIco">📦</span><span class="tgTx">짐 목록</span></button><h3 id="invTitle"></h3><div class="sub" id="invSub"></div><div id="invBody"><div id="invList"></div><div id="equipBox" class="hide"></div></div></div>
+  <div id="inv" class="panel"><button id="invToggle" class="invToggle" aria-expanded="true" aria-label="짐 목록 접기·펴기"><span class="chev">▾</span><span class="tgIco"><i data-icon="package"></i></span><span class="tgTx">짐 목록</span></button><h3 id="invTitle"></h3><div class="sub" id="invSub"></div><div id="invBody"><div id="invList"></div><div id="equipBox" class="hide"></div></div></div>
   <div id="loadStats" class="panel"></div>
   <div id="ghostInfo" class="panel hide"></div>
   <div id="loadDock" class="dock panel" data-pref="dock.load">
     <div class="dockHead">
-      <button class="dockToggle" aria-expanded="true"><span class="chev">▾</span>🎮 조작 · 도움말 <kbd>H</kbd></button>
-      <button id="btnGo" class="primary">🚚 출발!</button>
+      <button class="dockToggle" aria-expanded="true"><span class="chev">▾</span><i data-icon="gamepad-2"></i> 조작 · 도움말 <kbd>H</kbd></button>
+      <button id="btnGo" class="primary"><i data-icon="truck"></i> 출발!</button>
     </div>
     <div class="dockBody"><div class="dockInner">
       <ul class="help">
@@ -45,14 +45,14 @@
         <li class="kOnly"><kbd>드래그</kbd> 시점 회전 · <kbd>휠</kbd> 줌 · <kbd>Esc</kbd> 선택 해제</li>
         <li class="kOnly"><kbd>Q</kbd>/<kbd>E</kbd> 좌우 회전 · <kbd>R</kbd>/<kbd>F</kbd> 세우기·눕히기</li>
         <li class="tOnly">☝️ <b>끌어서 놓기</b>: 짐을 끌다가 손을 떼면 놓여요</li>
-        <li class="tOnly">👆 <b>톡 누르기</b> → <b>✔ 여기에 놓기</b> 버튼으로도 놓을 수 있어요</li>
+        <li class="tOnly">👆 <b>톡 누르기</b> → <b><i data-icon="check"></i> 여기에 놓기</b> 버튼으로도 놓을 수 있어요</li>
         <li class="tOnly">✋ 실은 짐을 <b>길게 누르면</b> 목록으로 돌아와요</li>
         <li class="tOnly">✌️ 두 손가락: 끌어서 시점 회전 · 벌리고 오므려 줌</li>
         <li>긴 짐은 적재함에 맞게 자동으로 방향이 정해집니다.</li>
         <li class="tip">높이 제한은 없지만, <b>펜스보다 높이 쌓은 짐은</b> 커브와 바람에 약합니다.</li>
       </ul>
-      <button id="btnCtlTut" class="setLink">📖 조작법 안내 다시 보기</button>
-      <div class="dockBtns"><button id="btnBackMenu">← 게시판</button><button id="btnResetLoad">↺ 전부 내리기</button></div>
+      <button id="btnCtlTut" class="setLink"><i data-icon="book-open"></i> 조작법 안내 다시 보기</button>
+      <div class="dockBtns"><button id="btnBackMenu"><i data-icon="arrow-left"></i> 게시판</button><button id="btnResetLoad"><i data-icon="rotate-ccw"></i> 전부 내리기</button></div>
     </div></div>
   </div>
 
@@ -63,23 +63,23 @@
     <button data-rot="tx" title="앞뒤로 눕히기·세우기">⤵<small>앞뒤</small></button>
     <button data-rot="tz" title="옆으로 눕히기·세우기">⤸<small>옆으로</small></button>
   </div>
-  <div id="touchOk" class="hide"><button id="tCancel">✕ 취소</button><button id="tPlace" class="primary">✔ 여기에 놓기</button></div>
+  <div id="touchOk" class="hide"><button id="tCancel"><i data-icon="x"></i> 취소</button><button id="tPlace" class="primary"><i data-icon="check"></i> 여기에 놓기</button></div>
   <div id="lpRing" class="hide"></div>
 </div>
 
 <!-- ===== Driving phase ===== -->
 <div id="driveUI" class="hide">
   <div id="route" class="panel"><div id="routeTitle"><span id="rtName"></span><span id="rtDist"></span></div>
-    <div id="routeBar"><div id="routeFill"></div><div id="routeMarks"></div><div id="routeTruck">🚚</div></div></div>
+    <div id="routeBar"><div id="routeFill"></div><div id="routeMarks"></div><div id="routeTruck"><i data-icon="truck"></i></div></div></div>
   <div id="gpanel" class="panel"><canvas id="gmeter" width="150" height="150"></canvas><div id="speed">0<small>km/h</small></div><div id="gl">짐이 받는 힘 (G)</div></div>
   <div id="driveRight"><!-- right column: the cargo list takes whatever height the control dock leaves -->
-  <div id="cargo" class="panel"><h3><span>📦 적재 화물</span><span id="cargoSum"></span></h3><div id="cargoList"></div></div>
+  <div id="cargo" class="panel"><h3><span><i data-icon="package"></i> 적재 화물</span><span id="cargoSum"></span></h3><div id="cargoList"></div></div>
   <div id="driveDock" class="dock panel narrow" data-pref="dock.drive">
     <div class="dockHead">
-      <button class="dockToggle" aria-expanded="true"><span class="chev">▾</span>🎮 조작 <kbd>H</kbd></button>
+      <button class="dockToggle" aria-expanded="true"><span class="chev">▾</span><i data-icon="gamepad-2"></i> 조작 <kbd>H</kbd></button>
     </div>
     <div class="dockBody"><div class="dockInner">
-      <div class="dockBtns"><button id="btnSpeed">⏩ 1x</button><button id="btnCam">🎥 추적 시점</button></div>
+      <div class="dockBtns"><button id="btnSpeed"><i data-icon="fast-forward"></i> 1x</button><button id="btnCam"><i data-icon="video"></i> 추적 시점</button></div>
       <ul class="help">
         <li class="kOnly"><kbd>X</kbd> 배속 변경 (1x → 2x → 4x)</li>
         <li class="kOnly"><kbd>C</kbd> 카메라 시점 변경</li>
@@ -94,17 +94,17 @@
 <div id="result" class="screen hide"><div class="panel rpanel" id="resultBody"></div></div>
 <div id="confirm" class="screen hide"><div class="panel"><h3 id="cfT"></h3><p id="cfP"></p><div class="rbtns"><button id="cfNo">취소</button><button id="cfYes" class="primary">그래도 출발</button></div></div></div>
 <div id="settings" class="screen hide"><div class="panel spanel">
-  <div class="boardHead"><h2>⚙️ 설정</h2><span id="setPause" class="pauseTag">⏸ 일시정지 중</span></div>
-  <div class="setRow"><label for="vol_sfx">🔊 효과음</label><input id="vol_sfx" type="range" min="0" max="100" step="5"><b id="volv_sfx"></b></div>
-  <div class="setRow"><label for="vol_bgm">🎵 배경음악</label><input id="vol_bgm" type="range" min="0" max="100" step="5"><b id="volv_bgm"></b></div>
-  <p class="setNote">효과음에는 엔진 소리와 짐 부딪히는 소리가 들어가요. 🔊 버튼은 모든 소리를 한 번에 끄고 켭니다.</p>
-  <div class="setRow gfxRow"><label>🖥️ 그래픽</label><div class="seg" id="gfxSeg"><button data-gfx="low">낮음</button><button data-gfx="medium">중간</button><button data-gfx="high">높음</button></div></div>
+  <div class="boardHead"><h2><i data-icon="settings"></i> 설정</h2><span id="setPause" class="pauseTag"><i data-icon="pause"></i> 일시정지 중</span></div>
+  <div class="setRow"><label for="vol_sfx"><i data-icon="volume-2"></i> 효과음</label><input id="vol_sfx" type="range" min="0" max="100" step="5"><b id="volv_sfx"></b></div>
+  <div class="setRow"><label for="vol_bgm"><i data-icon="music"></i> 배경음악</label><input id="vol_bgm" type="range" min="0" max="100" step="5"><b id="volv_bgm"></b></div>
+  <p class="setNote">효과음에는 엔진 소리와 짐 부딪히는 소리가 들어가요. <i data-icon="volume-2"></i> 버튼은 모든 소리를 한 번에 끄고 켭니다.</p>
+  <div class="setRow gfxRow"><label><i data-icon="monitor"></i> 그래픽</label><div class="seg" id="gfxSeg"><button data-gfx="low">낮음</button><button data-gfx="medium">중간</button><button data-gfx="high">높음</button></div></div>
   <p class="setNote" id="gfxNote">해상도와 그림자는 바로 바뀌고, 나무·소품 수는 다음에 계약을 시작할 때 바뀌어요.</p>
-  <button id="setTutorial" class="setLink">📖 처음 안내 다시 보기</button>
-  <div class="rbtns"><button id="setExit">🚪 스테이지 나가기</button><button id="setResume" class="primary">▶ 계속하기</button></div>
+  <button id="setTutorial" class="setLink"><i data-icon="book-open"></i> 처음 안내 다시 보기</button>
+  <div class="rbtns"><button id="setExit"><i data-icon="door-open"></i> 스테이지 나가기</button><button id="setResume" class="primary"><i data-icon="play"></i> 계속하기</button></div>
 </div></div>
 <div id="welcome" class="screen hide"><div class="panel wcPanel" id="wcPanel" data-page="0" role="dialog" aria-modal="true" aria-labelledby="wcTitle">
-  <button id="wcSkip" class="wcSkip" title="닫기 (Esc)" aria-label="닫기">✕</button>
+  <button id="wcSkip" class="wcSkip" title="닫기 (Esc)" aria-label="닫기"><i data-icon="x"></i></button>
   <div class="wcTrack"><div class="wcSlide">
     <section class="wcPage">
       <div class="wcScene" aria-hidden="true"><span class="wcRoad"></span><span class="wcTruck">🚚</span><span class="wcBox">📦</span></div>
@@ -134,7 +134,7 @@
   </div>
 </div></div>
 <div id="tut" class="screen hide wcScreen"><div class="panel wcPanel" id="tutPanel" role="dialog" aria-modal="true">
-  <button id="tutSkip" class="wcSkip" title="닫기 (Esc)" aria-label="닫기">✕</button>
+  <button id="tutSkip" class="wcSkip" title="닫기 (Esc)" aria-label="닫기"><i data-icon="x"></i></button>
   <div class="wcTrack"><div class="wcSlide" id="tutSlide"></div></div>
   <div class="wcFoot">
     <div id="tutDots" class="wcDots" aria-hidden="true"></div>
