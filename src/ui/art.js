@@ -35,27 +35,29 @@ const P = {
   led: '#5ee08a', shine: '#ffffff', motion: '#7b8794',
 };
 
-/** Draws `body` shrunk around the middle, keeping the outline width the same. */
-const scaled = (k, body) => `<g transform="translate(16 18) scale(${k}) translate(-16 -18)" stroke-width="${(LINE / k).toFixed(2)}">${body}</g>`;
+/** Draws `body` shrunk around the middle of the box drawing, keeping the outline width the same. */
+const scaled = (k, body) => k === 1 ? body : `<g transform="translate(16 17.25) scale(${k}) translate(-16 -17.25)" stroke-width="${(LINE / k).toFixed(2)}">${body}</g>`;
 
+// The cardboard box fills the 32×32 frame edge to edge (2.6–29.4 across,
+// 4.1–30.4 down) like the other cargo pictures; the sizes below only shrink it.
 const BOX = `
-  <path d="M5 11 16 6.5 27 11 16 15.5Z" fill="${P.card}"/>
-  <path d="M5 11 16 15.5V28L5 23.5Z" fill="${P.cardSide}"/>
-  <path d="M27 11 16 15.5V28l11-4.5Z" fill="${P.cardDark}"/>
-  <path d="M9.6 9.1 11.4 8.4 22.4 12.9 20.6 13.6Z" fill="${P.tape}" stroke="none"/>
-  <path d="M5 11 16 6.5 27 11 16 15.5Z"/>
-  <path d="M7.5 17.5l4 1.6v2.6l-4-1.6z" fill="#fff" stroke-width="1"/>`;
+  <path d="M2.58 9.63 16 4.13 29.42 9.63 16 15.12Z" fill="${P.card}"/>
+  <path d="M2.58 9.63 16 15.12V30.37L2.58 24.88Z" fill="${P.cardSide}"/>
+  <path d="M29.42 9.63 16 15.12V30.37l13.42-5.49Z" fill="${P.cardDark}"/>
+  <path d="M8.19 7.31 10.39 6.45 23.81 11.94 21.61 12.8Z" fill="${P.tape}" stroke="none"/>
+  <path d="M2.58 9.63 16 4.13 29.42 9.63 16 15.12Z"/>
+  <path d="M5.63 17.56l4.88 1.95v3.17l-4.88-1.95z" fill="#fff" stroke-width="1.2"/>`;
 
-/** Overall size of the cardboard boxes (1 = the drawing as written above). */
-const BOX_SIZE = 1.15;
+/** Box sizes as a share of the full-frame drawing. Every cargo picture sits in
+ *  the same square slot, so keep these close to 1: below about .85 the box
+ *  reads as "undersized" next to the other items rather than as "small". */
+const BOX_SIZES = { small: .88, medium: .94, large: 1 };
 
 // ---------------------------------------------------------------- cargo items
 export const CARGO = {
-  // One drawing at three sizes. BOX_SIZE grows or shrinks all three together;
-  // the small : medium : large ratio stays .78 : .85 : 1.
-  'box-small': scaled(.78 * BOX_SIZE, BOX),
-  'box-medium': scaled(.85 * BOX_SIZE, BOX),
-  'box-large': scaled(BOX_SIZE, BOX),
+  'box-small': scaled(BOX_SIZES.small, BOX),
+  'box-medium': scaled(BOX_SIZES.medium, BOX),
+  'box-large': scaled(BOX_SIZES.large, BOX),
 
   dishes: `
     <ellipse cx="16" cy="24" rx="12" ry="3.5" fill="${P.white}"/>
