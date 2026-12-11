@@ -407,3 +407,8 @@ body.touch .wcSizer{display:flex;align-items:center;gap:8px;height:44px;padding:
   body.touch .wcPanel{max-height:calc((100vh - 62px) / var(--panelZoom,1))}
   body.touch .wcPage{max-height:calc((100vh - 62px) / var(--panelZoom,1) - 84px)}
 }
+/* the 🔧 garage buttons glow after the first clear until the garage is opened (game/flow.js garageHint) */
+.pulseHint{position:relative;animation:pulseHint 1.6s ease-in-out infinite;border-color:var(--or)!important}
+@keyframes pulseHint{0%,100%{box-shadow:0 0 0 0 rgba(255,138,31,.0),0 3px 0 rgba(0,0,0,.25)}50%{box-shadow:0 0 0 6px rgba(255,138,31,.35),0 3px 0 rgba(0,0,0,.25)}}
+.pulseHint::after{content:'NEW';position:absolute;top:-8px;right:-6px;font-size:10px;font-weight:900;padding:2px 6px;border-radius:8px;background:var(--red,#ff5a5a);color:#fff;box-shadow:0 2px 4px rgba(0,0,0,.3)}
+@media (prefers-reduced-motion:reduce){.pulseHint{animation:none;box-shadow:0 0 0 3px rgba(255,138,31,.5)}}

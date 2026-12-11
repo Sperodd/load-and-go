@@ -4,7 +4,7 @@ import { ctx, DS } from '../core/ctx.js';
 import { $, V3 } from '../core/util.js';
 import { on } from '../core/events.js';
 import { CONTRACTS } from '../data/contracts.js';
-import { save, persist } from '../systems/save.js';
+import { save, persist, getPref, setPref } from '../systems/save.js';
 import { Snd } from '../systems/audio.js';
 import { camera, controls } from '../render/stage.js';
 import { tintItem } from '../render/itemVisual.js';
@@ -23,7 +23,7 @@ import { renderContracts, renderGarage } from '../ui/menu.js';
 import { renderInv, renderLoadStats, renderGhostInfo, guideDone } from '../ui/loadHud.js';
 import { buildRouteBar, renderCargo } from '../ui/driveHud.js';
 import { renderResult } from '../ui/result.js';
-import { maybeContractTutorial } from '../ui/tutorial.js';
+import { maybeContractTutorial, garageGuideDue, openGarageGuide } from '../ui/tutorial.js';
 
 // ---- simulation → UI wiring
 export function refreshLoadUI() { renderInv(pickType, pickEquip); renderLoadStats(); renderGhostInfo(); guideCheer(); }
@@ -52,10 +52,14 @@ export function goMenu() {
   ctx.state = 'menu'; controls.enabled = false; Snd.engine(false, 0, 0);
   if (ghost.obj) selectType(null);
   showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i); }, ctx.curIdx); updateMoney();   // open on the page of the last contract played
+  garageHint($('#btnGarage'));
 }
 
+/** The 🔧 garage buttons glow after contract #1 is cleared, until the garage has been opened once. */
+const garageHint = btn => btn?.classList.toggle('pulseHint', !!save.cleared.c1 && !getPref('garageVisited', false));
+
 export function goGarage() {
-  ctx.state = 'menu'; showScreen('#garage');
+  ctx.state = 'menu'; showScreen('#garage'); setPref('garageVisited', true);
   renderGarage(buyUpgrade);
 }
 
@@ -122,7 +126,7 @@ export function cycleSimSpeed() { setSimSpeed(ctx.simSpeed === 1 ? 2 : ctx.simSp
 
 export function showResult() {
   ctx.state = 'result'; Snd.engine(false, 0, 0);
-  const c = CONTRACTS[ctx.curIdx], r = settle(ctx.curIdx, ctx.items, equipCost());
+  const c = CONTRACTS[ctx.curIdx], r = settle(ctx.curIdx, ctx.items, equipCost()), firstClear = r.reqOK && !save.cleared[c.id];
   save.money += r.total; if (r.reqOK) save.cleared[c.id] = true; save.best[c.id] = Math.max(save.best[c.id] || 0, r.stars);
   persist(); updateMoney();
   const nextUnlocked = ctx.curIdx < CONTRACTS.length - 1 && isUnlocked(ctx.curIdx + 1);
@@ -131,8 +135,11 @@ export function showResult() {
     garage: () => { Snd.click(); goGarage(); },
     menu: () => { Snd.click(); goMenu(); },
   });
-  showScreen('#result');
+  showScreen('#result'); garageHint($('#rGarage'));
   if (r.total >= 0 && r.reqOK) Snd.cash(); else Snd.fail();
+  // first clear of contract #1: point the way to the garage (once), after the result has sunk in
+  if (firstClear && c.id === 'c1' && garageGuideDue())
+    setTimeout(() => { if (ctx.state === 'result') openGarageGuide(save.money, save.upg, () => { Snd.click(); goGarage(); }); }, 1200);
 }
 
 /** Called once per fixed step while arriving; shows results after a pause. */

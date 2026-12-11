@@ -1,6 +1,7 @@
 // Paged tutorials shown over the loading screen the first time a contract is played:
 //   · controls  — contract #1 (`tutorial: 'controls'`): how to load, look around, depart and watch the drive
 //   · equipment — any contract with a `guide` (#5): each tool it hands out, how to use it, what to try
+//   · garage    — over the result screen after contract #1 is cleared the first time: upgrades, go to the garage
 // Both reuse the welcome panel's look (`.wc*` classes) in one shared panel (#tut). What has been
 // seen is kept in the UI preference `tutSeen` ({ controls: true, 'equip:c5': true }); the 📖 / 📘
 // buttons on the loading screen open them again.
@@ -9,22 +10,23 @@ import { Snd } from '../systems/audio.js';
 import { getPref, setPref } from '../systems/save.js';
 import { EQUIP_BY_ID } from '../equipment/index.js';
 import { IS_TOUCH } from '../systems/graphics.js';
+import { UPGRADES } from '../data/progression.js';
 
 const SEEN = 'tutSeen';
-let page = 0, pages = 0, curKey = null;
+let page = 0, pages = 0, curKey = null, goAction = null;   // goAction: what the last page's main button does besides closing
 
 export const tutorialOpen = () => !$('#tut').classList.contains('hide');
 
 export function initTutorial() {
   $('#tutBack').onclick = () => { Snd.click(); show(page - 1); };
   $('#tutNext').onclick = () => { Snd.click(); show(page + 1); };
-  $('#tutGo').onclick = () => { Snd.click(); closeTutorial(); };
+  $('#tutGo').onclick = () => { Snd.click(); const go = goAction; closeTutorial(); go?.(); };
   $('#tutSkip').onclick = () => { Snd.click(); closeTutorial(); };
   addEventListener('keydown', e => {
     if (!tutorialOpen()) return;
     const k = e.key;
     if (k === 'Escape') closeTutorial();
-    else if (k === 'ArrowRight' || k === 'Enter') { if (page < pages - 1) show(page + 1); else if (k === 'Enter') closeTutorial(); }
+    else if (k === 'ArrowRight' || k === 'Enter') { if (page < pages - 1) show(page + 1); else if (k === 'Enter') $('#tutGo').click(); }
     else if (k === 'ArrowLeft') { if (page > 0) show(page - 1); }
     e.preventDefault(); e.stopImmediatePropagation();   // no rotate / hotkeys on the loading screen behind
   }, true);
@@ -122,6 +124,35 @@ function touchPages() {
   ];
 }
 
+// ---------------------------------------------------------------- garage (after the first clear of #1)
+/** True once, the first time contract #1 is cleared (then remembered in `tutSeen.garage`). */
+export const garageGuideDue = () => !getPref(SEEN, {}).garage;
+
+/** @param money what the player has now · @param upg owned levels (save.upg) · @param onGo opens the garage */
+export function openGarageGuide(money, upg, onGo) {
+  // the upgrades the player can afford right now (next level of each), cheapest first
+  const next = UPGRADES.map(u => ({ u, lv: u.levels[upg[u.k] + 1] })).filter(x => x.lv);
+  const can = next.filter(x => x.lv[1] <= money).sort((a, b) => a.lv[1] - b.lv[1]);
+  const tip = (ico, name, text) => `<li><span class="wcIco">${ico}</span><div><b>${name}</b><p>${text}</p></div></li>`;
+  open('garage', '차고 안내', [
+    `<section class="wcPage">
+      <div class="ctlHero" aria-hidden="true">💰 → 🔧 → 🚚✨</div>
+      <h2>첫 배달 성공! 이제 차고로 가 볼까요?</h2>
+      <p class="wcText">번 돈으로 <b>🔧 차고</b>에서 트럭을 업그레이드할 수 있어요.<br>짐이 덜 흔들리고, 덜 미끄러지고, 덜 깨져요.</p>
+      <ul class="wcTips">
+        ${tip('🛞', '서스펜션', '방지턱과 덜컹거리는 길의 충격을 흡수해요.')}
+        ${tip('🟫', '미끄럼 방지 매트', '급정거와 커브에서 짐이 덜 미끄러져요.')}
+        ${tip('🫧', '포장재', '깨지기 쉬운 짐이 훨씬 튼튼해져요.')}
+        ${tip('🧱', '적재함 펜스', '짐이 옆으로 넘어가지 않게 막아요.')}
+      </ul>
+      <p class="ctlTip">${can.length
+        ? `💡 지금 가진 돈 <b>${fmt(money)}</b>으로 바로 살 수 있어요: ${can.slice(0, 3).map(x => `${x.u.icon} ${x.lv[0]} (${fmt(x.lv[1])})`).join(' · ')}${can.length > 3 ? ` 외 ${can.length - 3}개` : ''}`
+        : `💡 지금 가진 돈은 <b>${fmt(money)}</b>. 가장 싼 업그레이드는 ${fmt(Math.min(...next.map(x => x.lv[1])))}부터예요.`}
+        <br>차고는 결과 화면이나 계약 게시판의 <b>🔧 차고</b> 버튼으로 언제든 갈 수 있어요.</p>
+    </section>`,
+  ], '🔧 차고 가 보기', onGo);
+}
+
 // ---------------------------------------------------------------- equipment (#5)
 export function openEquipTutorial(c) {
   const tools = c.guide.map(g => ({ g, e: EQUIP_BY_ID[g.tool] }));
@@ -144,8 +175,8 @@ export function openEquipTutorial(c) {
 }
 
 // ---------------------------------------------------------------- shared panel
-function open(key, label, html, goLabel) {
-  curKey = key; pages = html.length;
+function open(key, label, html, goLabel, onGo = null) {
+  curKey = key; pages = html.length; goAction = onGo;
   const slide = $('#tutSlide');
   slide.innerHTML = html.join('');
   slide.style.width = pages * 100 + '%';
