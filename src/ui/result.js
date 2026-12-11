@@ -7,12 +7,12 @@ export function renderResult(r, nextUnlocked, handlers) {
   let rows = '';
   for (const { item: it, status, fee, pen } of r.rows) {
     const d = it.def, star = it.required ? ` <span class="req">${icon('star', { fill: true })}</span>` : '';
-    if (status === 'missingRequired') { rows += `<tr><td>${d.emoji} ${d.name}${star}</td><td class="bad">필수인데 안 실음</td><td class="r">-</td><td class="r">-</td></tr>`; continue; }
+    if (status === 'missingRequired') { rows += `<tr><td>${icon(d.icon)} ${d.name}${star}</td><td class="bad">필수인데 안 실음</td><td class="r">-</td><td class="r">-</td></tr>`; continue; }
     const st = status === 'lost' ? '<span class="bad">낙하·분실</span>'
       : status === 'broken' ? '<span class="bad">파손</span>'
       : (1 - it.damage) > .97 ? '<span class="ok">완벽</span>'
       : `<span style="color:${1 - it.damage > .6 ? '#ffd23f' : '#ff8a5a'}">손상 ${Math.round(it.damage * 100)}%</span>`;
-    rows += `<tr><td>${d.emoji} ${d.name}${star}</td><td>${st}</td><td class="r">${fee ? '+' + fmt(fee) : '-'}</td><td class="r">${pen ? '<span class="bad">-' + fmt(pen) + '</span>' : '-'}</td></tr>`;
+    rows += `<tr><td>${icon(d.icon)} ${d.name}${star}</td><td>${st}</td><td class="r">${fee ? '+' + fmt(fee) : '-'}</td><td class="r">${pen ? '<span class="bad">-' + fmt(pen) + '</span>' : '-'}</td></tr>`;
   }
   const lk = Object.entries(r.notLoaded);
   if (lk.length) rows += `<tr style="opacity:.55"><td colspan="4">${icon('ban')} 못 실은 짐: ${lk.map(([n, k]) => `${n} ×${k}`).join(', ')}</td></tr>`;

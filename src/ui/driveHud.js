@@ -25,7 +25,7 @@ export function renderCargo() {
     const cond = it.state === 'lost' ? 0 : 1 - it.damage; if (it.state === 'loaded' && !it.broken) ok++;
     const c = cond > .7 ? 'var(--green)' : cond > .35 ? '#ffb44d' : 'var(--red)';
     const tag = it.state === 'lost' ? '낙하' : it.broken ? '파손' : Math.round(cond * 100) + '%';
-    html += `<div class="crow ${it.state === 'lost' ? 'lost' : ''}"><div class="em">${it.def.emoji}</div><div class="nm">${it.def.name}${it.required ? ` <span class="req">${icon('star', { fill: true })}</span>` : ''}</div><div class="cb"><i style="width:${cond * 100}%;background:${c}"></i></div><div class="pc" style="color:${c}">${tag}</div></div>`;
+    html += `<div class="crow ${it.state === 'lost' ? 'lost' : ''}"><div class="em">${icon(it.def.icon)}</div><div class="nm">${it.def.name}${it.required ? ` <span class="req">${icon('star', { fill: true })}</span>` : ''}</div><div class="cb"><i style="width:${cond * 100}%;background:${c}"></i></div><div class="pc" style="color:${c}">${tag}</div></div>`;
   }
   if (html !== cargoHtml) { const top = el.scrollTop; el.innerHTML = cargoHtml = html; el.scrollTop = top; }
   $('#cargoSum').textContent = `${ok}/${list.length} 정상`;

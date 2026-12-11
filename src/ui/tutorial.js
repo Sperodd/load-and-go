@@ -158,7 +158,7 @@ export function openGarageGuide(money, upg, onGo) {
 export function openEquipTutorial(c) {
   const tools = c.guide.map(g => ({ g, e: EQUIP_BY_ID[g.tool] }));
   const intro = `<section class="wcPage">
-      <div class="etHero" aria-hidden="true">${tools.map(t => `<span>${t.e.emoji}</span>`).join('')}</div>
+      <div class="etHero" aria-hidden="true">${tools.map(t => `<span>${icon(t.e.icon)}</span>`).join('')}</div>
       <h2>새 장비가 생겼어요! 🧰</h2>
       <p class="wcText">이번 계약부터 짐을 붙잡아 줄 <b>장비</b>를 빌려 쓸 수 있어요.<br>${IS_TOUCH ? '아래 짐 목록 오른쪽 끝' : '적재 화면 왼쪽'} <b>🧰 장비</b> 목록에서 고른 뒤, 트럭을 ${IS_TOUCH ? '톡 눌러' : '클릭해'} 써요.</p>
       <ul class="etNotes">
@@ -168,7 +168,7 @@ export function openEquipTutorial(c) {
       </ul>
     </section>`;
   const toolPages = tools.map(({ g, e }, i) => `<section class="wcPage">
-      <div class="etHead"><span class="wcIco etBig">${e.emoji}</span><div><small>장비 ${i + 1} / ${tools.length}</small><h2>${e.name}</h2><span class="etCost">개당 ${fmt(e.cost)}</span></div></div>
+      <div class="etHead"><span class="wcIco etBig">${icon(e.icon)}</span><div><small>장비 ${i + 1} / ${tools.length}</small><h2>${e.name}</h2><span class="etCost">개당 ${fmt(e.cost)}</span></div></div>
       <p class="etHow">${e.help}</p>
       <div class="etTry"><b>🎯 이번 계약에서 해 보기</b><p>${g.text}</p></div>
     </section>`);

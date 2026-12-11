@@ -10,7 +10,7 @@
 // fee at settlement. Contracts without `equipment` show no equipment at all.
 //
 // ─── Tool definition ─────────────────────────────────────────────────────
-// id, name, emoji, cost    shown in the loading HUD · rental fee per piece (won)
+// id, name, icon, cost     shown in the loading HUD (icon: a name from ui/icons.js) · rental fee per piece (won)
 // help                     one-line usage hint shown while the tool is held
 // target                   'floor' = placed on the bed floor · 'item' = attached to a loaded item
 // makePreview(api)         translucent THREE object shown while the tool is held
@@ -38,6 +38,7 @@ import { disposeObj } from '../render/textures.js';
 import strap from './strap.js';
 import divider from './divider.js';
 import pallet from './pallet.js';
+import { icon } from '../ui/icons.js';
 
 /** Order = order in the loading HUD. */
 export const EQUIPMENT = [strap, divider, pallet];
@@ -118,7 +119,7 @@ export function updateTool(ray, onCanvas) {
 /** Use the held tool at its current plan. Returns true if a piece was placed. */
 export function useTool() {
   const t = EQUIP_BY_ID[tool.id], plan = tool.plan; if (!t || !plan) return false;
-  if (!plan.ok) { emit('toast', { msg: '🚫 ' + plan.why, cls: 'bad' }); return false; }
+  if (!plan.ok) { emit('toast', { msg: icon('ban') + ' ' + plan.why, cls: 'bad' }); return false; }
   const inst = t.create(plan, api()); inst.id = t.id; ctx.equip.push(inst);
   Snd.play(t.snd || 'impactMetal_medium', .7);
   if (stockLeft(t.id) <= 0) selectTool(null);

@@ -22,43 +22,43 @@ function bookParts() {
 }
 
 export const ITEMS = {
-  box_s: { name: '작은 박스', emoji: '📦', mass: 6, value: 40000, str: 500, parts: [B(.4, .35, .4, 0, .175, 0, 0xffffff, { tex: 'card' })] },
-  box_m: { name: '중간 박스', emoji: '📦', mass: 12, value: 60000, str: 600, parts: [B(.55, .45, .5, 0, .225, 0, 0xffffff, { tex: 'card' })] },
-  box_l: { name: '큰 박스', emoji: '📦', mass: 18, value: 80000, str: 700, parts: [B(.7, .6, .6, 0, .3, 0, 0xffffff, { tex: 'card' })] },
-  fragile: { name: '그릇 박스', emoji: '🍽️', mass: 10, value: 250000, str: 200, parts: [B(.5, .4, .5, 0, .2, 0, 0xffffff, { tex: 'fragile' })] },
-  chair: { name: '의자', emoji: '🪑', mass: 7, value: 80000, str: 550, parts: [
+  box_s: { name: '작은 박스', icon: 'package', mass: 6, value: 40000, str: 500, parts: [B(.4, .35, .4, 0, .175, 0, 0xffffff, { tex: 'card' })] },
+  box_m: { name: '중간 박스', icon: 'package', mass: 12, value: 60000, str: 600, parts: [B(.55, .45, .5, 0, .225, 0, 0xffffff, { tex: 'card' })] },
+  box_l: { name: '큰 박스', icon: 'package', mass: 18, value: 80000, str: 700, parts: [B(.7, .6, .6, 0, .3, 0, 0xffffff, { tex: 'card' })] },
+  fragile: { name: '그릇 박스', icon: 'utensils-crossed', mass: 10, value: 250000, str: 200, parts: [B(.5, .4, .5, 0, .2, 0, 0xffffff, { tex: 'fragile' })] },
+  chair: { name: '의자', icon: 'chair', mass: 7, value: 80000, str: 550, parts: [
     B(.46, .06, .46, 0, .45, 0, COL.wood), B(.05, .42, .05, .19, .21, .19, COL.woodD), B(.05, .42, .05, -.19, .21, .19, COL.woodD),
     B(.05, .42, .05, .19, .21, -.19, COL.woodD), B(.05, .42, .05, -.19, .21, -.19, COL.woodD), B(.46, .5, .05, 0, .73, -.205, COL.wood)] },
-  lamp: { name: '스탠드 조명', emoji: '🛋️', mass: 5, value: 120000, str: 150, parts: [
+  lamp: { name: '스탠드 조명', icon: 'lamp-floor', mass: 5, value: 120000, str: 150, parts: [
     CY(.16, .04, 0, .02, 0, COL.black), CY(.025, 1.3, 0, .69, 0, COL.metal, { metal: .7, rough: .3 }), CY(.22, .28, 0, 1.42, 0, COL.cream, { rt: .13, rb: .22 }),
     SP(.06, 0, 1.36, 0, 0xfff5c0, { d: 1, em: 0xffd77a })] },
-  tv: { name: 'TV', emoji: '📺', mass: 12, value: 900000, str: 150, parts: [
+  tv: { name: 'TV', icon: 'tv', mass: 12, value: 900000, str: 150, parts: [
     B(.36, .03, .22, 0, .015, 0, COL.black), B(.06, .08, .05, 0, .07, 0, COL.black), B(1.0, .6, .07, 0, .41, 0, COL.black, { rough: .4 }),
     B(.94, .54, .006, 0, .41, .036, 0x1d2d4f, { d: 1, metal: .6, rough: .12 })] },
-  plant: { name: '화분', emoji: '🪴', mass: 15, value: 150000, str: 220, parts: [
+  plant: { name: '화분', icon: 'potted-plant', mass: 15, value: 150000, str: 220, parts: [
     CY(.2, .36, 0, .18, 0, COL.terra, { rt: .2, rb: .15 }), SP(.32, 0, .64, 0, COL.green),
     SP(.18, .2, .78, .1, 0x5fae48, DC), SP(.16, -.18, .8, -.08, 0x3f8a30, DC), SP(.14, .05, .9, -.15, 0x6cbf52, DC)] },
-  mattress: { name: '매트리스', emoji: '🛏️', mass: 25, value: 500000, str: 1200, parts: [B(1.4, .25, 1.9, 0, .125, 0, 0xffffff, { tex: 'mattress' })] },
-  sofa: { name: '3인 소파', emoji: '🛋️', mass: 60, value: 1200000, str: 1000, parts: [
+  mattress: { name: '매트리스', icon: 'bed-double', mass: 25, value: 500000, str: 1200, parts: [B(1.4, .25, 1.9, 0, .125, 0, 0xffffff, { tex: 'mattress' })] },
+  sofa: { name: '3인 소파', icon: 'sofa', mass: 60, value: 1200000, str: 1000, parts: [
     B(2.0, .42, .85, 0, .21, 0, COL.fabric), B(2.0, .45, .22, 0, .645, -.315, COL.fabric),
     B(.2, .25, .85, .9, .545, 0, COL.fabricD), B(.2, .25, .85, -.9, .545, 0, COL.fabricD),
     B(.78, .09, .6, .4, .465, .1, 0x6894c4, DC), B(.78, .09, .6, -.4, .465, .1, 0x6894c4, DC)] },
-  fridge: { name: '냉장고', emoji: '🧊', mass: 80, value: 1800000, str: 1500, parts: [
+  fridge: { name: '냉장고', icon: 'refrigerator', mass: 80, value: 1800000, str: 1500, parts: [
     B(.7, 1.75, .7, 0, .875, 0, COL.white, { rough: .35 }), B(.7, .012, .004, 0, 1.15, .351, 0x888888, DC),
     B(.035, .45, .04, -.27, 1.45, .37, COL.metal, { d: 1, metal: .8, rough: .25 }), B(.035, .35, .04, -.27, .8, .37, COL.metal, { d: 1, metal: .8, rough: .25 })] },
-  table: { name: '식탁', emoji: '🍴', mass: 25, value: 400000, str: 900, parts: [
+  table: { name: '식탁', icon: 'dining-table', mass: 25, value: 400000, str: 900, parts: [
     B(1.4, .05, .8, 0, .735, 0, COL.wood), B(.06, .71, .06, .62, .355, .33, COL.woodD), B(.06, .71, .06, -.62, .355, .33, COL.woodD),
     B(.06, .71, .06, .62, .355, -.33, COL.woodD), B(.06, .71, .06, -.62, .355, -.33, COL.woodD)] },
-  wardrobe: { name: '옷장', emoji: '🚪', mass: 70, value: 700000, str: 900, parts: [
+  wardrobe: { name: '옷장', icon: 'wardrobe', mass: 70, value: 700000, str: 900, parts: [
     B(1.0, 1.9, .55, 0, .95, 0, COL.woodD), B(.012, 1.8, .004, 0, .95, .276, 0x3a2412, DC),
     SP(.025, .06, 1.0, .29, COL.metal, DC), SP(.025, -.06, 1.0, .29, COL.metal, DC)] },
-  washer: { name: '세탁기', emoji: '🫧', mass: 65, value: 900000, str: 900, parts: [
+  washer: { name: '세탁기', icon: 'washing-machine', mass: 65, value: 900000, str: 900, parts: [
     B(.6, .85, .6, 0, .425, 0, COL.white, { rough: .35 }), CY(.2, .03, 0, .42, .3, 0x9aa8b8, { d: 1, axis: 'z', metal: .6, rough: .3 }),
     CY(.15, .036, 0, .42, .3, 0x2f4560, { d: 1, axis: 'z', metal: .5, rough: .1 }), B(.6, .1, .02, 0, .78, .3, 0xdadada, DC)] },
-  bookshelf: { name: '책장', emoji: '📚', mass: 35, value: 250000, str: 1000, parts: [B(.8, 1.8, .3, 0, .9, -.0, COL.wood, { d: 0 }), ...bookParts().map(p => ({ ...p, p: [p.p[0], p.p[1], p.p[2] + .07] }))] },
-  mirror: { name: '전신 거울', emoji: '🪞', mass: 8, value: 300000, str: 70, parts: [
+  bookshelf: { name: '책장', icon: 'library', mass: 35, value: 250000, str: 1000, parts: [B(.8, 1.8, .3, 0, .9, -.0, COL.wood, { d: 0 }), ...bookParts().map(p => ({ ...p, p: [p.p[0], p.p[1], p.p[2] + .07] }))] },
+  mirror: { name: '전신 거울', icon: 'standing-mirror', mass: 8, value: 300000, str: 70, parts: [
     B(.8, 1.2, .05, 0, .6, 0, 0xc9a86a), B(.7, 1.1, .006, 0, .6, .027, 0xdfe8f0, { d: 1, metal: 1, rough: .05 })] },
-  piano: { name: '업라이트 피아노', emoji: '🎹', mass: 220, value: 6000000, str: 800, parts: [
+  piano: { name: '업라이트 피아노', icon: 'piano', mass: 220, value: 6000000, str: 800, parts: [
     B(1.5, 1.25, .6, 0, .625, 0, 0x121216, { rough: .18 }), B(1.5, .1, .28, 0, .72, .44, 0x121216, { rough: .18 }),
     B(1.4, .025, .2, 0, .78, .46, 0xf6f6f0, DC), B(1.2, .3, .02, 0, 1.0, .305, 0x2a2018, DC)] },
 };
@@ -115,16 +115,16 @@ for (const [k, d] of Object.entries(ITEMS)) {
   d.traits = traitsOf(d);
 }
 
-/** Short labels for what makes an item tricky (loading HUD). */
+/** What makes an item tricky (loading HUD): [{ icon, text }], icon a name from ui/icons.js. */
 function traitsOf(d) {
-  const t = [], solid = d.parts.filter(p => !p.d);
-  if (d.slosh) t.push('🌊 액체가 출렁임');
-  if (d.com.y > d.size.y * .08 && d.size.y > d.size.x && d.size.y > .9) t.push('⚠ 무게중심 높음');
-  else if (d.size.y > 1.2 && Math.min(d.size.x, d.size.z) < d.size.y * .4) t.push('⚠ 쉽게 넘어짐');
-  if ((d.fric ?? .55) < .4) t.push('🧊 잘 미끄러짐');
-  if ((d.fric ?? .55) > .85) t.push('🧲 잘 안 미끄러짐');
-  if (solid.every(p => p.t === 'sph')) t.push('⚽ 굴러다님');
-  else if (solid.every(p => p.t === 'cyl' && !p.axis)) t.push('🛞 넘어지면 구름');
-  if ((d.rest ?? .05) > .25) t.push('🏀 잘 튐');
+  const t = [], solid = d.parts.filter(p => !p.d), add = (icon, text) => t.push({ icon, text });
+  if (d.slosh) add('waves', '액체가 출렁임');
+  if (d.com.y > d.size.y * .08 && d.size.y > d.size.x && d.size.y > .9) add('triangle-alert', '무게중심 높음');
+  else if (d.size.y > 1.2 && Math.min(d.size.x, d.size.z) < d.size.y * .4) add('triangle-alert', '쉽게 넘어짐');
+  if ((d.fric ?? .55) < .4) add('snowflake', '잘 미끄러짐');
+  if ((d.fric ?? .55) > .85) add('magnet', '잘 안 미끄러짐');
+  if (solid.every(p => p.t === 'sph')) add('volleyball', '굴러다님');
+  else if (solid.every(p => p.t === 'cyl' && !p.axis)) add('cylinder', '넘어지면 구름');
+  if ((d.rest ?? .05) > .25) add('move-vertical', '잘 튐');
   return t;
 }

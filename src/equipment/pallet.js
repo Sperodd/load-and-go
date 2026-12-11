@@ -55,7 +55,7 @@ function setDeck(parts, top) {
 }
 
 export default {
-  id: 'pallet', name: '완충 팔레트', emoji: '🛞', cost: 12000, target: 'item', snd: 'impactMetal_heavy',
+  id: 'pallet', name: '완충 팔레트', icon: 'pallet', cost: 12000, target: 'item', snd: 'impactMetal_heavy',
   help: '바닥에 놓인 짐을 클릭하면 스프링 받침을 밑에 넣어요. 방지턱 충격과 진동을 흡수합니다. 그 위에는 다른 짐을 쌓을 수 없어요.',
 
   makePreview: () => new THREE.Group(),
