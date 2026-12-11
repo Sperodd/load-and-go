@@ -67,8 +67,8 @@ registerTex({
   /** Speed-bump paint: yellow / white diagonal stripes with tyre grime. */
   bumpPaint: () => canvasTex(256, 64, (g, w, h) => {
     g.fillStyle = '#f0f0ea'; g.fillRect(0, 0, w, h);
-    g.fillStyle = '#f2b81c';
-    for (let i = -2; i < 6; i++) { g.beginPath(); g.moveTo(i * 64, h); g.lineTo(i * 64 + 32, h); g.lineTo(i * 64 + 64, 0); g.lineTo(i * 64 + 32, 0); g.fill(); }
+    g.fillStyle = '#ffbf12';   // bold yellow / white diagonal bands (~35 cm each across the road)
+    for (let i = -2; i < 4; i++) { g.beginPath(); g.moveTo(i * 128, h); g.lineTo(i * 128 + 64, h); g.lineTo(i * 128 + 128, 0); g.lineTo(i * 128 + 64, 0); g.fill(); }
     grain(g, w, h, 2500, .25, 1.5);
     const gr = g.createLinearGradient(0, 0, 0, h); gr.addColorStop(0, 'rgba(40,40,40,.25)'); gr.addColorStop(.5, 'rgba(40,40,40,0)'); gr.addColorStop(1, 'rgba(40,40,40,.25)');
     g.fillStyle = gr; g.fillRect(0, 0, w, h);

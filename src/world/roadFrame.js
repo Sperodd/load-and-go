@@ -9,7 +9,8 @@ export const LANE = 1.8;     // truck drives this far right of the centre line
 
 // Road hazards. The road meshes (world/road.js) and the wheel input
 // (game/drive.js roadIn) both use these, so what you see is what you feel.
-export const BUMP_LEN = .55, BUMP_H = .11;     // speed bump length along the road / height (m)
+export const BUMP_LEN = 1.2, BUMP_H = .125;     // speed bump length along the road / height (m): wide enough to see from afar;
+                                                // the extra 1.5 cm keeps the cargo kick close to the old 55 cm × 11 cm hump
 export const POT_LEN = .9, POT_D = .1125;      // pothole length along the road / depth (m)
 export const POT_W = .84;                      // pothole width across the road (m)
 

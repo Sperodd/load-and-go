@@ -4,10 +4,19 @@
 import * as THREE from 'three';
 import { Snd } from '../systems/audio.js';
 import { BUMP_LEN, BUMP_H } from '../world/roadFrame.js';
+import { canvasTex } from '../render/textures.js';
 
 const SLOW = 24 / 3.6;            // crossing speed (m/s)
 const SLOW_BEFORE = 12, SLOW_AFTER = 4;
 const WARN_AHEAD = 32, SIGN_AHEAD = 24;
+const TEETH_AT = 2.4, TEETH_LEN = .9;   // white triangles painted across each lane before the bump (m before it, length)
+
+/** Three white triangles across a lane, pointing up the texture (toward the bump). */
+let teethTex = null;
+const getTeethTex = () => teethTex ??= canvasTex(256, 96, (g, w, h) => {
+  g.fillStyle = '#fff';
+  for (let i = 0; i < 3; i++) { const x = (i + .5) * w / 3, hw = w / 3 * .36; g.beginPath(); g.moveTo(x - hw, h - 4); g.lineTo(x + hw, h - 4); g.lineTo(x, 4); g.closePath(); g.fill(); }
+});
 
 export default {
   id: 'bump', key: 'bumps', name: '과속방지턱', icon: '🚧',
@@ -36,8 +45,9 @@ export default {
   },
 
   /** Real raised hump matching the physics profile; vertex shade dark at the foot, bright on the crest. */
-  buildRoad(list, { add, texMat, buildStrip, R }) {
+  buildRoad(list, { add, texMat, buildStrip, R, DECAL }) {
     const bumpM = texMat('bumpPaint', { roughness: .7, vertexColors: true });
+    const teethM = new THREE.MeshStandardMaterial({ map: getTeethTex(), transparent: true, alphaTest: .5, roughness: .6, polygonOffset: true, polygonOffsetFactor: -2 });
     const shade = new THREE.Color();
     for (const b of list) {
       const k = s => (1 - Math.cos(2 * Math.PI * (s - b) / BUMP_LEN)) / 2;
@@ -46,6 +56,10 @@ export default {
       const cols = [{ o: -R + .05, dy: 0, u: 0, c: cEnd }, { o: -R + .2, dy: hump, u: .15, c }, { o: R - .2, dy: hump, u: (2 * R - .25) / 1.4, c }, { o: R - .05, dy: 0, u: (2 * R - .1) / 1.4, c: cEnd }];
       const m = add(buildStrip(cols, b, b + BUMP_LEN, { ds: BUMP_LEN / 12, vScale: BUMP_LEN, vOffset: b }), bumpM);
       m.castShadow = true;
+      // approach markings: our lane before the bump, the oncoming lane after it (v runs backwards there)
+      const t0 = b - TEETH_AT - TEETH_LEN, t1 = b + BUMP_LEN + TEETH_AT;
+      add(buildStrip([{ o: -R + .3, dy: DECAL, u: 0 }, { o: -.25, dy: DECAL, u: 1 }], t0, t0 + TEETH_LEN, { ds: TEETH_LEN, vScale: TEETH_LEN, vOffset: t0 }), teethM);
+      add(buildStrip([{ o: .25, dy: DECAL, u: 0 }, { o: R - .3, dy: DECAL, u: 1 }], t1, t1 + TEETH_LEN, { ds: TEETH_LEN, vScale: -TEETH_LEN, vOffset: t1 + TEETH_LEN }), teethM);
     }
   },
 
