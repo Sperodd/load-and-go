@@ -46,11 +46,16 @@ const BOX = `
   <path d="M5 11 16 6.5 27 11 16 15.5Z"/>
   <path d="M7.5 17.5l4 1.6v2.6l-4-1.6z" fill="#fff" stroke-width="1"/>`;
 
+/** Overall size of the cardboard boxes (1 = the drawing as written above). */
+const BOX_SIZE = 1.15;
+
 // ---------------------------------------------------------------- cargo items
 export const CARGO = {
-  'box-small': scaled(.7, BOX),
-  'box-medium': scaled(.85, BOX),
-  'box-large': BOX,
+  // One drawing at three sizes. BOX_SIZE grows or shrinks all three together;
+  // the small : medium : large ratio stays .7 : .85 : 1.
+  'box-small': scaled(.7 * BOX_SIZE, BOX),
+  'box-medium': scaled(.85 * BOX_SIZE, BOX),
+  'box-large': scaled(BOX_SIZE, BOX),
 
   dishes: `
     <ellipse cx="16" cy="24" rx="12" ry="3.5" fill="${P.white}"/>
