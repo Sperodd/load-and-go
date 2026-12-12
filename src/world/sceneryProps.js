@@ -1,6 +1,7 @@
 // Small scattered props a theme can sprinkle over its land (theme: scenery.props),
 // drawn as one instanced mesh per kind. Each kind gives its geometry, material,
 // how one spot is placed (`place`) and, optionally, a per-instance colour.
+// `foot` = half size [across, along the road] of the ground it takes (default .8 × .8).
 //   spot = [x, y, z, r (0..1 random), heading (road direction at that spot)]
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
@@ -18,12 +19,14 @@ const col = new THREE.Color();
 export const SCATTER = {
   /** White wrapped silage bales lying in the fields ("dinosaur eggs"). */
   bale: {
+    foot: [.95, .95],
     geo: () => new THREE.CylinderGeometry(.72, .72, 1.2, 16).rotateZ(Math.PI / 2).translate(0, .7, 0),
     mat: () => mat(0xf4f4f0, .35, .05),
     place: (d, [x, y, z, r]) => { d.position.set(x, y, z); d.rotation.set(0, r * 6.28, 0); d.scale.setScalar(1); },
   },
   /** A clipped tea hedge, lined up with the road (rows on the hillside). */
   teaRow: {
+    foot: [4.2, 4.2],
     rows: 5, gap: 1.7,   // each spot becomes a small field of parallel rows
     geo: () => shadeY(plain(new THREE.CapsuleGeometry(.55, 6, 3, 8)).rotateX(Math.PI / 2).scale(1, .85, 1).translate(0, .45, 0), 0, 1, .55, 1.08),
     mat: () => new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: .9, flatShading: true, vertexColors: true }),
@@ -45,6 +48,7 @@ export const SCATTER = {
   },
   /** Tall wind-carved rock pillar. */
   spire: {
+    foot: [2.8, 2.8],
     geo: () => {
       const r = rngOf(5), g = plain(new THREE.CylinderGeometry(1.4, 2.6, 12, 7, 4)), p = g.attributes.position;
       for (let i = 0; i < p.count; i++) { const k = 1 + (r() - .5) * .35; p.setXYZ(i, p.getX(i) * k, p.getY(i), p.getZ(i) * k); }
@@ -56,6 +60,7 @@ export const SCATTER = {
   },
   /** Stack of big concrete drain pipes on a building site. */
   pipes: {
+    foot: [1.7, 1.7],
     geo: () => {
       const pipe = (x, y) => new THREE.CylinderGeometry(.6, .6, 2.2, 14, 1, true).rotateX(Math.PI / 2).translate(x, y, 0);
       return mergeGeometries([pipe(-.65, .6), pipe(.65, .6), pipe(0, 1.65)].map(plain));
@@ -65,12 +70,14 @@ export const SCATTER = {
   },
   /** Traffic cone. */
   cone: {
+    foot: [.3, .3],
     geo: () => mergeGeometries([new THREE.ConeGeometry(.22, .7, 10).translate(0, .4, 0), new THREE.BoxGeometry(.5, .05, .5).translate(0, .025, 0)].map(plain)),
     mat: () => mat(0xff6a1a, .6),
     place: (d, [x, y, z, r]) => { d.position.set(x, y, z); d.rotation.set(0, r * 6.28, 0); d.scale.setScalar(1); },
   },
   /** Slatted wooden snow fence panel, lined up with the road. */
   snowfence: {
+    foot: [2.2, 2.2],
     geo: () => {
       const parts = [];
       for (const x of [-2, 0, 2]) parts.push(new THREE.BoxGeometry(.12, 2.2, .12).translate(x, 1.1, 0));

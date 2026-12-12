@@ -41,6 +41,7 @@ export default {
 
   // ---- scenery beyond the road (world/scenery.js); chances are per scatter spot, checked in this order
   //   blocks     { chance, colors }        office blocks with window texture (not near start / finish)
+  //              + trim: true → roof edge, roof hut and ground floor on those blocks
   //              + style: 'shops', awnings, maxH → brick shop houses with awnings and signs instead
   //              + style: 'glass' (glass towers) or 'neon' (glass towers and neon-sign towers), tall: height factor
   //   houses     { chance, walls, roofs }  small houses with pyramid roofs
@@ -58,13 +59,33 @@ export default {
   //   landmarks  [{ kind, at, side, dist, clear, ...options }]   one-off structures from src/world/landmarks.js
   //              (ferris, clocktower, cafe) and landmarksMore.js (overpass, tower, datacenter, station, barn,
   //              pagoda, temple, aquarium, neonTower, crane, siteFrame, resort, tanks, turbine, lodge, lighthouse, pavilion)
-  //              at 0..1 along the route or 'finish' (replaces the client house), dist m beyond the shoulder, clear m kept free
+  //              and landmarksKit.js (school, studioFlats, windmill, chapel, newlyHome, pier, pension, villa, batchPlant,
+  //              oasis, rockArch, desertFort, skiLift, refinery, pumpjack)
+  //              at 0..1 along the route or 'finish' (replaces the client house), dist m beyond the shoulder,
+  //              ground kept free: clear (m, circle) or size [width, depth, centre shift to the front] for long ones; y: fixed height
+  //   sets       [{ kind, every, near, far, ... }]   set pieces repeated along the road (src/world/sets.js, options in
+  //              src/world/placement.js): one about every `every` m; run: true = unbroken line (hedge, fence, pipeline)
   //   mountains  { cols: { foot, rock, snow }, far: { height, snowLine }, near: { height, snowLine } | null }
   scenery: {
-    blocks: { chance: .45, colors: [0xe8d7c0, 0xc9d6e3, 0xf0c9a8, 0xd9e4cf, 0xbfc6d1, 0xf3e1a6] },
+    blocks: { chance: .45, trim: true, colors: [0xe8d7c0, 0xc9d6e3, 0xf0c9a8, 0xd9e4cf, 0xbfc6d1, 0xf3e1a6] },
     rocks: { chance: .07, color: 0x8a857a },
     trees: { broadleaf: BROADLEAF, conifer: [0x2f6b3c, 0x3a7a42, 0x285e36], coniferAbove: 1 },
     shrubs: { kind: 'bush', greens: [0x4f8f3a, 0x5f9c45, 0x3f7d36], density: .5, atTrees: .5 },
+    landmarks: [
+      { kind: 'school', at: .34, side: 1, dist: 13, size: [36, 19.5, -3.6] },
+      { kind: 'studioFlats', at: 'finish', dist: 8, size: [14, 11.5] },
+    ],
+    sets: [
+      { kind: 'busStop', every: 95, near: 2, far: 2.4 },
+      { kind: 'court', every: 190, near: 4, far: 14, at: [.1, 1] },
+      { kind: 'playground', every: 130, near: 3, far: 10 },
+      { kind: 'parking', every: 62, near: 2.2, far: 6 },
+      { kind: 'kiosk', every: 88, near: 2.2, far: 5 },
+      { kind: 'restArea', every: 48, near: 2, far: 4 },
+      { kind: 'hedge', run: true, side: -1, dist: 2.4, at: [.16, .3] },
+      { kind: 'hedge', run: true, side: 1, dist: 2.4, at: [.52, .64] },
+      { kind: 'hedge', run: true, side: -1, dist: 2.4, at: [.74, .88] },
+    ],
     mountains: { cols: { foot: 0x3f7a4a, rock: 0x6f7a7a, snow: 0xf4f7fb }, far: { height: 210, snowLine: .55 }, near: { height: 70, snowLine: 2 } },
   },
 };

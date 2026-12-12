@@ -251,6 +251,9 @@ export default {
 - **나무·바위·산·구름의 모양**: `src/world/props.js`
   - `broadleafGeo`, `coniferGeo`, `palmCrownGeo`, `rockGeo`, `cloudGeo`, `mountainRing`
   - 각 함수 안의 숫자(크기, 개수, 높이)를 바꾸면 됩니다.
+- **풍경 세트**(버스 정류장, 양 우리, 텐트 등): 테마 파일의 `scenery.sets`
+  - `{ kind: 'camels', every: 78, near: 4, far: 16 }` 는 약 78 m마다 하나를 갓길에서 4~16 m 떨어진 곳에 놓습니다. `every` 를 줄이면 더 자주 나옵니다.
+  - 종류와 모양은 `src/world/sets.js`, 나머지 옵션은 `src/world/placement.js` 의 주석에 있습니다. 자리가 겹치면 알아서 다른 곳을 찾거나 건너뜁니다.
 - **배치 밀도**: `src/world/scenery.js`
   - `N = C.L / 3` 이 나무 등 배치 시도 횟수입니다.
   - 건물, 집, 바위의 비율은 테마 파일의 `scenery` 에서 정합니다(4장).

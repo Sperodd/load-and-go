@@ -18,7 +18,21 @@ export default {
     trees: { palm: true, greens: [0x5f9a3a, 0x6aa040, 0x4f8a34], clump: .5, chance: .12 },
     shrubs: { kind: 'bush', greens: [0x9a9a5a, 0xa8a060], density: .2, atTrees: .3, grass: 0xc8b070 },
     spireColor: 0xb8724a,
-    landmarks: [{ kind: 'resort', at: 'finish', dist: 14, clear: 20 }],
+    landmarks: [
+      { kind: 'oasis', at: .16, side: -1, dist: 18, size: [26, 26] },
+      { kind: 'rockArch', at: .42, side: 1, dist: 24, size: [25, 10] },
+      { kind: 'desertFort', at: .7, side: -1, dist: 16, size: [30, 22, -5.5] },
+      { kind: 'resort', at: 'finish', dist: 14, clear: 20 },
+    ],
+    sets: [
+      { kind: 'mudHouse', every: 70, near: 5, far: 22 },
+      { kind: 'tent', every: 64, near: 4, far: 18 },
+      { kind: 'camels', every: 78, near: 4, far: 16 },
+      { kind: 'ruins', every: 120, near: 5, far: 24 },
+      { kind: 'stall', every: 110, near: 3, far: 6 },
+      { kind: 'well', every: 130, near: 3, far: 9 },
+      { kind: 'deadTree', every: 55, near: 3, far: 20, face: 'any' },
+    ],
     mountains: { cols: { foot: 0xd09a62, rock: 0xb06a40, snow: 0xf2d8b0 }, far: { height: 140, snowLine: 2 }, near: { height: 55, snowLine: 2 } },
   },
 };

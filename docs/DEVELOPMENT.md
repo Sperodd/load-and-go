@@ -193,7 +193,7 @@ src/themes/
 | `terrain` | 언덕 높이·촘촘함, 땅 색 | `world/terrain.js` |
 | `road` | 아스팔트 텍스처, 갓길 모양(`shoulder.kind`), 비포장 텍스처 | `world/road.js`, 기믹(`api.road`) |
 | `roadside` | 가로등(모양), 가드레일, 시선유도봉, 깃발 줄 | `world/roadside.js`, `world/landmarks.js` |
-| `scenery` | 빌딩(또는 상가), 집, 바위, 나무 종류·색, 덤불, 랜드마크, 먼 산 | `world/scenery.js`, `world/props.js`, `world/landmarks.js` |
+| `scenery` | 빌딩(또는 상가), 집, 바위, 나무 종류·색, 덤불, 랜드마크, 풍경 세트(`sets`), 먼 산 | `world/scenery.js`, `world/placement.js`, `world/sets.js`, `world/landmarks*.js` |
 
 > 맵마다 알아보기 쉬운 얼굴이 있어야 합니다. 새 맵이 기존 테마와 너무 닮았다면 랜드마크(`src/world/landmarks.js`의 `LANDMARKS`)나 건물 스타일을 하나 추가하고, 새 테마에서 그것을 고르세요. 빌더는 테마 이름을 모르는 범용 코드로 둡니다.
 

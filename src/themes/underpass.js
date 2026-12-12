@@ -18,8 +18,8 @@ export default {
     trees: { broadleaf: [0xa9c23a, 0xbccf4a, 0x93b43c, 0x86a83a], conifer: [0x2f6b3c], coniferAbove: 1 },
     shrubs: { kind: 'bush', greens: [0x4f8f3a, 0x5f9c45], density: .4, atTrees: .5 },
     landmarks: [
-      { kind: 'overpass', at: .22, side: 1, dist: 38, clear: 22 },
-      { kind: 'overpass', at: .72, side: -1, dist: 48, clear: 22 },
+      { kind: 'overpass', at: .22, side: 1, dist: 38, size: [320, 17] },
+      { kind: 'overpass', at: .72, side: -1, dist: 48, size: [320, 17] },
       { kind: 'tower', at: .46, side: -1, dist: 26, clear: 16, h: 84, w: 20, d: 18, name: '미래 타워' },
       { kind: 'datacenter', at: 'finish', dist: 16, clear: 18 },
     ],

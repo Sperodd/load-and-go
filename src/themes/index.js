@@ -18,7 +18,7 @@
 // terrain                   amp, freq, slopeW, follow, base, cols   (world/terrain.js)
 // road                      tex, tint, wet, shoulder, roughTex      (world/road.js; wet = glossy asphalt)
 // roadside                  lamps, guardrail, delineators, bunting  (world/roadside.js)
-// scenery                   blocks, houses, rocks, props, trees, shrubs, landmarks, mountains (world/scenery.js)
+// scenery                   blocks, houses, rocks, props, trees, shrubs, landmarks, sets, mountains (world/scenery.js)
 // Each field is described in detail at the top of src/themes/city.js.
 import city from './city.js';
 import hill from './hill.js';

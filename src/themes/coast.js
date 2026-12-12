@@ -16,6 +16,21 @@ export default {
     rocks: { chance: .3, color: 0x9a938a },
     trees: { palm: true, greens: [0x3f9a3a, 0x58ad45, 0x4c8f34, 0x5f9e3a], clump: .45 },
     shrubs: { kind: 'fern', greens: [0x3f8f3a, 0x55a043, 0x6aa63f], density: .9, atTrees: .7, grass: 0x9aa552 },
+    landmarks: [
+      { kind: 'pier', at: .24, side: 1, dist: 15, y: -.7, size: [12, 56, -26] },
+      { kind: 'pier', at: .66, side: -1, dist: 15, y: -.7, size: [12, 56, -26] },
+      { kind: 'pension', at: 'finish', dist: 10, size: [19, 15, 1] },
+    ],
+    sets: [
+      { kind: 'beachHuts', every: 95, near: 3, far: 7 },
+      { kind: 'surfShack', every: 85, near: 3, far: 7 },
+      { kind: 'lifeguard', every: 105, near: 5, far: 11 },
+      { kind: 'volley', every: 150, near: 4, far: 10 },
+      { kind: 'beachSet', every: 17, near: 3, far: 13 },
+      { kind: 'rowboat', every: 60, near: 5, far: 13, face: 'any' },
+      { kind: 'fishingBoat', every: 130, near: 40, far: 90, face: 'any', sea: true },
+      { kind: 'sailboat', every: 42, near: 36, far: 120, face: 'any', sea: true },
+    ],
     mountains: { cols: { foot: 0x5d8a5a, rock: 0x8a8274, snow: 0xe8eef2 }, far: { height: 120, snowLine: .55 }, near: null },
   },
 };
