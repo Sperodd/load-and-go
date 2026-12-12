@@ -412,15 +412,16 @@ export const CARGO = {
     <rect x="5.5" y="11" width="21" height="2.8" rx="1" fill="#4a3428"/>`,
 
   'espresso-machine': `
-    <path d="M6 27v2M26 27v2" stroke-width="2.4"/>
-    <rect x="5" y="11" width="22" height="13" fill="#4a5060"/>
-    <rect x="2.5" y="5.5" width="27" height="8" rx="2" fill="${P.red}"/>
-    <circle cx="16" cy="9.5" r="2.4" fill="${P.white}" stroke-width="1.2"/>
-    <path d="M16 9.5l1-1" stroke-width="1"/>
-    <path d="M7 5.5V3h4v2.5M13 5.5V3h4v2.5" fill="#fff" stroke-width="1.2"/>
-    <path d="M8 14v2.5h5V14M19 14v2.5h5V14" fill="${P.metalLight}" stroke-width="1.2"/>
-    <path d="M8.3 19h4.4v3.8H8.3zM19.3 19h4.4v3.8h-4.4z" fill="#fff" stroke-width="1.2"/>
-    <rect x="2.5" y="23.5" width="27" height="4" rx="1.2" fill="${P.metalLight}"/>`,
+    <path d="M5.2 27h3.6v2.6H5.2zM23.2 27h3.6v2.6h-3.6z" fill="#4a5060"/>
+    <path d="M6.5 2.6h4.4v3.8H6.5zM13.8 2.6h4.4v3.8h-4.4zM21.1 2.6h4.4v3.8h-4.4z" fill="#fff" stroke-width="1.2"/>
+    <rect x="3.4" y="6" width="25.2" height="19" rx="2.2" fill="${P.red}"/>
+    <rect x="6.6" y="13.6" width="18.8" height="10.4" fill="#4a5060" stroke-width="1.2"/>
+    <circle cx="16" cy="9.9" r="2.3" fill="${P.white}" stroke-width="1.2"/>
+    <path d="M16 10l.9-1" stroke-width="1"/>
+    <path d="M8.5 9.9h1.5M22 9.9h1.5" stroke="#ffd2ad" stroke-width="1.8"/>
+    <path d="M8.6 13.6h5v2.8h-5zM18.4 13.6h5v2.8h-5z" fill="${P.metalLight}" stroke-width="1.2"/>
+    <path d="M9 19.3h4.2v4H9zM18.8 19.3H23v4h-4.2z" fill="#fff" stroke-width="1.2"/>
+    <rect x="2.6" y="23.3" width="26.8" height="4.4" rx="1.2" fill="${P.metalLight}"/>`,
 
   'coffee-sack': `
     <path d="M9.5 9C6 13 5 20 6.5 27a2.5 2.5 0 0 0 2.5 2h14a2.5 2.5 0 0 0 2.5-2c1.5-7 .5-14-3-18z" fill="#c99a5e"/>
@@ -466,12 +467,14 @@ export const CARGO = {
     <rect x="5" y="25.5" width="22" height="3.8" rx="1.4" fill="#73864f"/>`,
 
   'live-fish-tub': `
-    <path d="M9.5 13.5C11 7.5 17 5 21 8l3.5-2.5-.5 5.5 2 3.5" fill="#ff8c42"/>
-    <circle cx="13" cy="10.8" r=".9" fill="#2a2a2a" stroke="none"/>
-    <g fill="${P.waterLight}" stroke-width="1.1"><path d="M6 10c-1.2-1.6-1.5-2.4-1-3.2s1.7-.6 2 .4-.2 1.8-1 2.8z"/><path d="M27.5 8.5c-.8-1.2-1-2-.4-2.6s1.5-.2 1.6.6-.4 1.3-1.2 2z"/></g>
-    <path d="M4 15h24l-2 12.5a1.5 1.5 0 0 1-1.5 1.3h-17A1.5 1.5 0 0 1 6 27.5z" fill="${P.blue}"/>
-    <path d="M5 13.8c2-1.6 3.7-1.6 5.5 0s3.7 1.6 5.5 0 3.7-1.6 5.5 0 3.7 1.6 5.5 0V17H5z" fill="${P.waterLight}" stroke-width="1.2"/>
-    <rect x="2.5" y="15.5" width="27" height="3.6" rx="1.6" fill="#63aaf0"/>`,
+    <ellipse cx="16" cy="14" rx="13.4" ry="4.8" fill="#f07a62"/>
+    <ellipse cx="16" cy="14.2" rx="10.6" ry="3.2" fill="${P.water}" stroke-width="1.2"/>
+    <path d="M9 14.6C9.4 8.4 13.4 4.6 18.2 5.4L22.4 2.6 22 7.2l2.8 3.4-4.4-.4c-2.2.6-3.6 2-4 4.6z" fill="#b9c6d2"/>
+    <circle cx="12.2" cy="10.8" r=".95" fill="#2a2a2a" stroke="none"/>
+    <path d="M5.6 14.4c2-1.3 3.8-1.3 5.4 0s3.4 1.3 5 0 3.4-1.3 5 0 3.4 1.3 5.4 0c-.6 1.8-4.8 3.1-10.4 3.1s-9.8-1.3-10.4-3.1z" fill="${P.waterLight}" stroke-width="1.1"/>
+    <path d="M2.6 14.2c.6 2.7 6.2 4.7 13.4 4.7s12.8-2 13.4-4.7l-3 12.6c-.6 1.8-4.8 3-10.4 3S6.2 28.6 5.6 26.8z" fill="${P.red}"/>
+    <path d="M10 21.4c3.8.7 8.2.7 12 0v5c-3.8.7-8.2.7-12 0z" fill="#fff" stroke-width="1.2"/>
+    <path d="M12.6 24.2c1.4-1.5 3.6-1.5 4.8 0-1.2 1.5-3.4 1.5-4.8 0zM17.4 24.2l1.9-1.2v2.4z" fill="${P.blue}" stroke="none"/>`,
 
   coral: `
     <path d="M16 26V15M16 21 8.5 15V8.5M8.5 14 4.5 11M16 19l7.5-5V7M23.5 13.5l4-3M16 15l-3.5-5V5M16 14l3-5V3.5" stroke-width="5.8"/>
@@ -502,14 +505,14 @@ export const CARGO = {
     <rect x="3" y="6.5" width="7" height="4.2" rx="2" fill="#ff9a3c" transform="rotate(57 6.5 8.6)"/>`,
 
   'lift-chair': `
-    <path d="M2.5 3.5h27" stroke="${P.metalDark}" stroke-width="2"/>
-    <rect x="12.5" y="1.8" width="7" height="3.8" rx="1.2" fill="#4a5060"/>
-    <path d="M16 5.5V13" stroke-width="4.8"/><path d="M16 5V13" stroke="${P.metalLight}" stroke-width="2"/>
-    <path d="M7 25v4M25 25v4" stroke-width="2.2"/>
-    <rect x="4" y="11.5" width="24" height="10" rx="2.5" fill="${P.blue}"/>
-    <path d="M16 12.5v8" stroke-width="1.3"/>
-    <rect x="2.5" y="20.5" width="27" height="5" rx="2" fill="#63aaf0"/>
-    <path d="M3.5 17.5h25" stroke="${P.yellow}" stroke-width="2.2"/>`,
+    <path d="M13.6 4.5h4.8V13h-4.8z" fill="${P.metalLight}" stroke-width="1.3"/>
+    <rect x="9.5" y="1.6" width="13" height="3.8" rx="1.6" fill="#6b7488" stroke-width="1.3"/>
+    <path d="M6 24.5h3.8v5H6zM22.2 24.5H26v5h-3.8z" fill="${P.metalLight}" stroke-width="1.3"/>
+    <rect x="4.2" y="11" width="23.6" height="11.4" rx="2.6" fill="${P.blue}"/>
+    <path d="M16 11.8v9.8" stroke-width="1.2" stroke-linecap="butt"/>
+    <path d="M7 13.6h6M19 13.6h6" stroke="#8cc0f5" stroke-width="1.3"/>
+    <rect x="3" y="16" width="26" height="2.8" rx="1.4" fill="${P.yellow}" stroke-width="1"/>
+    <rect x="2.4" y="20.6" width="27.2" height="5.2" rx="2.2" fill="#63aaf0"/>`,
 
   'tea-basket': `
     <path d="M5 14C6 8 10 4.5 16 4.5S26 8 27 14z" fill="${P.green}"/>
@@ -521,12 +524,13 @@ export const CARGO = {
     <rect x="2.5" y="12" width="27" height="3.8" rx="1.6" fill="${P.wood}"/>`,
 
   'cable-drum': `
-    <ellipse cx="22" cy="16" rx="7" ry="13" fill="${P.wood}"/>
-    <path d="M10 7h12a5 9 0 0 1 0 18H10z" fill="#4a5060"/>
-    <path d="M15 7.5a5 9 0 0 1 0 17M19 7.5a5 9 0 0 1 0 17" stroke="#8d99a6" stroke-width="1.3"/>
-    <ellipse cx="10" cy="16" rx="7" ry="13" fill="${P.card}"/>
-    <path d="M10 4.5v23M4.5 10.5l11 11M4.5 21.5l11-11" stroke="${P.cardDark}" stroke-width="1.3"/>
-    <ellipse cx="10" cy="16" rx="2.4" ry="4" fill="${P.metalDark}"/>`,
+    <ellipse cx="22" cy="16" rx="6.8" ry="13" fill="${P.wood}"/>
+    <path d="M10 7.6h12a4.4 8.4 0 0 1 0 16.8H10z" fill="#4a5060" stroke="none"/>
+    <path d="M14.2 7.6a4.4 8.4 0 0 1 0 16.8M18.2 7.6a4.4 8.4 0 0 1 0 16.8" stroke="#8d99a6" stroke-width="1.3" stroke-linecap="butt"/>
+    <path d="M10 7.6h12a4.4 8.4 0 0 1 0 16.8H10z"/>
+    <ellipse cx="10" cy="16" rx="6.8" ry="13" fill="${P.card}"/>
+    <ellipse cx="10" cy="16" rx="4.2" ry="8.8" fill="${P.cardSide}" stroke="${P.cardDark}" stroke-width="1.2"/>
+    <ellipse cx="10" cy="16" rx="1.9" ry="3.6" fill="${P.metalLight}"/>`,
 
   'paddle-bundle': `
     <g transform="rotate(24 16 16)">
@@ -538,14 +542,13 @@ export const CARGO = {
     </g>`,
 
   'life-vest-sack': `
-    <path d="M13 6.5 11 2.5h10l-2 4z" fill="#e8772e"/>
+    <path d="M13.6 7 11 2.6h10L18.4 7z" fill="${P.blue}"/>
     <circle cx="16" cy="18" r="11.5" fill="#ff9142"/>
-    <path d="M4.7 16h22.6v4H4.7z" fill="${P.white}" stroke="none"/>
-    <path d="M11.5 12.5h3l1.5 3 1.5-3h3l1 11.5h-11z" fill="${P.yellow}" stroke-width="1.4"/>
-    <path d="M16 15.5V24M12 20h8" stroke-width="1.4"/>
+    <path d="M9.8 11.5h4l2.2 3.6 2.2-3.6h4l1 13.2H8.8z" fill="${P.yellow}" stroke-width="1.3"/>
+    <path d="M9 18.2h14v3.2H9z" fill="${P.white}" stroke-width="1.1"/>
+    <path d="M4.7 15.8 18.2 29.3M4.7 20.2 18.2 6.7M7.9 9.9 24.1 26.1M7.9 26.1 24.1 9.9M13.8 6.7 27.3 20.2M13.8 29.3 27.3 15.8" stroke="#2f62a8" stroke-width="1.1" stroke-linecap="butt"/>
     <circle cx="16" cy="18" r="11.5"/>
-    <path d="M12.5 6.7h7" stroke="#4a5060" stroke-width="2.6"/>
-    <path d="M8 13c.8-1.6 2-2.7 3.5-3.4" stroke="#ffd2ad" stroke-width="1.6"/>`,
+    <rect x="11.6" y="5.7" width="8.8" height="2.8" rx="1.4" fill="${P.white}" stroke-width="1.3"/>`,
 };
 
 // ---------------------------------------------------------- loading equipment
