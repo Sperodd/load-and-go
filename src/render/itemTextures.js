@@ -61,17 +61,21 @@ registerTex({
     g.fillStyle = '#1d1f24'; g.fillRect(16, h - 110, w - 32, 54);
     g.fillStyle = '#9aa3ad'; g.fillRect(w - 52, h - 44, 30, 26);
   }),
-  /** Jute sack of coffee beans (wraps round a cylinder: the print shows on two sides). */
-  jute: () => canvasTex(512, 256, (g, w, h) => {
-    g.fillStyle = '#b8935c'; g.fillRect(0, 0, w, h);
-    g.strokeStyle = 'rgba(80,55,25,.3)'; g.lineWidth = 1.5;
-    for (let i = 0; i < w; i += 5) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
-    for (let i = 0; i < h; i += 5) { g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
-    g.fillStyle = '#4a2a16'; g.textAlign = 'center';
-    for (const x of [0, w * .5, w]) {   // centred on the seam: front and back of the sack
-      g.font = 'bold 40px sans-serif'; g.fillText('COFFEE', x, 170); g.font = 'bold 26px sans-serif'; g.fillText('60kg', x, 205);
-      g.beginPath(); g.ellipse(x, 92, 26, 36, .5, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#b8935c'; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 14, 62); g.quadraticCurveTo(x - 14, 92, x - 12, 122); g.stroke();
+  /** Jute sack of coffee beans (wraps round the sack: the print shows on two sides). */
+  jute: () => canvasTex(1024, 512, (g, w, h) => {
+    g.fillStyle = '#8a6a3d'; g.fillRect(0, 0, w, h);
+    const tone = () => `hsl(${33 + Math.random() * 5} ${38 + Math.random() * 10}% ${50 + Math.random() * 14}%)`, S = 8;
+    for (let y = 0; y < h; y += S) for (let x = 0; x < w; x += S) {      // plain weave: thread over, thread under
+      g.fillStyle = tone(); (x + y) / S % 2 ? g.fillRect(x - 1, y + 1, S + 2, S - 2) : g.fillRect(x + 1, y - 1, S - 2, S + 2);
     }
+    g.save(); g.globalAlpha = .84; g.fillStyle = '#3f2413'; g.strokeStyle = '#3f2413'; g.textAlign = 'center';
+    for (const x of [0, w * .5, w]) {   // centred on the seam: front and back of the sack
+      g.font = '900 66px sans-serif'; g.fillText('COFFEE', x, 350); g.font = 'bold 26px sans-serif'; g.fillText('PREMIUM ARABICA', x, 386); g.font = 'bold 34px sans-serif'; g.fillText('NET 60 KG', x, 432);
+      g.lineWidth = 5; g.beginPath(); g.arc(x, 246, 54, 0, Math.PI * 2); g.stroke();
+      g.save(); g.translate(x, 246); g.rotate(.5); g.beginPath(); g.ellipse(0, 0, 25, 37, 0, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#b8935c'; g.lineWidth = 6; g.beginPath(); g.moveTo(3, -35); g.bezierCurveTo(-16, -12, 16, 12, -3, 35); g.stroke(); g.restore();
+    }
+    g.restore(); g.fillStyle = 'rgba(184,147,92,.5)';                     // worn ink
+    for (let i = 0; i < 1500; i++) g.fillRect(Math.random() * w, 190 + Math.random() * 250, 4, 2);
   }),
   /** Monitor carton: white print with a screen and "this way up" arrows. */
   monitorBox: () => canvasTex(256, 192, (g, w, h) => {
@@ -88,11 +92,38 @@ registerTex({
     g.font = 'bold 54px sans-serif'; g.fillText('시멘트', w / 2, h * .5); g.font = 'bold 34px sans-serif'; g.fillText('40kg', w / 2, h * .67);
     g.strokeStyle = 'rgba(70,65,55,.5)'; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
   }),
-  /** Woven bamboo basket. */
-  wicker: () => canvasTex(512, 128, (g, w, h) => {
-    g.fillStyle = '#c9a25e'; g.fillRect(0, 0, w, h);
-    for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 32) {
-      const o = (y / 16) % 2 * 16; g.fillStyle = '#ddbb78'; g.fillRect(x + o, y + 2, 26, 12); g.fillStyle = 'rgba(90,55,20,.55)'; g.fillRect(x + o + 27, y, 4, 16);
+  /** Woven bamboo basket: split canes going over and under the uprights. */
+  wicker: () => canvasTex(1152, 320, (g, w, h) => {
+    g.fillStyle = '#5c3a17'; g.fillRect(0, 0, w, h);
+    const X = w / 48, Y = 16;
+    for (let r = 0; r < h / Y; r++) for (let c = -1; c < 48; c++) {
+      if ((r + c) % 2) continue;
+      const x = c * X, y = r * Y, l = 56 + Math.random() * 12, s = g.createLinearGradient(x, 0, x + X * 2, 0);
+      s.addColorStop(0, `hsl(34 48% ${l - 26}%)`); s.addColorStop(.5, `hsl(38 58% ${l + 8}%)`); s.addColorStop(1, `hsl(34 48% ${l - 26}%)`);
+      g.fillStyle = s; g.beginPath(); g.roundRect(x + 1, y + 1.5, X * 2 - 2, Y - 3, 5); g.fill();
+      g.fillStyle = 'rgba(90,55,20,.35)'; g.fillRect(x + 4, y + Y / 2, X * 2 - 8, 1);
     }
+  }),
+  /** Knotted cord net: only the cords are there, the rest is see-through. */
+  net: () => {
+    const t = canvasTex(128, 128, (g, w, h) => {
+      g.strokeStyle = '#1f3a66'; g.lineWidth = 6; g.beginPath(); for (const o of [-w, 0, w]) { g.moveTo(o, 0); g.lineTo(o + w, h); g.moveTo(o + w, 0); g.lineTo(o, h); } g.stroke();
+      g.fillStyle = '#2d5290'; for (const [x, y] of [[w / 2, h / 2], [0, 0], [w, 0], [0, h], [w, h]]) { g.beginPath(); g.arc(x, y, 8, 0, Math.PI * 2); g.fill(); }
+    }, true);
+    t.repeat.set(12, 5); return t;
+  },
+  /** Number plate of a chairlift chair. */
+  chairNo: () => canvasTex(160, 128, (g, w, h) => {
+    g.fillStyle = '#f6f4ea'; g.fillRect(0, 0, w, h); g.strokeStyle = '#1f5fbf'; g.lineWidth = 8; g.strokeRect(8, 8, w - 16, h - 16);
+    g.fillStyle = '#1b2238'; g.textAlign = 'center'; g.font = '900 78px sans-serif'; g.fillText('27', w / 2, 92);
+  }),
+  /** Name badge of the espresso machine. */
+  cafeBadge: () => canvasTex(320, 72, (g, w, h) => {
+    g.fillStyle = '#d9dee3'; g.fillRect(0, 0, w, h); g.fillStyle = '#2b1a12'; g.textAlign = 'center'; g.font = 'italic 900 48px serif'; g.fillText('Espresso', w / 2, 52);
+  }),
+  /** Label on the live fish tub. */
+  liveFish: () => canvasTex(512, 192, (g, w, h) => {
+    g.fillStyle = '#f5f2ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#17508f'; g.fillRect(0, 0, w, 18); g.fillRect(0, h - 18, w, 18);
+    g.textAlign = 'center'; g.font = '900 84px sans-serif'; g.fillText('활어 운반', w / 2, 108); g.fillStyle = '#d7261e'; g.font = 'bold 34px sans-serif'; g.fillText('산소 공급 중 · 급정거 금지', w / 2, 156);
   }),
 });

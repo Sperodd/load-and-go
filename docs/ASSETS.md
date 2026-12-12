@@ -75,7 +75,7 @@
 | monitor | 모니터 상자 | — | 골판지 + 유리 | 8 | 130 | impactSoft_medium | impactPlank_medium | impactGlass_medium | ✅ 사용 중 |
 | apples | 사과 상자 | — | 나무 + 과일 | 16 | 300 | impactWood_medium | impactWood_light | impactPunch_heavy | ✅ 사용 중 |
 | bell | 범종 | — | 청동 | 120 | 3,000 | impactPunch_heavy | impactMetal_heavy | impactMetal_heavy | ✅ 사용 중 |
-| livefish | 활어 통 | — | 플라스틱 + 물 | 85 | 800 | impactSoft_heavy | impactPlank_medium | impactPunch_heavy | ✅ 사용 중 |
+| livefish | 활어 통 | — | 고무 + 물 | 85 | 800 | impactSoft_heavy | impactPlank_medium | impactPunch_heavy | ✅ 사용 중 |
 | coral | 산호 장식 | — | 산호 | 12 | 80 | impactWood_light | impactGlass_light | impactGlass_medium | ✅ 사용 중 |
 | cement | 시멘트 포대 | — | 종이 + 시멘트 | 40 | 620 | impactSoft_heavy | impactSoft_heavy | impactPunch_heavy | ✅ 사용 중 |
 | cones | 라바콘 더미 | — | 고무 | 12 | 1,500 | impactSoft_medium | impactSoft_medium | impactPlank_medium | ✅ 사용 중 |

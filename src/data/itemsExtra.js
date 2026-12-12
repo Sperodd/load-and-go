@@ -8,7 +8,9 @@
 //   item  rest     bounciness (default .05; tyres, melons .3-.4)
 //   item  slosh    { share, freq, damp }: that share of the mass is liquid that keeps
 //                  surging after the truck stops or turns (src/physics/slosh.js)
-// Sounds: same sample groups as items.js.
+// Sounds: same sample groups as items.js. Models made of many small parts: itemModels.js.
+import { bicycleParts, grillParts, espressoParts, coffeeParts, liveFishParts, liftChairParts, teaParts, lifeVestParts } from './itemModels.js';
+
 const B = (w, h, d, x, y, z, c, o = {}) => ({ t: 'box', s: [w, h, d], p: [x, y, z], c, ...o });
 const CY = (r, h, x, y, z, c, o = {}) => ({ t: 'cyl', r, h, p: [x, y, z], c, ...o });
 const SP = (r, x, y, z, c, o = {}) => ({ t: 'sph', r, p: [x, y, z], c, ...o });
@@ -52,6 +54,9 @@ const paddleBundle = () => {
   for (const z of [-.4, .4]) out.push(B(.13, .12, .04, 0, .07, z, 0x1d1f24, DC));
   return out;
 };
+
+/** The same part k times as large, about the floor's centre. */
+const enlarge = (p, k) => Object.assign({ ...p, p: p.p.map(v => v * k) }, ...['r', 'h', 'rt', 'rb'].filter(q => p[q]).map(q => ({ [q]: p[q] * k })), p.s && { s: p.s.map(v => v * k) });
 
 export const EXTRA_ITEMS = {
   // ---- office (tunnel map: tall items must lie down under the height limit)
@@ -119,11 +124,7 @@ export const EXTRA_ITEMS = {
     B(1.2, .04, .6, 0, .71, 0, 0xd9b98a), B(.4, .69, .54, .38, .345, 0, 0xeceff2, { w: 2 }), B(.04, .69, .54, -.57, .345, 0, 0xeceff2),
     ...[.14, .35, .56].flatMap(y => [B(.37, .19, .01, .38, y, .272, 0xdfe3e8, DC), B(.14, .02, .02, .38, y + .05, .282, 0x8d949c, DC)])] },
   // two wheels and a kickstand: falls towards the side without it
-  bicycle: { name: '자전거', art: 'bicycle', mass: 14, value: 450000, str: 300, parts: [
-    CY(.33, .05, 0, .33, .53, 0x222326, { axis: 'x', rough: .9 }), CY(.33, .05, 0, .33, -.53, 0x222326, { axis: 'x', rough: .9 }),
-    B(.05, .36, .7, 0, .62, 0, 0, { inv: 1 }), B(.5, .05, .05, 0, 1.0, .42, 0x1d1f24), B(.14, .06, .25, 0, .92, -.27, 0x1d1f24), B(.04, .3, .04, -.17, .15, -.1, 0x8d949c),
-    CY(.28, .054, 0, .33, .53, 0xc3cad1, { axis: 'x', d: 1, ...STEEL }), CY(.28, .054, 0, .33, -.53, 0xc3cad1, { axis: 'x', d: 1, ...STEEL }),
-    B(.045, .045, .68, 0, .78, .06, 0xe8453c, DC), B(.045, .045, .66, 0, .46, .02, 0xe8453c, DC), B(.045, .56, .045, 0, .62, -.27, 0xe8453c, DC), B(.045, .64, .045, 0, .68, .42, 0xe8453c, DC), B(.045, .045, .4, 0, .4, -.4, 0xe8453c, DC)] },
+  bicycle: { name: '자전거', art: 'bicycle', mass: 14, value: 450000, str: 300, parts: bicycleParts() },
   // a 2 m roll: lay it across the bed or wedge it
   rug: { name: '돌돌 만 러그', art: 'rug-roll', mass: 18, value: 350000, str: 2500, fric: .9, parts: [
     CY(.14, 2.0, 0, .14, 0, 0xa8443a, { axis: 'z', rough: 1 }), CY(.1, 2.006, 0, .14, 0, 0xe9d8b8, { axis: 'z', d: 1, rough: 1 }), CY(.06, 2.012, 0, .14, 0, 0xa8443a, { axis: 'z', d: 1, rough: 1 }),
@@ -136,9 +137,7 @@ export const EXTRA_ITEMS = {
   // ==== items that match a map
   // ---- seaside pension (wind)
   // all the weight sits on thin legs, and nothing can go on the round lid
-  grill: { name: '바비큐 그릴', art: 'bbq-grill', mass: 24, value: 260000, str: 450, parts: [
-    ...[[-.2, -.2], [.2, -.2], [-.2, .2], [.2, .2]].map(([x, z]) => B(.04, .54, .04, x, .27, z, 0x8d949c, STEEL)),
-    CY(.29, .2, 0, .63, 0, 0x1d1f24, { rt: .29, rb: .2, rough: .35 }), SP(.27, 0, .73, 0, 0xc9302a, { rough: .3 }), B(.12, .03, .04, 0, 1.01, 0, 0x2a2019, DC), B(.42, .02, .42, 0, .2, 0, 0x8d949c, DC)] },
+  grill: { name: '바비큐 그릴', art: 'bbq-grill', mass: 24, value: 260000, str: 450, parts: grillParts() },
   // upright it is a sail, lying down it takes 2.2 m of bed
   parasol: { name: '파라솔', art: 'parasol', mass: 25, value: 180000, str: 600, parts: [
     CY(.27, .09, 0, .045, 0, 0x6f757c, { w: 5, rough: .9 }), CY(.025, 2.1, 0, 1.13, 0, 0xf1f1ec, { w: 3 }), CY(.1, 1.2, 0, 1.5, 0, 0xe8453c, { rt: .035, rb: .1, w: .5 }),
@@ -151,14 +150,9 @@ export const EXTRA_ITEMS = {
     CY(.19, .04, 0, .02, 0, 0x121216, { rough: .3 }), CY(.035, .4, 0, .24, 0, 0x9aa3ad, STEEL), CY(.2, .1, 0, .49, 0, 0x7a1f24, { w: 2, rough: .5 }), CY(.203, .02, 0, .45, 0, 0x121216, DC)] },
   // ---- café
   // heavy and delicate at once, with a boiler full of water
-  espresso: { name: '커피 머신', art: 'espresso-machine', mass: 55, value: 1200000, str: 450, slosh: { share: .2, freq: 1.9, damp: .1 }, parts: [
-    B(.76, .48, .5, 0, .27, 0, 0, { inv: 1 }), ...[[-.33, -.2], [.33, -.2], [-.33, .2], [.33, .2]].map(([x, z]) => B(.06, .03, .06, x, .015, z, 0x1d1f24)),
-    B(.76, .12, .5, 0, .09, 0, 0xc3cad1, { d: 1, ...STEEL }), B(.76, .2, .26, 0, .25, -.12, 0x2b2f36, DC), B(.76, .17, .5, 0, .425, 0, 0xb3262b, { d: 1, rough: .3 }), B(.6, .03, .4, 0, .52, 0, 0xc3cad1, { d: 1, ...STEEL }),
-    ...[-.2, .2].flatMap(x => [CY(.05, .06, x, .31, .13, 0xc3cad1, { d: 1, ...STEEL }), B(.03, .03, .16, x, .28, .22, 0x1d1f24, DC), CY(.035, .06, x, .18, .13, 0xffffff, DC)]),
-    CY(.035, .012, 0, .42, .255, 0xffffff, { d: 1, axis: 'z' })] },
+  espresso: { name: '커피 머신', art: 'espresso-machine', mass: 55, value: 1200000, str: 450, slosh: { share: .2, freq: 1.9, damp: .1 }, parts: espressoParts() },
   // a full-size jute sack standing up: heavy, and it rolls once it is down
-  coffee: { name: '커피 원두 자루', art: 'coffee-sack', mass: 60, value: 420000, str: 1400, fric: .9, rest: 0, parts: [
-    CY(.25, .68, 0, .34, 0, 0xffffff, { tex: 'jute', rt: .22, rb: .25, rough: 1 }), CY(.09, .1, 0, .73, 0, 0xb08a55, { rt: .12, rb: .06, rough: 1 }), CY(.065, .02, 0, .69, 0, 0x8a2f24, DC)] },
+  coffee: { name: '커피 원두 자루', art: 'coffee-sack', mass: 60, value: 420000, str: 1400, fric: .9, rest: 0, parts: coffeeParts() },
   // ---- data centre
   // lead in a shoebox: huge load on a small footprint, and it slides
   ups: { name: 'UPS 배터리', art: 'ups-battery', mass: 95, value: 1200000, str: 2600, fric: .3, parts: [
@@ -173,13 +167,10 @@ export const EXTRA_ITEMS = {
   bell: { name: '범종', art: 'bronze-bell', mass: 120, value: 900000, str: 3000, fric: .3, parts: [
     CY(.3, .16, 0, .08, 0, 0x6f7f5a, { rt: .28, rb: .3, metal: .6, rough: .45 }), CY(.28, .4, 0, .36, 0, 0x7d8a5f, { rt: .22, rb: .28, metal: .6, rough: .45 }), CY(.22, .1, 0, .61, 0, 0x7d8a5f, { rt: .13, rb: .22, metal: .6, rough: .45 }),
     CY(.293, .03, 0, .15, 0, 0xb59a4a, { d: 1, metal: .7, rough: .4 }), CY(.246, .03, 0, .45, 0, 0xb59a4a, { d: 1, metal: .7, rough: .4 }), CY(.05, .02, 0, .3, .262, 0xb59a4a, { d: 1, axis: 'z', metal: .7, rough: .4 }),
-    B(.03, .1, .04, -.06, .7, 0, 0x5f6b48, DC), B(.03, .1, .04, .06, .7, 0, 0x5f6b48, DC), B(.15, .03, .04, 0, .75, 0, 0x5f6b48, DC)] },
+    B(.03, .1, .04, -.06, .7, 0, 0x5f6b48, DC), B(.03, .1, .04, .06, .7, 0, 0x5f6b48, DC), B(.15, .03, .04, 0, .75, 0, 0x5f6b48, DC)].map(p => enlarge(p, 1.5)) },
   // ---- night aquarium
-  // an open tub on a wet base: sloshes and skates at the same time
-  livefish: { name: '활어 통', art: 'live-fish-tub', mass: 85, value: 600000, str: 800, fric: .33, slosh: { share: .8, freq: 1.1, damp: .05 }, parts: [
-    B(.8, .5, .56, 0, .25, 0, 0, { inv: 1 }), B(.8, .42, .56, 0, .21, 0, 0x2d6fb0, { d: 1, rough: .5 }),
-    ...[-1, 1].flatMap(e => [B(.8, .08, .04, 0, .46, .26 * e, 0x3f8fd8, DC), B(.04, .08, .56, .38 * e, .46, 0, 0x3f8fd8, DC)]),
-    B(.72, .04, .48, 0, .45, 0, 0x57b8e0, { d: 1, liquid: 1, glass: 1 }), SP(.05, -.16, .46, .06, 0xff8a1f, DC), SP(.045, .15, .46, -.08, 0xc3cad1, DC), SP(.04, .02, .46, .14, 0xd8322c, DC)] },
+  // a round rubber tub on a wet base: sloshes and skates at the same time
+  livefish: { name: '활어 통', art: 'live-fish-tub', mass: 85, value: 600000, str: 800, fric: .33, slosh: { share: .8, freq: 1.1, damp: .05 }, parts: liveFishParts() },
   // no flat side at all, and almost no strength
   coral: { name: '산호 장식', art: 'coral', mass: 12, value: 420000, str: 80, parts: [
     CY(.17, .07, 0, .035, 0, 0x8f8a80, { rough: .95, w: 2 }), CY(.06, .3, 0, .22, 0, 0xff7f7a, { rough: .8 }), SP(.1, .13, .34, .04, 0xff9a8f, { rough: .8 }), SP(.1, -.13, .31, -.04, 0xff7f7a, { rough: .8 }), SP(.09, 0, .45, 0, 0xffb0a0, { rough: .8 }),
@@ -198,13 +189,10 @@ export const EXTRA_ITEMS = {
     ...[-.45, -.2, .05, .3, .55, .8].map(z => B(.56, .02, .12, 0, .333, z, z * 4 % 2 ? 0x2a9d8f : 0xe9f5f3, { d: 1, rough: .95 }))] },
   // ---- ski resort (crosswind)
   // a bench with a steel arm sticking up: tall, awkward and catches the wind
-  liftchair: { name: '리프트 의자', art: 'lift-chair', mass: 42, value: 800000, str: 800, parts: [
-    B(1.15, .07, .45, 0, .36, 0, 0x2d6fd1), B(1.15, .46, .06, 0, .63, -.2, 0x2d6fd1), B(.06, .33, .45, -.5, .165, 0, 0x8d949c, STEEL), B(.06, .33, .45, .5, .165, 0, 0x8d949c, STEEL),
-    B(.08, 1.4, .08, 0, 1.0, -.27, 0xa3abb5, { w: 4, ...STEEL }), B(.34, .12, .14, 0, 1.74, -.22, 0x2b2f36, { w: 4 }), B(1.0, .03, .03, 0, .66, .2, 0xf2c230, DC), B(.03, .3, .03, -.49, .52, .2, 0xf2c230, DC), B(.03, .3, .03, .49, .52, .2, 0xf2c230, DC)] },
+  liftchair: { name: '리프트 의자', art: 'lift-chair', mass: 42, value: 800000, str: 800, parts: liftChairParts() },
   // ---- tea farm
   // big, nearly weightless and soft: takes the room of a heavy item but crushes like an egg box
-  tea: { name: '찻잎 대바구니', art: 'tea-basket', mass: 7, value: 260000, str: 110, parts: [
-    CY(.34, .54, 0, .27, 0, 0xffffff, { tex: 'wicker', rt: .34, rb: .27, rough: 1 }), SP(.25, 0, .37, 0, 0x4f9a3c, { d: 1, rough: 1 }), SP(.17, .12, .46, .06, 0x6cbf52, { d: 1, rough: 1 }), SP(.16, -.12, .46, -.05, 0x3f8a30, { d: 1, rough: 1 }), CY(.348, .03, 0, .535, 0, 0x8a5a2c, DC)] },
+  tea: { name: '찻잎 대바구니', art: 'tea-basket', mass: 7, value: 260000, str: 110, parts: teaParts() },
   // ---- desert plant
   // 170 kg on two rims: rolls front to back until it is chocked or laid flat
   cabledrum: { name: '전선 드럼', art: 'cable-drum', mass: 170, value: 800000, str: 2500, parts: [
@@ -214,8 +202,7 @@ export const EXTRA_ITEMS = {
   // wide at both ends, thin in the middle: weight on the shafts snaps them
   paddles: { name: '패들 묶음', art: 'paddle-bundle', mass: 7, value: 320000, str: 160, fric: .35, parts: paddleBundle() },
   // a light springy ball that the wind can carry off
-  lifevest: { name: '구명조끼 자루', art: 'life-vest-sack', mass: 6, value: 160000, str: 2500, fric: .8, rest: .35, parts: [
-    SP(.33, 0, .33, 0, 0xff7a1f, { rough: .9 }), CY(.332, .06, 0, .33, 0, 0xf2f2ea, { d: 1, rough: .9 }), CY(.08, .1, 0, .68, 0, 0xd85f12, { d: 1, rt: .11, rb: .05 }), CY(.06, .02, 0, .645, 0, 0x1d1f24, DC)] },
+  lifevest: { name: '구명조끼 자루', art: 'life-vest-sack', mass: 6, value: 160000, str: 2500, fric: .8, rest: .35, parts: lifeVestParts() },
 };
 
 const SOFT_M = 'impactSoft_medium', SOFT_H = 'impactSoft_heavy', WOOD_L = 'impactWood_light', WOOD_M = 'impactWood_medium',
