@@ -1,4 +1,4 @@
-// Game flow / state machine: menu → load → drive → arrive → result.
+// Game flow / state machine: menu → tour → load → drive → arrive → result.
 import { gfxLevel } from '../systems/graphics.js';
 import { ctx, DS } from '../core/ctx.js';
 import { $, V3 } from '../core/util.js';
@@ -15,6 +15,7 @@ import { prepareProfile, resetDrive } from './drive.js';
 import { makeItems, clearItems, selectType, selectEquip, ghost } from './loading.js';
 import { equipCost, usedCount, EQUIP_BY_ID } from '../equipment/index.js';
 import { resetCamLook } from './camera.js';
+import { startTour, stopTour } from './tour.js';
 import { settle } from './settlement.js';
 import { isUnlocked } from './unlock.js';
 import { departChecks } from '../mechanics/index.js';
@@ -53,7 +54,7 @@ on('drive:arrive', () => toast(`${icon('flag')} 도착! 짐 상태를 확인하�
 export function goMenu() {
   ctx.state = 'menu'; controls.enabled = false; Snd.engine(false, 0, 0);
   if (ghost.obj) selectType(null);
-  showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i); }, ctx.curIdx); updateMoney();   // open on the page of the last contract played
+  showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i, true); }, ctx.curIdx); updateMoney();   // open on the page of the last contract played
   garageHint($('#btnGarage'));
 }
 
@@ -71,19 +72,26 @@ function buyUpgrade(u, nx) {
   if (u.k === 'truck' || u.k === 'rail') { buildTruck(); setTruckPose(0); }
 }
 
-export function startContract(idx) {
-  ctx.curIdx = idx; hideConfirm();
+/** Open a contract. tour = fly along the route from the destination to the truck first (from the board, not on a retry). */
+export function startContract(idx, tour = false) {
+  ctx.curIdx = idx; hideConfirm(); stopTour();
   clearItems();
   if (!ctx.course || ctx.course.idx !== idx || ctx.course.gfx !== gfxLevel()) { buildCourse(idx); ctx.course.gfx = gfxLevel(); }   // scenery density follows the graphics preset
   buildTruck(); resetDrive(); setTruckPose(0);
   createLocalWorld(); createFallenWorld(); prepareProfile();
   ctx.items = makeItems(CONTRACTS[idx]);
-  ctx.state = 'load'; showScreen('#loadUI');
   const { cargoRoot } = ctx.truck;
+  cargoRoot.updateWorldMatrix(true, true);
+  const view = { target: cargoRoot.localToWorld(new V3(0, .8, 0)), pos: cargoRoot.localToWorld(new V3(4.5, 5.5, -6.5)) };
+  if (tour) { controls.enabled = false; ctx.state = 'tour'; showScreen('#tourUI'); startTour(view, () => beginLoading(idx, view)); }
+  else beginLoading(idx, view);
+}
+
+/** The loading screen: camera behind the truck bed, first item in hand. */
+function beginLoading(idx, view) {
+  ctx.state = 'load'; showScreen('#loadUI');
   controls.enabled = true;
-  cargoRoot.updateMatrixWorld(true);
-  controls.target.copy(cargoRoot.localToWorld(new V3(0, .8, 0)));
-  camera.position.copy(cargoRoot.localToWorld(new V3(4.5, 5.5, -6.5)));
+  controls.target.copy(view.target); camera.position.copy(view.pos);
   controls.update();
   selectType(ctx.items[0].type);
   maybeContractTutorial(CONTRACTS[idx]);   // first time on #1 (controls) or a contract that teaches equipment
@@ -118,7 +126,7 @@ export function unloadToMenu() { clearItems(); goMenu(); }
 
 /** Leave the stage from the settings panel: no settlement, the truck goes back to the start. */
 export function exitStage() {
-  hideConfirm(); clearItems();
+  hideConfirm(); stopTour(); clearItems();
   resetDrive(); setTruckPose(0); resetCamLook(ctx.truck.group.position);
   goMenu(); toast(`${icon('door-open')} 스테이지에서 나왔어요`, 'warn');
 }

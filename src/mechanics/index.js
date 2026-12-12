@@ -144,6 +144,11 @@ export function contractTags(def) { return mechanicsOf(def).map(m => m.tag && m.
 export function routeZones(C) { return active(C).flatMap(([m, d]) => m.routeZones ? m.routeZones(d) : []); }
 export function routeMarks(C) { return active(C).flatMap(([m, d]) => m.routeMarks ? m.routeMarks(d) : []); }
 
+/** Places worth pointing out on the route (game/tour.js): [{ a, b, name, icon }], a = b for a single spot. */
+export function routeStops(C) {
+  return active(C).flatMap(([m, d]) => [...(m.routeZones?.(d) || []).map(([a, b]) => ({ a, b, name: m.name, icon: m.icon })), ...(m.routeMarks?.(d) || []).map(([s]) => ({ a: s, b: s, name: m.name, icon: m.icon }))]);
+}
+
 // ---- rule check: One Map = One Mechanic (docs/DEVELOPMENT.md)
 /** Problems with a contract's `mechanic` / `support` declaration (empty = OK). */
 export function checkContract(def) {

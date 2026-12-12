@@ -3,7 +3,7 @@
 import { V3, Q, G } from './util.js';
 
 export const ctx = {
-  /** 'boot' | 'menu' | 'load' | 'drive' | 'arrive' | 'result' */
+  /** 'boot' | 'menu' | 'tour' | 'load' | 'drive' | 'arrive' | 'result' */
   state: 'boot',
   curIdx: 0,          // index into CONTRACTS
   course: null,       // built course data (see world/course.js)

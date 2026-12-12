@@ -4,7 +4,7 @@ import { save } from '../systems/save.js';
 import { camera } from '../render/stage.js';
 import { icon } from './icons.js';
 
-const SCREENS = ['#menu', '#garage', '#loadUI', '#driveUI', '#result'];
+const SCREENS = ['#menu', '#garage', '#tourUI', '#loadUI', '#driveUI', '#result'];
 export function showScreen(id) { for (const s of SCREENS) $(s).classList.toggle('hide', s !== id); }
 
 export function updateMoney() {

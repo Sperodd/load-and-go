@@ -12,6 +12,7 @@
 | 환경 테마(하늘색, 안개, 조명, 지형, 갓길, 도로변 시설, 건물·나무·바위·산) | `src/themes/<테마>.js` |
 | 트럭 색상·디자인 | `src/world/truck.js` (맨 위 `PAINT`) |
 | 나무·바위·산·구름 모양 | `src/world/props.js` |
+| 경로 미리보기 카메라(속도, 시간, 높이) | `src/game/tour.js` 맨 위 상수 |
 | 주변 배치 방식(배치 시도 횟수, 거리) | `src/world/scenery.js` |
 | 도로변 시설(가로등, 가드레일, 커브 표지판) | `src/world/roadside.js` |
 | 기믹(방지턱·포트홀·강풍·비포장·눈길)의 세기·경고·표지판·모양 | `src/mechanics/<기믹>.js` 맨 위 상수 |

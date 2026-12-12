@@ -29,6 +29,14 @@
   <div id="upgrades"></div>
 </div></div>
 
+<!-- ===== Route tour (game/tour.js) ===== -->
+<div id="tourUI" class="hide">
+  <div id="tourRoute" class="panel"><div class="rtTitle"><span id="tourName"></span><span id="tourDist"></span></div>
+    <div class="rtBar"><div id="tourFill"></div><div id="tourMarks" class="rtMarks"></div><div id="tourDot"></div><span class="rtEnd a"><i data-icon="truck"></i></span><span class="rtEnd b"><i data-icon="flag"></i></span></div></div>
+  <div id="tourStop" class="panel hide"></div>
+  <button id="btnSkipTour" class="primary"><i data-icon="fast-forward"></i> 트럭으로 바로 가기 <kbd class="kOnly">Space</kbd></button>
+</div>
+
 <!-- ===== Loading phase ===== -->
 <div id="loadUI" class="hide">
   <div id="inv" class="panel"><button id="invToggle" class="invToggle" aria-expanded="true" aria-label="짐 목록 접기·펴기"><span class="chev">▾</span><span class="tgIco"><i data-icon="package"></i></span><span class="tgTx">짐 목록</span></button><h3 id="invTitle"></h3><div class="sub" id="invSub"></div><div id="invBody"><div id="invList"></div><div id="equipBox" class="hide"></div></div></div>
@@ -69,8 +77,8 @@
 
 <!-- ===== Driving phase ===== -->
 <div id="driveUI" class="hide">
-  <div id="route" class="panel"><div id="routeTitle"><span id="rtName"></span><span id="rtDist"></span></div>
-    <div id="routeBar"><div id="routeFill"></div><div id="routeMarks"></div><div id="routeTruck"><i data-icon="truck"></i></div></div></div>
+  <div id="route" class="panel"><div class="rtTitle"><span id="rtName"></span><span id="rtDist"></span></div>
+    <div class="rtBar"><div id="routeFill"></div><div id="routeMarks" class="rtMarks"></div><div id="routeTruck"><i data-icon="truck"></i></div></div></div>
   <div id="gpanel" class="panel"><canvas id="gmeter" width="150" height="150"></canvas><div id="speed">0<small>km/h</small></div><div id="gl">짐이 받는 힘 (G)</div></div>
   <div id="driveRight"><!-- right column: the cargo list takes whatever height the control dock leaves -->
   <div id="cargo" class="panel"><h3><span><i data-icon="package"></i> 적재 화물</span><span id="cargoSum"></span></h3><div id="cargoList"></div></div>

@@ -15,6 +15,7 @@ import { syncEquip, tool, selectTool, updateTool, useTool } from './equipment/in
 import { driveStep, resetDrive } from './game/drive.js';
 import { updateGhost, placeGhost, selectType, selectEquip, rotateGhost, ghost, pointer } from './game/loading.js';
 import { updateCamera, resetCamLook } from './game/camera.js';
+import { tourFocus } from './game/tour.js';
 import { goMenu, startContract, depart, showResult, tickArrive } from './game/flow.js';
 import { updateFloaters, floater, updateMoney } from './ui/common.js';
 import { updateDriveText, drawG } from './ui/driveHud.js';
@@ -67,7 +68,7 @@ function tick(now) {
     hudT += dt; if (hudT > .1) { hudT = 0; updateDriveText(); }
     drawG(); Snd.engine(ctx.state === 'drive', DS.v, DS.aLong);
   }
-  if (ctx.truck) followSun(ctx.truck.group.position);
+  if (ctx.truck) followSun(ctx.state === 'tour' ? tourFocus : ctx.truck.group.position);
   if (!ctx.paused) updateCourse(now);
   updateCamera(dt); updateFX(dt); updateFloaters(dt);
   sky.position.copy(camera.position);

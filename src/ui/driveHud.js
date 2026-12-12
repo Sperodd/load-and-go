@@ -6,13 +6,19 @@ import { routeZones, routeMarks } from '../mechanics/index.js';
 import { icon } from './icons.js';
 import { art } from './art.js';
 
-export function buildRouteBar() {
-  const C = ctx.course, el = $('#routeMarks'); el.innerHTML = '';
+/** Hazard bands and icons along a route bar (0 % = start, 100 % = destination). */
+export function routeMarksHtml(C) {
+  let html = '';
   const pc = s => (s / C.L * 100).toFixed(2) + '%';
-  const zone = (a, b, col) => el.insertAdjacentHTML('beforeend', `<div class="z" style="left:${pc(a)};width:${((b - a) / C.L * 100).toFixed(2)}%;background:${col}"></div>`);
+  const zone = (a, b, col) => { html += `<div class="z" style="left:${pc(a)};width:${((b - a) / C.L * 100).toFixed(2)}%;background:${col}"></div>`; };
   for (const [a, b, col] of routeZones(C)) zone(a, b, col);
-  for (const [s, html] of routeMarks(C)) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(s)}">${html}</div>`);
-  for (const c of C.curveWarn) el.insertAdjacentHTML('beforeend', `<div class="m" style="left:${pc(c)};top:12px;font-size:10px">${icon('corner-up-right')}</div>`);
+  for (const [s, mark] of routeMarks(C)) html += `<div class="m" style="left:${pc(s)}">${mark}</div>`;
+  for (const c of C.curveWarn) html += `<div class="m" style="left:${pc(c)};top:12px;font-size:10px">${icon('corner-up-right')}</div>`;
+  return html;
+}
+
+export function buildRouteBar() {
+  $('#routeMarks').innerHTML = routeMarksHtml(ctx.course);
   $('#rtName').innerHTML = `${icon('truck')} ${CONTRACTS[ctx.curIdx].title}`;
 }
 

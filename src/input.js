@@ -5,6 +5,7 @@ import { Snd } from './systems/audio.js';
 import { canvas } from './render/stage.js';
 import { pointer, placeGhost, pickBack, selectEquip, unloadAll, rotateGhost } from './game/loading.js';
 import { cycleCam } from './game/camera.js';
+import { skipTour } from './game/tour.js';
 import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed, exitStage } from './game/flow.js';
 import { initSettings, settingsOpen, openSettings, closeSettings } from './ui/settings.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
@@ -40,7 +41,8 @@ export function bindInput() {
   addEventListener('keydown', e => {
     const k = e.key.toLowerCase();
     if (settingsOpen()) { if (k === 'escape' && $('#confirm').classList.contains('hide')) closeSettings(); return; }   // paused: no game keys
-    if (k === 'escape' && (ctx.state === 'drive' || ctx.state === 'arrive')) { Snd.click(); openSettings(); return; }
+    if (k === 'escape' && ['tour', 'drive', 'arrive'].includes(ctx.state)) { Snd.click(); openSettings(); return; }
+    if (ctx.state === 'tour') { if (e.code === 'Space') { e.preventDefault(); if (!e.repeat) { Snd.click(); skipTour(); } } return; }   // straight to the truck
     if (ctx.state === 'load') {
       if (k === 'escape') selectEquip(null);       // drops a held item or tool
       else if (ROT_KEYS[k] && !e.ctrlKey && !e.metaKey && !e.altKey) { rotateGhost(ROT_KEYS[k]); Snd.play('impactGeneric_light', .6); }
@@ -55,6 +57,7 @@ export function bindInput() {
     if (k === 'h' && !e.repeat) toggleVisibleDock();
   });
 
+  $('#btnSkipTour').onclick = () => { Snd.click(); skipTour(); };
   $('#btnGo').onclick = () => { Snd.click(); depart(); };
   $('#btnCtlTut').onclick = () => { Snd.click(); openControlsTutorial(); };
   $('#btnResetLoad').onclick = () => { Snd.click(); unloadAll(); };

@@ -9,7 +9,7 @@ import { icon } from './icons.js';
 import { gfxLevel, setGfx, IS_MOBILE } from '../systems/graphics.js';
 import { openWelcome } from './welcome.js';
 
-const IN_STAGE = ['load', 'drive', 'arrive'];
+const IN_STAGE = ['tour', 'load', 'drive', 'arrive'];
 let onExit = () => {};
 
 export const settingsOpen = () => !$('#settings').classList.contains('hide');
@@ -53,10 +53,10 @@ export function closeSettings() {
 
 async function exitAsk() {
   Snd.click();
-  const driving = ctx.state !== 'load';
+  const driving = ctx.state === 'drive' || ctx.state === 'arrive';
   const ok = await confirmBox('스테이지에서 나갈까요?',
     driving ? '지금 나가면 이번 운송은 <b>취소</b>되고 정산하지 않아요.<br>돈과 진행 상황은 그대로예요.'
-      : '실어 둔 짐은 모두 내려요. 계약 게시판으로 돌아갑니다.', `${icon('door-open')} 나가기`, '계속 하기');
+      : ctx.state === 'tour' ? '계약 게시판으로 돌아갑니다.' : '실어 둔 짐은 모두 내려요. 계약 게시판으로 돌아갑니다.', `${icon('door-open')} 나가기`, '계속 하기');
   if (!ok) return;
   closeSettings(); onExit();
 }
