@@ -61,4 +61,38 @@ registerTex({
     g.fillStyle = '#1d1f24'; g.fillRect(16, h - 110, w - 32, 54);
     g.fillStyle = '#9aa3ad'; g.fillRect(w - 52, h - 44, 30, 26);
   }),
+  /** Jute sack of coffee beans (wraps round a cylinder: the print shows on two sides). */
+  jute: () => canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = '#b8935c'; g.fillRect(0, 0, w, h);
+    g.strokeStyle = 'rgba(80,55,25,.3)'; g.lineWidth = 1.5;
+    for (let i = 0; i < w; i += 5) { g.beginPath(); g.moveTo(i, 0); g.lineTo(i, h); g.stroke(); }
+    for (let i = 0; i < h; i += 5) { g.beginPath(); g.moveTo(0, i); g.lineTo(w, i); g.stroke(); }
+    g.fillStyle = '#4a2a16'; g.textAlign = 'center';
+    for (const x of [0, w * .5, w]) {   // centred on the seam: front and back of the sack
+      g.font = 'bold 40px sans-serif'; g.fillText('COFFEE', x, 170); g.font = 'bold 26px sans-serif'; g.fillText('60kg', x, 205);
+      g.beginPath(); g.ellipse(x, 92, 26, 36, .5, 0, Math.PI * 2); g.fill(); g.strokeStyle = '#b8935c'; g.lineWidth = 5; g.beginPath(); g.moveTo(x + 14, 62); g.quadraticCurveTo(x - 14, 92, x - 12, 122); g.stroke();
+    }
+  }),
+  /** Monitor carton: white print with a screen and "this way up" arrows. */
+  monitorBox: () => canvasTex(256, 192, (g, w, h) => {
+    g.fillStyle = '#e9e4da'; g.fillRect(0, 0, w, h); speckle(g, w, h, 1200, .07);
+    g.fillStyle = '#1d2d4f'; g.fillRect(40, 28, 136, 84); g.fillStyle = '#4fa3e3'; g.fillRect(47, 35, 122, 70); g.fillStyle = '#1d2d4f'; g.fillRect(98, 112, 20, 14); g.fillRect(76, 126, 64, 7);
+    g.fillStyle = '#d7261e'; g.font = 'bold 46px sans-serif'; g.textAlign = 'center'; g.fillText('↑↑', 214, 80);
+    g.fillStyle = '#2b2f36'; g.font = 'bold 24px sans-serif'; g.fillText('모니터 · 세워서', w / 2, 168);
+    g.strokeStyle = 'rgba(90,70,40,.45)'; g.lineWidth = 6; g.strokeRect(0, 0, w, h);
+  }),
+  /** Paper cement bag. */
+  cement: () => canvasTex(256, 256, (g, w, h) => {
+    g.fillStyle = '#c9c4b8'; g.fillRect(0, 0, w, h); speckle(g, w, h, 3000, .12);
+    g.fillStyle = '#3f5f8a'; g.fillRect(0, h * .26, w, h * .48); g.fillStyle = '#fff'; g.textAlign = 'center';
+    g.font = 'bold 54px sans-serif'; g.fillText('시멘트', w / 2, h * .5); g.font = 'bold 34px sans-serif'; g.fillText('40kg', w / 2, h * .67);
+    g.strokeStyle = 'rgba(70,65,55,.5)'; g.lineWidth = 5; g.strokeRect(4, 4, w - 8, h - 8);
+  }),
+  /** Woven bamboo basket. */
+  wicker: () => canvasTex(512, 128, (g, w, h) => {
+    g.fillStyle = '#c9a25e'; g.fillRect(0, 0, w, h);
+    for (let y = 0; y < h; y += 16) for (let x = 0; x < w; x += 32) {
+      const o = (y / 16) % 2 * 16; g.fillStyle = '#ddbb78'; g.fillRect(x + o, y + 2, 26, 12); g.fillStyle = 'rgba(90,55,20,.55)'; g.fillRect(x + o + 27, y, 4, 16);
+    }
+  }),
 });

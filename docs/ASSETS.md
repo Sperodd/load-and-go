@@ -59,6 +59,32 @@
 | skis | 스키 묶음 | 🎿 | 나무·플라스틱 | 14 | 420 | impactWood_light | impactPlank_medium | impactWood_heavy | ✅ 사용 중 |
 | kayak | 카약 | 🛶 | 플라스틱 | 26 | 550 | impactPlank_medium | impactPlank_medium | impactWood_heavy | ✅ 사용 중 |
 | cake | 웨딩 케이크 | 🎂 | 케이크 | 8 | 80 | impactSoft_medium | impactSoft_medium | impactSoft_heavy | ✅ 사용 중 |
+| suitcase | 여행 가방 | — | 플라스틱 | 18 | 900 | impactPlank_medium | impactPlank_medium | impactPlank_medium | ✅ 사용 중 |
+| microwave | 전자레인지 | — | 금속 + 유리 | 14 | 380 | impactMetal_medium | impactMetal_medium | impactGlass_medium | ✅ 사용 중 |
+| desk | 사무용 책상 | — | 나무 + 철판 | 34 | 800 | impactWood_medium | impactWood_medium | impactWood_heavy | ✅ 사용 중 |
+| bicycle | 자전거 | — | 금속 + 고무 | 14 | 300 | impactMetal_medium | impactMetal_medium | impactMetal_heavy | ✅ 사용 중 |
+| rug | 돌돌 만 러그 | — | 천 | 18 | 2,500 | impactSoft_heavy | impactSoft_medium | impactSoft_heavy | ✅ 사용 중 |
+| bin | 리빙 박스 | — | 플라스틱 | 8 | 240 | impactPlank_medium | impactPlank_medium | impactGlass_light | ✅ 사용 중 |
+| grill | 바비큐 그릴 | — | 금속 | 24 | 450 | impactMetal_medium | impactMetal_medium | impactMetal_heavy | ✅ 사용 중 |
+| parasol | 파라솔 | — | 금속 + 천 | 25 | 600 | impactWood_medium | impactWood_light | impactWood_heavy | ✅ 사용 중 |
+| firewood | 장작 묶음 | — | 통나무 | 24 | 3,000 | impactWood_heavy | impactWood_medium | impactWood_heavy | ✅ 사용 중 |
+| pianostool | 피아노 의자 | — | 나무 + 금속 | 9 | 320 | impactWood_light | impactWood_light | impactWood_heavy | ✅ 사용 중 |
+| espresso | 커피 머신 | — | 금속 + 물 | 55 | 450 | impactMetal_heavy | impactMetal_medium | impactGlass_medium | ✅ 사용 중 |
+| coffee | 커피 원두 자루 | — | 황마 + 원두 | 60 | 1,400 | impactSoft_heavy | impactSoft_heavy | impactSoft_heavy | ✅ 사용 중 |
+| ups | UPS 배터리 | — | 금속 + 납 | 95 | 2,600 | impactMetal_heavy | impactMetal_heavy | impactMetal_heavy | ✅ 사용 중 |
+| monitor | 모니터 상자 | — | 골판지 + 유리 | 8 | 130 | impactSoft_medium | impactPlank_medium | impactGlass_medium | ✅ 사용 중 |
+| apples | 사과 상자 | — | 나무 + 과일 | 16 | 300 | impactWood_medium | impactWood_light | impactPunch_heavy | ✅ 사용 중 |
+| bell | 범종 | — | 청동 | 120 | 3,000 | impactPunch_heavy | impactMetal_heavy | impactMetal_heavy | ✅ 사용 중 |
+| livefish | 활어 통 | — | 플라스틱 + 물 | 85 | 800 | impactSoft_heavy | impactPlank_medium | impactPunch_heavy | ✅ 사용 중 |
+| coral | 산호 장식 | — | 산호 | 12 | 80 | impactWood_light | impactGlass_light | impactGlass_medium | ✅ 사용 중 |
+| cement | 시멘트 포대 | — | 종이 + 시멘트 | 40 | 620 | impactSoft_heavy | impactSoft_heavy | impactPunch_heavy | ✅ 사용 중 |
+| cones | 라바콘 더미 | — | 고무 | 12 | 1,500 | impactSoft_medium | impactSoft_medium | impactPlank_medium | ✅ 사용 중 |
+| sunbed | 선베드 | — | 플라스틱 + 나무 | 13 | 420 | impactPlank_medium | impactPlank_medium | impactWood_heavy | ✅ 사용 중 |
+| liftchair | 리프트 의자 | — | 금속 | 42 | 800 | impactMetal_heavy | impactMetal_medium | impactMetal_heavy | ✅ 사용 중 |
+| tea | 찻잎 대바구니 | — | 대나무 + 찻잎 | 7 | 110 | impactSoft_medium | impactSoft_medium | impactWood_heavy | ✅ 사용 중 |
+| cabledrum | 전선 드럼 | — | 나무 + 전선 | 170 | 2,500 | impactWood_heavy | impactWood_heavy | impactWood_heavy | ✅ 사용 중 |
+| paddles | 패들 묶음 | — | 플라스틱 | 7 | 160 | impactWood_light | impactPlank_medium | impactWood_heavy | ✅ 사용 중 |
+| lifevest | 구명조끼 자루 | — | 천 + 폼 | 6 | 2,500 | impactSoft_medium | impactSoft_medium | impactSoft_heavy | ✅ 사용 중 |
 
 **공통 소리 (화물 종류와 상관없음)**
 
@@ -189,7 +215,7 @@
 
 버튼·HUD·기믹 아이콘은 [Lucide](https://lucide.dev) v1.90.0의 SVG 경로를 그대로 옮겨 씁니다(`lucide-static` 패키지의 `icons/*.svg`). Lucide에 없는 기믹·테마 아이콘 13종(방지턱, 포트홀, 신호등, 높이 제한, 덤프트럭, 복공판, 돌길, 비포장, 모래 둔덕, 횡단보도, 서스펜션, 타워 크레인, 단풍잎)은 같은 규칙(24×24, 선 두께 2, 둥근 끝, 채우지 않음)으로 이 프로젝트에서 직접 그렸고 `// custom`이 붙어 있습니다. 새 Lucide 아이콘을 추가할 때는 같은 방식으로 `PATHS`에 경로만 넣고, 직접 그린 아이콘은 이름 옆 주석에 "custom"이라고 적어 구분해 주세요. ISC 라이선스는 아래 저작권·허가 문구를 함께 배포하는 조건으로 사용·수정·배포를 허락합니다.
 
-화물 36종, 장비 3종, 짐 특성 8종의 컬러 일러스트(`src/ui/art.js`)는 Lucide를 쓰지 않고 이 프로젝트에서 처음부터 그린 그림이라 프로젝트 라이선스를 따릅니다. 고치는 방법은 파일 맨 위 설명에 있고, 개발 서버를 켠 채 `tools/art-preview.html`을 열면 전부 한눈에 볼 수 있습니다.
+화물 62종, 장비 3종, 짐 특성 8종의 컬러 일러스트(`src/ui/art.js`)는 Lucide를 쓰지 않고 이 프로젝트에서 처음부터 그린 그림이라 프로젝트 라이선스를 따릅니다. 고치는 방법은 파일 맨 위 설명에 있고, 개발 서버를 켠 채 `tools/art-preview.html`을 열면 전부 한눈에 볼 수 있습니다.
 
 ```
 ISC License

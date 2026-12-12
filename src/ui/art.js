@@ -335,6 +335,217 @@ export const CARGO = {
     <rect x="7.5" y="13.5" width="17" height="6.5" rx="1.5"/>
     <rect x="11" y="8.5" width="10" height="5" rx="1.5" fill="#fffaf2"/>
     <path d="M16 7.6c-1.5-1.2-3-2.2-3-3.6a1.5 1.5 0 0 1 3-.4 1.5 1.5 0 0 1 3 .4c0 1.4-1.5 2.4-3 3.6z" fill="${P.red}"/>`,
+
+  // ---- everyday items
+  suitcase: `
+    <path d="M11.5 8V2.8h9V8" stroke-width="2.4"/>
+    <circle cx="10" cy="28" r="1.8" fill="#4a5060"/><circle cx="22" cy="28" r="1.8" fill="#4a5060"/>
+    <rect x="6" y="7" width="20" height="20" rx="3.5" fill="#35b3a2"/>
+    <path d="M11 10v14M16 10v14M21 10v14" stroke="#22877a" stroke-width="1.6"/>
+    <circle cx="20.8" cy="21" r="2.6" fill="${P.yellow}" stroke-width="1.2"/>`,
+
+  microwave: `
+    <path d="M6 25.5v2M26 25.5v2" stroke-width="2.4"/>
+    <rect x="2.5" y="7" width="27" height="18.5" rx="2.5" fill="#e9edf2"/>
+    <rect x="5.5" y="10" width="15" height="12.5" rx="1.5" fill="#3d4452"/>
+    <ellipse cx="13" cy="19.6" rx="4.8" ry="1.3" fill="${P.glass}" stroke="none"/>
+    <path d="M8.5 14.2l2.5-2.2" stroke="${P.waterLight}" stroke-width="1.4"/>
+    <rect x="22.8" y="10.2" width="4.4" height="3" rx=".6" fill="${P.led}" stroke-width="1"/>
+    <circle cx="25" cy="18.5" r="2.1" fill="#ff8a65" stroke-width="1.2"/>`,
+
+  'office-desk': `
+    <rect x="3.5" y="10" width="3" height="18" rx=".8" fill="${P.metalLight}"/>
+    <rect x="16" y="10" width="12.5" height="18" rx="1" fill="#e9edf2"/>
+    <path d="M16 16h12.5M16 22h12.5" stroke-width="1.2"/>
+    <path d="M20.5 13.4h3.5M20.5 19h3.5M20.5 25h3.5" stroke="${P.steel}" stroke-width="1.6"/>
+    <rect x="1.8" y="7.5" width="28.4" height="3.6" rx="1.2" fill="${P.card}"/>`,
+
+  bicycle: `
+    <g fill="#dfe7ee"><circle cx="7.6" cy="21" r="5.9" stroke-width="2.2"/><circle cx="24.4" cy="21" r="5.9" stroke-width="2.2"/></g>
+    <path d="M7.6 21 12 12h9.2L15 21zM15 21l-4-11.5M24.4 21 20.6 8" stroke="${P.red}" stroke-width="2.4"/>
+    <path d="M8.2 8.8h6" stroke-width="3"/>
+    <path d="M20.6 8h3.2a2 2 0 0 1 0 4" stroke-width="2"/>
+    <circle cx="15" cy="21" r="1.8" fill="${P.yellow}" stroke-width="1.2"/>`,
+
+  'rug-roll': `
+    <g transform="rotate(-28 16 16)">
+      <path d="M6 10.5h21a3 5.5 0 0 1 0 11H6z" fill="#cf5a4c"/>
+      <path d="M22 10.5h3a3 5.5 0 0 1 0 11h-3a3 5.5 0 0 0 0-11z" fill="${P.tape}" stroke-width="1"/>
+      <path d="M13 10.5a3 5.5 0 0 1 0 11" stroke-width="2.2" stroke-linecap="butt"/>
+      <ellipse cx="6" cy="16" rx="3.8" ry="5.5" fill="${P.tape}"/>
+      <path d="M6 18.6c-1.5 0-2-1.4-2-2.8s1-2.8 2.2-2.6 1.6 1.4 1.5 2.6-.8 1.2-1.2.4" stroke="#cf5a4c" stroke-width="1.3"/>
+    </g>`,
+
+  'storage-bin': `
+    <path d="M4.5 11h23l-2 16.5h-19z" fill="#cdeefa"/>
+    <path d="M6.2 18.5 13 16l5 3 7.8-2-1.1 9.7H7.3z" fill="#f2994a" stroke="none"/>
+    <path d="M13 16.8l4 9.9h7.7l1.1-9.7-7.8 2z" fill="${P.green}" stroke="none"/>
+    <path d="M4.5 11h23l-2 16.5h-19z"/>
+    <rect x="2.5" y="6.5" width="27" height="4.8" rx="1.8" fill="${P.blue}"/>
+    <path d="M6 11.3v3.5M26 11.3v3.5" stroke="#2a69ad" stroke-width="3"/>`,
+
+  // ---- items that match a map
+  'bbq-grill': `
+    <path d="M10 18 6.5 29M22 18l3.5 11M16 19v7M8.4 25h15.2" stroke-width="2.2"/>
+    <path d="M4 13.5h24c0 4.5-5.5 7.5-12 7.5S4 18 4 13.5z" fill="#4a5060"/>
+    <path d="M4 13C4.5 7.5 9.5 4.5 16 4.5S27.5 7.5 28 13z" fill="${P.red}"/>
+    <rect x="12.5" y="2" width="7" height="2.8" rx="1.2" fill="${P.wood}"/>
+    <path d="M9 10c1-1.6 2.5-2.4 4.5-2.8" stroke="#ffb3a3" stroke-width="1.6"/>`,
+
+  parasol: `
+    <path d="M16 12v14" stroke-width="2.4"/>
+    <rect x="9" y="25" width="14" height="4.4" rx="1.6" fill="${P.metal}"/>
+    <path d="M2.5 15C3 8 9 3.5 16 3.5S29 8 29.5 15c-3-1.8-6-1.8-9 0-3-1.8-6-1.8-9 0-3-1.8-6-1.8-9 0z" fill="${P.red}"/>
+    <path d="M11.5 15c0-5 1.6-9 4.5-11.5 2.9 2.5 4.5 6.5 4.5 11.5-3-1.8-6-1.8-9 0z" fill="${P.white}" stroke-width="1.2"/>
+    <path d="M16 3.5V2" stroke-width="2.2"/>`,
+
+  firewood: `
+    <g fill="#f0c98f"><circle cx="16" cy="7.5" r="4.7"/><circle cx="11.2" cy="15.6" r="4.7"/><circle cx="20.8" cy="15.6" r="4.7"/><circle cx="6.8" cy="23.8" r="4.7"/><circle cx="16" cy="23.8" r="4.7"/><circle cx="25.2" cy="23.8" r="4.7"/></g>
+    <g stroke="${P.woodDark}" stroke-width="1.2"><circle cx="16" cy="7.5" r="2"/><circle cx="11.2" cy="15.6" r="2"/><circle cx="20.8" cy="15.6" r="2"/><circle cx="6.8" cy="23.8" r="2"/><circle cx="16" cy="23.8" r="2"/><circle cx="25.2" cy="23.8" r="2"/></g>`,
+
+  'piano-stool': `
+    <rect x="14" y="12" width="4" height="14" fill="${P.metalLight}"/>
+    <path d="M14 17h4M14 20.5h4" stroke-width="1.2"/>
+    <path d="M7 28.5c1-3 4.5-4 9-4s8 1 9 4z" fill="#4a3428"/>
+    <rect x="4" y="5" width="24" height="7.5" rx="3.5" fill="#b5404a"/>
+    <path d="M8.5 8c2-.8 4-1 6.5-1" stroke="#f0959b" stroke-width="1.6"/>
+    <rect x="5.5" y="11" width="21" height="2.8" rx="1" fill="#4a3428"/>`,
+
+  'espresso-machine': `
+    <path d="M6 27v2M26 27v2" stroke-width="2.4"/>
+    <rect x="5" y="11" width="22" height="13" fill="#4a5060"/>
+    <rect x="2.5" y="5.5" width="27" height="8" rx="2" fill="${P.red}"/>
+    <circle cx="16" cy="9.5" r="2.4" fill="${P.white}" stroke-width="1.2"/>
+    <path d="M16 9.5l1-1" stroke-width="1"/>
+    <path d="M7 5.5V3h4v2.5M13 5.5V3h4v2.5" fill="#fff" stroke-width="1.2"/>
+    <path d="M8 14v2.5h5V14M19 14v2.5h5V14" fill="${P.metalLight}" stroke-width="1.2"/>
+    <path d="M8.3 19h4.4v3.8H8.3zM19.3 19h4.4v3.8h-4.4z" fill="#fff" stroke-width="1.2"/>
+    <rect x="2.5" y="23.5" width="27" height="4" rx="1.2" fill="${P.metalLight}"/>`,
+
+  'coffee-sack': `
+    <path d="M9.5 9C6 13 5 20 6.5 27a2.5 2.5 0 0 0 2.5 2h14a2.5 2.5 0 0 0 2.5-2c1.5-7 .5-14-3-18z" fill="#c99a5e"/>
+    <path d="M11 8.5 8.5 3.5l4 1.5L16 2.5 19.5 5l4-1.5L21 8.5z" fill="#b5844a"/>
+    <path d="M10 8.8h12" stroke="#8a4b2a" stroke-width="2.4"/>
+    <ellipse cx="16" cy="19.5" rx="4.8" ry="6.2" fill="#6b3d22" transform="rotate(28 16 19.5)"/>
+    <path d="M18.6 14.8c-1 2.5-.2 3.2-2.6 4.7s-1.6 2.2-2.6 4.7" stroke="#c99a5e" stroke-width="1.5"/>`,
+
+  'ups-battery': `
+    <rect x="6" y="5" width="5.5" height="4.5" rx="1" fill="${P.red}"/>
+    <rect x="20.5" y="5" width="5.5" height="4.5" rx="1" fill="${P.metal}"/>
+    <rect x="2.5" y="9" width="27" height="18.5" rx="2" fill="#4a5468"/>
+    <rect x="2.5" y="22.5" width="27" height="5" rx="1.5" fill="${P.yellow}"/>
+    <path d="M17.5 10.8 12 17h3.6L14 21.6 20 15.2h-3.6z" fill="${P.led}" stroke-width="1.2"/>
+    <path d="M6 13.5h3M7.5 12v3M23 13.5h3" stroke="${P.white}" stroke-width="1.5"/>`,
+
+  'monitor-box': `
+    <path d="M2.5 9.5 6 4.5h23.5L26 9.5z" fill="#fff8ea"/>
+    <path d="M26 9.5l3.5-5v18L26 28z" fill="#cfc3ac"/>
+    <rect x="2.5" y="9.5" width="23.5" height="18.5" fill="#efe5d0"/>
+    <path d="M12.5 22h3v3h-3z" fill="${P.steel}" stroke-width="1"/>
+    <rect x="5.5" y="12.5" width="14" height="9.5" rx="1" fill="${P.water}" stroke-width="1.3"/>
+    <path d="M8 17l3-2.5" stroke="${P.glass}" stroke-width="1.4"/>
+    <path d="M22.8 21v-8M21.3 14.8l1.5-2 1.5 2" stroke="${P.red}" stroke-width="1.5"/>`,
+
+  'apple-crate': `
+    <g fill="${P.red}"><circle cx="8.5" cy="12.5" r="4.3"/><circle cx="23.5" cy="12.5" r="4.3"/><circle cx="16" cy="11" r="4.6"/></g>
+    <path d="M16 7c0-1.8.6-3 1.8-4" stroke="${P.woodDeep}"/>
+    <path d="M17 5.5c1.5-2 3.5-2.2 5-1.5-1 1.8-3 2.5-5 1.5z" fill="${P.green}" stroke-width="1.2"/>
+    <path d="M13.6 9.8c.5-.9 1.2-1.3 2-1.4" stroke="#ffc2b5" stroke-width="1.4"/>
+    <rect x="2.5" y="14.5" width="27" height="6" rx="1" fill="${P.card}"/>
+    <rect x="2.5" y="22" width="27" height="6" rx="1" fill="${P.card}"/>
+    <rect x="4" y="13.5" width="3.6" height="15.5" rx=".8" fill="${P.wood}"/>
+    <rect x="24.4" y="13.5" width="3.6" height="15.5" rx=".8" fill="${P.wood}"/>`,
+
+  'bronze-bell': `
+    <path d="M12.5 7V5a3.5 3.2 0 0 1 7 0v2" stroke-width="2.4"/>
+    <path d="M6.5 27C8 22 8 18 8.5 14S11.5 6.5 16 6.5 23 10 23.5 14s.5 8 2 13z" fill="#8fa36a"/>
+    <path d="M8.6 13.5h14.8l.3 3H8.3z" fill="#d9b04f" stroke="none"/>
+    <circle cx="16" cy="20.8" r="2.6" fill="#d9b04f" stroke-width="1.2"/>
+    <path d="M11.5 11c.5-1 1.2-1.7 2.2-2" stroke="#d3e0ae" stroke-width="1.5"/>
+    <path d="M6.5 27C8 22 8 18 8.5 14S11.5 6.5 16 6.5 23 10 23.5 14s.5 8 2 13z"/>
+    <rect x="5" y="25.5" width="22" height="3.8" rx="1.4" fill="#73864f"/>`,
+
+  'live-fish-tub': `
+    <path d="M9.5 13.5C11 7.5 17 5 21 8l3.5-2.5-.5 5.5 2 3.5" fill="#ff8c42"/>
+    <circle cx="13" cy="10.8" r=".9" fill="#2a2a2a" stroke="none"/>
+    <g fill="${P.waterLight}" stroke-width="1.1"><path d="M6 10c-1.2-1.6-1.5-2.4-1-3.2s1.7-.6 2 .4-.2 1.8-1 2.8z"/><path d="M27.5 8.5c-.8-1.2-1-2-.4-2.6s1.5-.2 1.6.6-.4 1.3-1.2 2z"/></g>
+    <path d="M4 15h24l-2 12.5a1.5 1.5 0 0 1-1.5 1.3h-17A1.5 1.5 0 0 1 6 27.5z" fill="${P.blue}"/>
+    <path d="M5 13.8c2-1.6 3.7-1.6 5.5 0s3.7 1.6 5.5 0 3.7-1.6 5.5 0 3.7 1.6 5.5 0V17H5z" fill="${P.waterLight}" stroke-width="1.2"/>
+    <rect x="2.5" y="15.5" width="27" height="3.6" rx="1.6" fill="#63aaf0"/>`,
+
+  coral: `
+    <path d="M16 26V15M16 21 8.5 15V8.5M8.5 14 4.5 11M16 19l7.5-5V7M23.5 13.5l4-3M16 15l-3.5-5V5M16 14l3-5V3.5" stroke-width="5.8"/>
+    <path d="M16 26V15M16 21 8.5 15V8.5M8.5 14 4.5 11M16 19l7.5-5V7M23.5 13.5l4-3M16 15l-3.5-5V5M16 14l3-5V3.5" stroke="#ff8f86" stroke-width="2.8"/>
+    <path d="M5 29c.5-3.5 4-5 11-5s10.5 1.5 11 5z" fill="${P.metal}"/>`,
+
+  'cement-bag': `
+    <path d="M5.5 8.5C12 5.5 20 5.5 26.5 8.5c1.8 5 1.8 11 0 16-6.5 3-14.5 3-21 0-1.8-5-1.8-11 0-16z" fill="#d9d3c5"/>
+    <path d="M9 12h14v9H9z" fill="#5b7fb0" stroke-width="1.3"/>
+    <path d="M11 17.2h3.2v2H11zM15 17.2h2.2v2H15zM18 17.2h3.2v2H18zM11 14.2h2.2v2H11zM14 14.2h3.2v2H14zM18 14.2h3.2v2H18z" fill="#fff" stroke="none"/>
+    <path d="M2 7.5h4.2v18H2zM25.8 7.5H30v18h-4.2z" fill="#b3ab99"/>
+    <path d="M4.1 10.5v12M27.9 10.5v12" stroke="#fff" stroke-width="1.2" stroke-dasharray="1.2 2.2"/>`,
+
+  'traffic-cones': `
+    <path d="M14 3h4l6 22H8z" fill="#ff7f32"/>
+    <path d="M12.1 10h7.8l1.2 4.4H10.9z" fill="#fff" stroke="none"/>
+    <path d="M9.7 18.7h12.6l.8 3H8.9z" fill="#fff" stroke="none"/>
+    <path d="M14 3h4l6 22H8z"/>
+    <rect x="5.5" y="21.5" width="21" height="3.6" rx="1.2" fill="#ff7f32"/>
+    <rect x="3.5" y="25.3" width="25" height="4" rx="1.4" fill="#4a5060"/>`,
+
+  'sun-lounger': `
+    <path d="M7 21v6.5M25 21v6.5M14 21v6.5" stroke-width="2.4"/>
+    <path d="M12.5 18.5 5 7" stroke-width="5.8"/><path d="M12.5 18.5 5 7" stroke="#35b3a2" stroke-width="2.8"/>
+    <rect x="10.5" y="15.5" width="19" height="4" rx="1.8" fill="#35b3a2"/>
+    <path d="M16 16.3v2.4M20.5 16.3v2.4M25 16.3v2.4" stroke="#e9f5f3" stroke-width="1.6"/>
+    <rect x="3" y="19.5" width="27" height="3" rx="1.2" fill="${P.card}"/>
+    <rect x="3" y="6.5" width="7" height="4.2" rx="2" fill="#ff9a3c" transform="rotate(57 6.5 8.6)"/>`,
+
+  'lift-chair': `
+    <path d="M2.5 3.5h27" stroke="${P.metalDark}" stroke-width="2"/>
+    <rect x="12.5" y="1.8" width="7" height="3.8" rx="1.2" fill="#4a5060"/>
+    <path d="M16 5.5V13" stroke-width="4.8"/><path d="M16 5V13" stroke="${P.metalLight}" stroke-width="2"/>
+    <path d="M7 25v4M25 25v4" stroke-width="2.2"/>
+    <rect x="4" y="11.5" width="24" height="10" rx="2.5" fill="${P.blue}"/>
+    <path d="M16 12.5v8" stroke-width="1.3"/>
+    <rect x="2.5" y="20.5" width="27" height="5" rx="2" fill="#63aaf0"/>
+    <path d="M3.5 17.5h25" stroke="${P.yellow}" stroke-width="2.2"/>`,
+
+  'tea-basket': `
+    <path d="M5 14C6 8 10 4.5 16 4.5S26 8 27 14z" fill="${P.green}"/>
+    <path d="M9 13c-1.5-4 1-7 4.5-8.5 1.5 3.5.5 7-4.5 8.5zM16 13c-1-5 1-8 4.5-9.5 2 4 .5 8-4.5 9.5z" fill="#8fda7f" stroke-width="1.2"/>
+    <path d="M4 14h24l-3.5 14.5h-17z" fill="#e0b870"/>
+    <path d="M5.5 19h21M6.7 23.8h18.6" stroke="#a8783c" stroke-width="1.3" stroke-linecap="butt"/>
+    <path d="M10.5 15l1.2 13M16 15v13M21.5 15l-1.2 13" stroke="#a8783c" stroke-width="1.3" stroke-linecap="butt"/>
+    <path d="M4 14h24l-3.5 14.5h-17z"/>
+    <rect x="2.5" y="12" width="27" height="3.8" rx="1.6" fill="${P.wood}"/>`,
+
+  'cable-drum': `
+    <ellipse cx="22" cy="16" rx="7" ry="13" fill="${P.wood}"/>
+    <path d="M10 7h12a5 9 0 0 1 0 18H10z" fill="#4a5060"/>
+    <path d="M15 7.5a5 9 0 0 1 0 17M19 7.5a5 9 0 0 1 0 17" stroke="#8d99a6" stroke-width="1.3"/>
+    <ellipse cx="10" cy="16" rx="7" ry="13" fill="${P.card}"/>
+    <path d="M10 4.5v23M4.5 10.5l11 11M4.5 21.5l11-11" stroke="${P.cardDark}" stroke-width="1.3"/>
+    <ellipse cx="10" cy="16" rx="2.4" ry="4" fill="${P.metalDark}"/>`,
+
+  'paddle-bundle': `
+    <g transform="rotate(24 16 16)">
+      <path d="M11.5 6v20M20.5 6v20" stroke-width="4.6"/>
+      <path d="M11.5 6v20M20.5 6v20" stroke="${P.metalLight}" stroke-width="1.8"/>
+      <path d="M8 1.5h7V8c0 2.2-7 2.2-7 0zM8 30.5h7V24c0-2.2-7-2.2-7 0z" fill="${P.yellow}"/>
+      <path d="M17 1.5h7V8c0 2.2-7 2.2-7 0zM17 30.5h7V24c0-2.2-7-2.2-7 0z" fill="${P.blue}"/>
+      <rect x="8.5" y="14.2" width="15" height="3.6" rx="1.2" fill="${P.red}"/>
+    </g>`,
+
+  'life-vest-sack': `
+    <path d="M13 6.5 11 2.5h10l-2 4z" fill="#e8772e"/>
+    <circle cx="16" cy="18" r="11.5" fill="#ff9142"/>
+    <path d="M4.7 16h22.6v4H4.7z" fill="${P.white}" stroke="none"/>
+    <path d="M11.5 12.5h3l1.5 3 1.5-3h3l1 11.5h-11z" fill="${P.yellow}" stroke-width="1.4"/>
+    <path d="M16 15.5V24M12 20h8" stroke-width="1.4"/>
+    <circle cx="16" cy="18" r="11.5"/>
+    <path d="M12.5 6.7h7" stroke="#4a5060" stroke-width="2.6"/>
+    <path d="M8 13c.8-1.6 2-2.7 3.5-3.4" stroke="#ffd2ad" stroke-width="1.6"/>`,
 };
 
 // ---------------------------------------------------------- loading equipment

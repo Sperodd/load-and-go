@@ -70,7 +70,7 @@ my_box: {
   - `rest`: 반발(기본 0.05). 높으면 잘 튑니다(타이어 0.4).
   - `slosh: { share, freq, damp }`: 속에 든 액체. `share`는 무게 중 액체 비율, `freq`는 출렁임 진동수(Hz), `damp`는 잦아드는 정도.
   - 이 값들로 적재 화면 목록의 특성 아이콘(🌊 ⚠ 🧊 🧲 ⚽ 🏀)이 자동으로 붙습니다.
-- 맵 6~15용 짐은 `src/data/itemsExtra.js`에 따로 있습니다. 같은 방식으로 거기에 추가해도 됩니다.
+- 맵 6~15용 짐과 나중에 더한 짐은 `src/data/itemsExtra.js`에 따로 있습니다. 같은 방식으로 거기에 추가해도 됩니다.
 - 새 짐을 게임에 등장시키려면 `contracts.js`의 계약 `items` 목록에도 추가해야 합니다(3장 참고).
 - 적재함 너비보다 긴 짐은 집을 때 자동으로 90° 돌아갑니다. Q/E/R/F로도 돌릴 수 있습니다.
 
@@ -184,6 +184,12 @@ items: [['piano', 1, 1], ['mattress', 1, 1], ['box_m', 3, 2], ['box_s', 4, 0], .
 | `mattress` 매트리스, `sofa` 3인 소파, `fridge` 냉장고, `table` 식탁 | `watertank` 물탱크, `fishtank` 대형 어항, `eggs` 계란 상자, `melon` 수박 |
 | `wardrobe` 옷장, `washer` 세탁기, `bookshelf` 책장, `mirror` 전신 거울, `piano` 업라이트 피아노 | `rice` 쌀 포대, `onggi` 장독, `lantern` 석등, `giwa` 기와 묶음 |
 | | `vending` 자판기, `skis` 스키 묶음, `kayak` 카약, `cake` 웨딩 케이크 |
+| | **어디에나 어울리는 짐:** `suitcase` 여행 가방, `microwave` 전자레인지, `desk` 사무용 책상, `bicycle` 자전거, `rug` 돌돌 만 러그, `bin` 리빙 박스 |
+| | **펜션·별장:** `grill` 바비큐 그릴, `parasol` 파라솔, `firewood` 장작 묶음, `pianostool` 피아노 의자 |
+| | **카페·데이터센터:** `espresso` 커피 머신, `coffee` 커피 원두 자루, `ups` UPS 배터리, `monitor` 모니터 상자 |
+| | **과수원·절·수족관:** `apples` 사과 상자, `bell` 범종, `livefish` 활어 통, `coral` 산호 장식 |
+| | **공사장·사막·플랜트:** `cement` 시멘트 포대, `cones` 라바콘 더미, `sunbed` 선베드, `cabledrum` 전선 드럼 |
+| | **스키장·다원·카약 클럽:** `liftchair` 리프트 의자, `tea` 찻잎 대바구니, `paddles` 패들 묶음, `lifevest` 구명조끼 자루 |
 
 > 새 짐을 만들면(1장) 이 표에도 한 줄 추가해 주세요.
 

@@ -123,7 +123,9 @@ function traitsOf(d) {
   else if (d.size.y > 1.2 && Math.min(d.size.x, d.size.z) < d.size.y * .4) add('trait-tippy', '쉽게 넘어짐');
   if ((d.fric ?? .55) < .4) add('trait-slippery', '잘 미끄러짐');
   if ((d.fric ?? .55) > .85) add('trait-grippy', '잘 안 미끄러짐');
-  if (solid.every(p => p.t === 'sph')) add('trait-rolls', '굴러다님');
+  // one ball, or cylinders lying on one common axle (a rug roll, a cable drum)
+  const s0 = solid[0], k = { x: 0, z: 2 }[s0.axis], onAxle = p => p.t === 'cyl' && p.axis === s0.axis && Math.abs(p.p[1] - s0.p[1]) < .01 && Math.abs(p.p[2 - k] - s0.p[2 - k]) < .01;
+  if (solid.every(p => p.t === 'sph') || (k !== undefined && solid.every(onAxle))) add('trait-rolls', '굴러다님');
   else if (solid.every(p => p.t === 'cyl' && !p.axis)) add('trait-rolls-tipped', '넘어지면 구름');
   if ((d.rest ?? .05) > .25) add('trait-bouncy', '잘 튐');
   return t;
