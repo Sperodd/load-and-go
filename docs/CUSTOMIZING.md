@@ -232,7 +232,7 @@ export default {
   - `{ kind: 'sidewalk' }`: 연석과 보도
   - `{ kind: 'flat', tex: 'gravel' }`: 자갈이나 콘크리트(`tex: 'concrete'`) 같은 평평한 갓길
   - `{ kind: 'snowbank' }`: 다진 눈과 눈둑
-- `roadside` 는 도로변 시설입니다: `lamps: true`(가로등, `{ style: 'classic' }` 이면 주철 가로등), `guardrail: { postColor }`(가드레일), `delineators: true`(빨강·흰 시선유도봉), `bunting: { every, colors }`(도로 위 삼각 깃발 줄).
+- `roadside` 는 도로변 시설입니다: `lamps: true`(가로등, `{ style: 'classic' }` 이면 주철 가로등, `{ start: true }` 이면 출발 지점에 화물을 비추는 밝은 가로등 추가. 밝기는 `src/world/roadside.js`의 `START_LAMP.power`), `guardrail: { postColor }`(가드레일), `delineators: true`(빨강·흰 시선유도봉), `bunting: { every, colors }`(도로 위 삼각 깃발 줄).
 - 햇빛 색은 `sunColor`(선택, 노을이면 주황), 보도 색은 `shoulder: { kind: 'sidewalk', tint }` 로 바꿉니다.
 - `scenery` 는 길 밖 풍경입니다.
   - `blocks`(빌딩), `houses`(집), `rocks`(바위)의 `chance` 가 배치 지점마다의 확률입니다.

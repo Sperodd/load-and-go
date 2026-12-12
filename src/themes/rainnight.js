@@ -18,7 +18,7 @@ export default {
 
   road: { tex: 'asphalt', tint: 0x9aa0aa, wet: true, shoulder: { kind: 'sidewalk', tint: 0x8a8f98 } },
 
-  roadside: { lamps: true },
+  roadside: { lamps: { start: true } },   // start: a bright lamp over the loading spot, so the cargo is easy to see
 
   scenery: {
     blocks: { chance: .6, style: 'neon', tall: 1.5, colors: [0x3a4050] },

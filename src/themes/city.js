@@ -32,7 +32,8 @@ export default {
   road: { tex: 'asphalt', tint: 0xfff1e0, shoulder: { kind: 'sidewalk' } },
 
   // ---- roadside furniture (world/roadside.js)
-  //   lamps        street lamps on the sidewalk (true, or { style: 'classic' } for cast-iron globe lamps in pairs)
+  //   lamps        street lamps on the sidewalk (true, or { style: 'classic' } for cast-iron globe lamps in pairs;
+  //                { start: true } adds a lamp that really lights the truck at the start, for night maps)
   //   guardrail    { postColor }  steel guardrail on both sides
   //   delineators  red / white posts marking the road edge
   //   bunting      { every, colors }  pennant strings across the road (src/world/landmarks.js)

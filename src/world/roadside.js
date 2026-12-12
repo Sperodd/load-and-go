@@ -5,7 +5,7 @@
 import * as THREE from 'three';
 import { mat, getTex, canvasTex } from '../render/textures.js';
 import '../render/envTextures.js';
-import { ROAD_R, ROAD_S, placeOnRoad, frameAt, groundAt } from './roadFrame.js';
+import { ROAD_R, ROAD_S, LANE, placeOnRoad, frameAt, groundAt } from './roadFrame.js';
 import { buildRoadsideMechanics, mechData } from '../mechanics/index.js';
 import { classicLamp, bunting } from './landmarks.js';
 
@@ -36,14 +36,14 @@ export function buildRoadside(C, group) {
   const keepOut = (x, z, r) => C.keepOut.push([x, z, r]);   // scenery stays out of these circles (rail tracks, ...)
   buildRoadsideMechanics(C, { sign, group, postM, RS, keepOut });
 
-  if (RSD.lamps) streetLamps(C, group, darkM, RSD.lamps.style, C.TH.night);
+  if (RSD.lamps) streetLamps(C, group, darkM, RSD.lamps, C.TH.night);
   if (RSD.bunting) buntings(C, group, RSD.bunting);
   if (RSD.guardrail) guardrails(C, group, RSD.guardrail);
   if (RSD.delineators) delineators(C, group);
 }
 
 /** Street lamps on the sidewalk, alternating sides. style 'classic' = cast-iron posts with a globe, in pairs. */
-function streetLamps(C, group, poleM, style, night) {
+function streetLamps(C, group, poleM, { style, start }, night) {
   const headM = mat(0xfff6d8, .3, 0, 0xfff0c0), capM = mat(0x2d3238, .5, .5);
   if (night) headM.emissiveIntensity = 4;
   /** Night: a warm pool of light on the ground under the lamp head and a soft halo round it. */
@@ -55,21 +55,40 @@ function streetLamps(C, group, poleM, style, night) {
     disc.position.set(p.x, g.position.y - C.sidewalkH + .02, p.z); disc.userData.noOcclude = true; group.add(disc);   // lamps stand on the sidewalk
     const halo = new THREE.Sprite(glow.halo); halo.position.copy(p); halo.scale.setScalar(2.6); group.add(halo);
   };
+  /** Modern lamp on the sidewalk (sd −1 = our side) with its head `reach` m out over the road. Returns the group and the head's place in it. */
+  const modern = (s, sd, reach = 1.75) => {
+    const g = new THREE.Group(), L = reach + .05, lens0 = new THREE.Vector3(0, 6.14, reach);
+    const p = new THREE.Mesh(new THREE.CylinderGeometry(.07, .11, 6.2, 10), poleM); p.position.y = 3.1; p.castShadow = true;
+    const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .5, 10), poleM); base.position.y = .25;
+    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, L, 6), poleM); arm.rotation.x = Math.PI / 2 - .216 / L; arm.position.set(0, 6.1, L / 2 - .05);
+    const head = new THREE.Mesh(new THREE.BoxGeometry(.34, .1, .62), capM); head.position.set(0, 6.2, reach);
+    const lens = new THREE.Mesh(new THREE.BoxGeometry(.28, .02, .5), headM); lens.position.copy(lens0);
+    g.add(p, base, arm, head, lens);
+    placeOnRoad(g, s, sd * (RS - .45), 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(g); pool(g, lens0);
+    return { g, lens: lens0 };
+  };
+  if (start) startLamp(group, modern);
   for (let s = 10, k = 0; s < C.L; s += 22, k++) {
     if ((mechData(C, 'crosswalk') || []).some(c => Math.abs(s - c - 2) < 6)) continue;   // keep crossings clear
     if (style === 'classic') {
       for (const sd of [1, -1]) { const g = classicLamp(); placeOnRoad(g, s, sd * (RS - .45)); group.add(g); pool(g, new THREE.Vector3(0, 4.85, 0)); }
       continue;
     }
-    const sd = k % 2 ? 1 : -1, g = new THREE.Group();
-    const p = new THREE.Mesh(new THREE.CylinderGeometry(.07, .11, 6.2, 10), poleM); p.position.y = 3.1; p.castShadow = true;
-    const base = new THREE.Mesh(new THREE.CylinderGeometry(.16, .18, .5, 10), poleM); base.position.y = .25;
-    const arm = new THREE.Mesh(new THREE.CylinderGeometry(.04, .04, 1.8, 6), poleM); arm.rotation.x = Math.PI / 2 - .12; arm.position.set(0, 6.1, .85);
-    const head = new THREE.Mesh(new THREE.BoxGeometry(.34, .1, .62), capM); head.position.set(0, 6.2, 1.75);
-    const lens = new THREE.Mesh(new THREE.BoxGeometry(.28, .02, .5), headM); lens.position.set(0, 6.14, 1.75);
-    g.add(p, base, arm, head, lens);
-    placeOnRoad(g, s, sd * (RS - .45), 0, sd > 0 ? -Math.PI / 2 : Math.PI / 2); group.add(g); pool(g, new THREE.Vector3(0, 6.14, 1.75));
+    modern(s, k % 2 ? 1 : -1);
   }
+}
+/**
+ * Lamp beside the loading spot. The other lamps only glow; this one is a real light, so the cargo is
+ * easy to see while loading. Its long arm puts the head behind the truck on the road side, where it
+ * also lights the faces of the cargo that the loading camera looks at.
+ */
+const START_LAMP = { s: -3, reach: RS - .45 - LANE + 1.1, color: 0xffe6c2, power: 150, angle: .85 };
+function startLamp(group, modern) {
+  const { g, lens } = modern(START_LAMP.s, -1, START_LAMP.reach), f = frameAt(-.6);
+  g.updateMatrixWorld(true);
+  const l = new THREE.SpotLight(START_LAMP.color, START_LAMP.power, 22, START_LAMP.angle, .7, 2);
+  l.position.copy(g.localToWorld(lens.clone())); l.target.position.copy(f.p).addScaledVector(f.left, -LANE).y += 1;
+  group.add(l, l.target);
 }
 /** Soft radial glow materials for night lamps (made once). */
 let glowCache = null;
