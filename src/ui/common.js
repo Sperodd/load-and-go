@@ -21,7 +21,8 @@ export function toast(html, cls = '') {
 const floaters = [];
 /** Text that floats up from an item's 3D position. */
 export function floater(it, text) {
-  const el = document.createElement('div'); el.className = 'fl'; el.innerHTML = text;   // our own strings only (may hold an icon) $('#floaters').appendChild(el);
+  const el = document.createElement('div'); el.className = 'fl'; el.innerHTML = text;   // our own strings only (may hold an icon)
+  $('#floaters').appendChild(el);
   floaters.push({ el, it, t: 0 });
 }
 export function updateFloaters(dt) {
