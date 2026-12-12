@@ -2,11 +2,22 @@
 // the physics always uses the plain box / cyl / sph parts of the same item, so every part
 // made with these shapes is decor (d: 1). Positions are relative to p.p like other parts.
 import * as THREE from 'three';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
 
 const V = a => new THREE.Vector3(...a), UP = new THREE.Vector3(0, 1, 0);
 /** A cylinder-like geometry built along y, turned to lie along `axis`. */
 const along = (geo, axis) => axis === 'x' ? geo.rotateZ(Math.PI / 2) : axis === 'z' ? geo.rotateX(Math.PI / 2) : geo;
+
+/** Surface through a grid of (m + 1) × (n + 1) points: at(i, j) → [x, y, z], uvAt(point) → [u, v]. */
+function sheet(m, n, at, uvAt = null) {
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= m; i++) for (let j = 0; j <= n; j++) { const q = at(i, j); pos.push(...q); uv.push(...(uvAt ? uvAt(q) : [j / n, i / m])); }
+  for (let i = 0; i < m; i++) for (let j = 0; j < n; j++) { const a = i * (n + 1) + j, b = a + n + 1; idx.push(a, b, a + 1, a + 1, b, b + 1); }
+  const geo = new THREE.BufferGeometry(); geo.setIndex(idx);
+  geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
+  geo.computeVertexNormals(); return geo;
+}
 
 const SHAPES = {
   /** Straight rod along the vector v (from r at the start to r2 at the end). */
@@ -47,6 +58,17 @@ const SHAPES = {
     }
     return geo;
   },
+  /** Skin stretched over n + 1 cross-sections: sec(t) gives the points [[x, y, z], …] of the one at t (-1 … 1). */
+  loft: p => sheet(p.n, p.sec(0).length - 1, (i, j) => p.sec(-1 + 2 * i / p.n)[j]),
+  /** Filled sack lying flat, s = [width, height, length]; pw = how square it is across / along; lump(x, z) multiplies the height. */
+  pillow: p => {
+    const [w, h, d] = p.s, [a, b] = p.pw, nx = 16, nz = 22, ease = v => Math.sin(v * Math.PI / 2);   // finer towards the edges
+    const half = e => sheet(nz, nx, (i, j) => {
+      const u = ease(j / nx * 2 - 1) * e, v = ease(i / nz * 2 - 1), x = u * w / 2, z = v * d / 2;
+      return [x, e * h / 2 * Math.sqrt(Math.max(0, (1 - Math.abs(u) ** a) * (1 - Math.abs(v) ** b))) * (p.lump?.(x * e, z) ?? 1), z];
+    }, ([x, , z]) => [.5 - e * x / w, .5 + z / d]);                                                  // the print reads from behind the truck
+    return mergeGeometries([half(1), half(-1)]);
+  },
   /** Many small pointed leaves: at = [[x, y, z, turn, tilt, size], …]. */
   leaves: p => {
     const pos = [], uv = [], idx = [], e = new THREE.Euler(), q = new THREE.Vector3();
@@ -62,13 +84,18 @@ const SHAPES = {
   },
 };
 
-/** Geometry of one part, turned by rot ([x, y, z] radians, order YXZ) but not yet moved to p.p. */
+/**
+ * Geometry of one part, not yet moved to p.p. Options for every shape: sc [x, y, z] stretches it,
+ * flat: 1 gives it hard edges, then rot ([x, y, z] radians, order YXZ) turns it.
+ */
 export function partGeometry(p) {
   let geo;
   if (p.t === 'box') geo = new THREE.BoxGeometry(...p.s);
   else if (p.t === 'cyl') geo = along(new THREE.CylinderGeometry(p.rt ?? p.r, p.rb ?? p.r, p.h, 22), p.axis);
   else if (p.t === 'sph') geo = new THREE.SphereGeometry(p.r, 18, 12);
   else geo = SHAPES[p.t](p);
+  if (p.sc) geo.scale(...p.sc);
+  if (p.flat) { geo = geo.toNonIndexed(); geo.computeVertexNormals(); }
   if (p.rot) geo.applyQuaternion(new THREE.Quaternion().setFromEuler(new THREE.Euler(...p.rot, 'YXZ')));
   if (!geo.index) geo.setIndex([...Array(geo.attributes.position.count).keys()]);   // so it can merge with the others
   return geo;

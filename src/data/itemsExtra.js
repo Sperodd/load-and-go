@@ -9,12 +9,15 @@
 //   item  slosh    { share, freq, damp }: that share of the mass is liquid that keeps
 //                  surging after the truck stops or turns (src/physics/slosh.js)
 // Sounds: same sample groups as items.js. Models made of many small parts: itemModels.js.
-import { bicycleParts, grillParts, espressoParts, coffeeParts, liveFishParts, liftChairParts, teaParts, lifeVestParts, coralParts } from './itemModels.js';
+import {
+  bicycleParts, grillParts, espressoParts, coffeeParts, liveFishParts, liftChairParts, teaParts, lifeVestParts, coralParts,
+  kayakParts, onggiParts, lanternParts, riceParts, cementParts, tireParts, cakeParts,
+} from './itemModels.js';
 
 const B = (w, h, d, x, y, z, c, o = {}) => ({ t: 'box', s: [w, h, d], p: [x, y, z], c, ...o });
 const CY = (r, h, x, y, z, c, o = {}) => ({ t: 'cyl', r, h, p: [x, y, z], c, ...o });
 const SP = (r, x, y, z, c, o = {}) => ({ t: 'sph', r, p: [x, y, z], c, ...o });
-const DC = { d: 1 }, STEEL = { metal: .7, rough: .35 }, STONE = 0x9c978d, WOOD = 0xc49a62;
+const DC = { d: 1 }, STEEL = { metal: .7, rough: .35 }, WOOD = 0xc49a62;
 
 const pipeBundle = () => {
   const out = [B(.45, .22, 2.4, 0, .11, 0, 0, { inv: 1 })];
@@ -72,8 +75,7 @@ export const EXTRA_ITEMS = {
   pipes: { name: '철 파이프 묶음', art: 'pipe-bundle', mass: 130, value: 220000, str: 2000, fric: .22, parts: pipeBundle() },
   gas: { name: 'LPG 가스통', art: 'gas-cylinder', mass: 48, value: 90000, str: 800, fric: .4, rest: .15, parts: [
     CY(.18, 1.05, 0, .525, 0, 0x5b86c4, { rough: .45, metal: .3 }), CY(.12, .14, 0, 1.12, 0, 0x8d949c, STEEL), CY(.04, .1, 0, 1.24, 0, 0xc9a640, { d: 1, metal: .8, rough: .3 })] },
-  tires: { name: '타이어 더미', art: 'tire-stack', mass: 36, value: 150000, str: 2000, fric: .95, rest: .4, parts: [
-    CY(.34, .66, 0, .33, 0, 0x222326, { rough: .9 }), CY(.2, .67, 0, .33, 0, 0x8d949c, { d: 1, ...STEEL }), B(.7, .015, .1, 0, .22, 0, 0x111111, DC), B(.7, .015, .1, 0, .44, 0, 0x111111, DC)] },
+  tires: { name: '타이어 더미', art: 'tire-stack', mass: 36, value: 150000, str: 2000, fric: .95, rest: .4, parts: tireParts() },
   // ---- liquids (they keep surging after every stop and turn)
   drum: { name: '기름 드럼통', art: 'oil-drum', mass: 180, value: 250000, str: 2000, fric: .35, slosh: { share: .8, freq: 1.2, damp: .08 }, parts: [
     CY(.29, .88, 0, .44, 0, 0x2f5fa8, { metal: .4, rough: .45 }), CY(.295, .03, 0, .3, 0, 0x244a86, DC), CY(.295, .03, 0, .6, 0, 0x244a86, DC), CY(.05, .03, .15, .89, 0, 0xd0d4d8, DC)] },
@@ -87,15 +89,10 @@ export const EXTRA_ITEMS = {
   eggs: { name: '계란 상자', art: 'egg-carton', mass: 9, value: 90000, str: 150, parts: [B(.6, .32, .42, 0, .16, 0, 0xffffff, { tex: 'eggs' })] },
   melon: { name: '수박', art: 'watermelon', mass: 7, value: 25000, str: 250, fric: .6, rest: .3, parts: [
     SP(.17, 0, .17, 0, 0xffffff, { tex: 'melon', rough: .45 }), CY(.012, .05, 0, .35, 0, 0x5a7a2a, DC)] },
-  rice: { name: '쌀 포대', art: 'rice-sack', mass: 20, value: 55000, str: 900, fric: .95, rest: 0, parts: [B(.48, .2, .78, 0, .1, 0, 0xffffff, { tex: 'sack', rough: 1 })] },
+  rice: { name: '쌀 포대', art: 'rice-sack', mass: 20, value: 55000, str: 900, fric: .95, rest: 0, parts: riceParts() },
   // ---- temple (steep map: heavy and top-heavy stone and clay)
-  onggi: { name: '장독', art: 'onggi', mass: 55, value: 280000, str: 200, parts: [
-    CY(.27, .3, 0, .15, 0, 0x6b3f26, { rt: .27, rb: .19, rough: .3, w: 1.3 }), CY(.27, .26, 0, .43, 0, 0x6b3f26, { rt: .2, rb: .27, rough: .3 }),
-    CY(.2, .05, 0, .585, 0, 0x5a3420, { rt: .15, rb: .2, d: 1, rough: .3 })] },
-  lantern: { name: '석등', art: 'stone-lantern', mass: 170, value: 1800000, str: 800, parts: [
-    B(.5, .22, .5, 0, .11, 0, STONE, { rough: .95 }), CY(.1, .62, 0, .53, 0, STONE, { rough: .95 }),
-    B(.42, .36, .42, 0, 1.02, 0, STONE, { rough: .95, w: 1.5 }), B(.66, .12, .66, 0, 1.26, 0, 0x8f8a80, { rough: .95, w: 1.5 }),
-    SP(.1, 0, 1.37, 0, 0x8f8a80, DC), B(.2, .18, .43, 0, 1.02, 0, 0x2a2622, DC)] },
+  onggi: { name: '장독', art: 'onggi', mass: 55, value: 280000, str: 200, parts: onggiParts() },
+  lantern: { name: '석등', art: 'stone-lantern', mass: 170, value: 1800000, str: 800, parts: lanternParts() },
   giwa: { name: '기와 묶음', art: 'roof-tiles', mass: 65, value: 95000, str: 600, parts: [B(.5, .34, .42, 0, .17, 0, 0xffffff, { tex: 'giwa', rough: .7 })] },
   // ---- ski resort (crosswind map: big flat faces, light long bundles)
   vending: { name: '자판기', art: 'vending-machine', mass: 270, value: 2400000, str: 900, parts: [
@@ -103,12 +100,9 @@ export const EXTRA_ITEMS = {
     B(.8, 1.3, .012, 0, 1.1, .376, 0xffffff, { d: 1, tex: 'vending', em: 0x333333 })] },
   skis: { name: '스키 묶음', art: 'skis', mass: 14, value: 450000, str: 350, fric: .3, parts: skiBundle() },
   // ---- seaside (cliff map: needs the 2.5 t truck, the kayak is longer than the 1 t bed)
-  kayak: { name: '카약', art: 'kayak', mass: 26, value: 950000, str: 800, parts: [
-    B(.62, .36, 3.1, 0, .18, 0, 0xffb21f, { rough: .35 }), B(.4, .05, .7, 0, .385, .1, 0x1d1f24, DC), B(.3, .2, .3, 0, .1, 1.5, 0xf29a10, DC), B(.3, .2, .3, 0, .1, -1.5, 0xf29a10, DC)] },
+  kayak: { name: '카약', art: 'kayak', mass: 26, value: 950000, str: 800, parts: kayakParts() },
   // ---- night bakery (rain map)
-  cake: { name: '웨딩 케이크', art: 'wedding-cake', mass: 8, value: 500000, str: 100, parts: [
-    CY(.24, .16, 0, .08, 0, 0xfff6e6, { rough: .6 }), CY(.18, .14, 0, .23, 0, 0xfff1dc, { rough: .6 }), CY(.12, .12, 0, .36, 0, 0xffecd2, { rough: .6 }),
-    SP(.035, .06, .44, 0, 0xe0303a, DC), SP(.035, -.05, .44, .03, 0xe0303a, DC), CY(.27, .015, 0, .0, 0, 0xd8c8a8, DC)] },
+  cake: { name: '웨딩 케이크', art: 'wedding-cake', mass: 8, value: 500000, str: 100, parts: cakeParts() },
 
   // ==== everyday items (any contract)
   // stands on its casters: slides unless it is wedged or laid flat
@@ -175,7 +169,7 @@ export const EXTRA_ITEMS = {
   coral: { name: '산호 장식', art: 'coral', mass: 12, value: 420000, str: 80, parts: coralParts() },
   // ---- building site
   // dense, and the paper starts to tear once another sack lies on top
-  cement: { name: '시멘트 포대', art: 'cement-bag', mass: 40, value: 30000, str: 620, rest: 0, parts: [B(.42, .14, .62, 0, .07, 0, 0xffffff, { tex: 'cement', rough: 1 })] },
+  cement: { name: '시멘트 포대', art: 'cement-bag', mass: 40, value: 30000, str: 620, rest: 0, parts: cementParts() },
   // rubber feet hold it down, but the point carries nothing
   cones: { name: '라바콘 더미', art: 'traffic-cones', mass: 12, value: 70000, str: 1500, fric: .95, rest: .3, parts: [
     B(.4, .07, .4, 0, .035, 0, 0x1d1f24, { w: 5, rough: .9 }), CY(.15, .56, 0, .35, 0, 0xff6a1f, { rt: .095, rb: .15 }), CY(.095, .32, 0, .79, 0, 0xff6a1f, { rt: .055, rb: .095 }), CY(.055, .22, 0, 1.06, 0, 0xff6a1f, { rt: .025, rb: .055 }),

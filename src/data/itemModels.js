@@ -338,3 +338,168 @@ export function coralParts() {
   range(5).forEach(i => { const w = i * 1.257 + .3; out.push(BAR(lie([0, 0, 0]), lie([cos(w) * .027, 0, sin(w) * .027]), .0085, 0xff8a2b, { rough: .9, r2: .003, seg: 7 })); range(3).forEach(k => out.push(BALL(.0018, .0018, .0018, ...lie([cos(w) * (.006 + k * .007), .0078 - k * .0017, sin(w) * (.006 + k * .007)]), 0xffe0b0, { seg: 5 }))); });
   return out;
 }
+
+/** Sea kayak: two-colour hull with a cockpit, hatches, deck cords and carrying toggles. */
+export function kayakParts() {
+  const deckC = 0xffa51f, hullC = 0xf6f2e6, L = 1.54, CZ = -.12, CA = .19, CB = .40;       // cockpit centre, half width, half length
+  const wide = t => .31 * Math.pow(1 - Math.pow(Math.abs(t), 2.5), .8), keel = t => .20 * Math.pow(Math.abs(t), 3.4), sheer = t => .205 + .105 * t * t;
+  const deckY = (x, z) => { const t = z / L, b = Math.max(wide(t), .004), k = Math.min(1, Math.abs(x) / b); return sheer(t) + .075 * (1 - Math.abs(t)) * (1 - k * k) + .012 * (1 - k); };
+  /** Deck cross-section: two wings from the edge to the cockpit opening, with a drop between them where there is one. */
+  const deckRow = t => {
+    const z = t * L, b = wide(t), q = (z - CZ) / CB, h = Math.abs(q) < 1 ? CA * Math.sqrt(1 - q * q) * .98 : 0;
+    const wing = range(9).map(i => -b + (b - h) * i / 8).map(x => [x, deckY(x, z), z]), drop = [-h * .99, h ? .07 : deckY(0, z), z];
+    return [...wing, drop, ...[drop, ...wing.reverse()].map(([x, y]) => [-x, y, z])];
+  };
+  const line = (xf, n = 40) => range(n + 1).map(i => { const t = -.985 + i / n * 1.97; return [xf(t), sheer(t), t * L]; });
+  const cord = pts => {                      // follows the curve of the deck between its hooks
+    const way = pts.slice(1).flatMap(([x, z], i) => range(5).map(k => [pts[i][0] + (x - pts[i][0]) * k / 5, pts[i][1] + (z - pts[i][1]) * k / 5])).concat([pts.at(-1)]);
+    return TUBE(way.map(([x, z]) => [x, deckY(x, z) + .007, z]), .006, DARK, { ten: .1, rad: 5, seg: way.length * 2 });
+  };
+  const hatch = z => [CYL(.112, .016, 0, deckY(0, z) - .002, z, DARK, { rough: .6 }), CYL(.09, .02, 0, deckY(0, z) + .002, z, 0x2c3038, { rough: .5 }), BOX(.11, .008, .016, 0, deckY(0, z) + .015, z, DARK)];
+  return [
+    hBox(.62, .36, 3.1, 0, .18, 0),
+    dec('loft', [0, 0, 0], hullC, { n: 44, side2: 1, rough: .25, sec: t => range(15).map(i => { const a = PI * i / 14, b = wide(t); return [-cos(a) * b, sheer(t) - Math.pow(sin(a), .62) * (sheer(t) - keel(t)), t * L]; }) }),
+    dec('loft', [0, 0, 0], deckC, { n: 110, side2: 1, rough: .25, sec: deckRow }),
+    // seam strip between hull and deck
+    ...both(e => [TUBE(line(t => (wide(t) + .003) * e), .0085, DARK, { seg: 60, rad: 6 })]),
+    // cockpit: dark liner, raised rim, seat with back rest, foot pegs
+    dec('lathe', [0, 0, CZ], 0x24272e, { pts: [[0, .10], [.55, .10], [.86, .125], [1, .262]], sc: [CA, 1, CB], side2: 1, rough: .8, seg: 36 }),
+    TUBE(range(28).map(i => { const a = i / 28 * PI * 2, x = cos(a) * CA, z = CZ + sin(a) * CB; return [x, deckY(x, z) + .018, z]; }), .014, DARK, { closed: 1, seg: 84, rough: .6 }),
+    RBOX(.29, .05, .30, .02, 0, .135, CZ - .13, 0x3a3f49, { rough: .9 }), RBOX(.27, .19, .04, .018, 0, .255, CZ - .30, 0x3a3f49, { rough: .9, rot: [-.25, 0, 0] }),
+    ...hatch(.92), ...hatch(-.98),
+    // elastic cords in front, safety line round the ends, toggles
+    cord([[-.2, .34], [.18, .46], [-.17, .58], [.14, .70]]), cord([[.2, .34], [-.18, .46], [.17, .58], [-.14, .70]]), cord([[-.17, -.64], [.14, -.78]]), cord([[.17, -.64], [-.14, -.78]]),
+    ...both(e => [...[[.2, .34], [.18, .46], [.17, .58], [.14, .70], [.17, -.64], [.14, -.78]].map(([x, z]) => BALL(.011, .009, .011, x * e, deckY(x, z) + .004, z, 0x8d949c, { ...STEEL, seg: 8 })),
+      TUBE([[0, .30, 1.44 * e], [0, .345, 1.47 * e], [0, .345, 1.5 * e], [0, .30, 1.51 * e]], .005, DARK, { seg: 12, rad: 5 }), BAR([-.05, .35, 1.485 * e], [.05, .35, 1.485 * e], .013, 0xe8453c, { rough: .6 })]),
+    // white flash on the bow
+    ...both(e => [cordStripe(e)])];
+  function cordStripe(e) { return TUBE(range(9).map(i => { const z = .95 + i * .055, x = wide(z / L) * .62 * e; return [x, deckY(x, z) + .001, z]; }), .009, 0xffffff, { rough: .3, seg: 20, rad: 5 }); }
+}
+
+/** Korean glazed jar with a lid: light enough to load four of them. */
+export function onggiParts() {
+  const glaze = { tex: 'onggi', rough: .24, seg: 40 };
+  return [
+    hCyl(.27, .3, 0, .15, 0, { w: 1.3 }), hCyl(.27, .26, 0, .43, 0),
+    LATHE([[0, 0], [.172, 0], [.182, .012], [.205, .055], [.232, .115], [.255, .185], [.268, .255], [.27, .305], [.262, .36], [.242, .41], [.215, .447], [.198, .462], [.193, .472], [.203, .482], [.212, .492], [.206, .503], [.19, .505]], 0xffffff, glaze),
+    // raised rings, two small lugs
+    ...[[.2685, .33], [.2465, .404]].map(([r, y]) => RING(r, .0055, 0, y, 0, 0x4a2614, { rough: .26, rad: 5 })),
+    ...both(e => [TUBE([[.258 * e, .378, -.045], [.278 * e, .372, -.03], [.284 * e, .366, 0], [.278 * e, .372, .03], [.258 * e, .378, .045]], .010, 0x57301a, { rough: .28, seg: 12, rad: 6 })]),
+    LATHE([[.222, .500], [.224, .508], [.21, .520], [.16, .534], [.07, .541], [.052, .543], [.046, .550], [.056, .562], [.05, .572], [.02, .576], [0, .576]], 0x5f3520, { rough: .24, seg: 36 })];
+}
+
+/** Octagonal temple lantern carved from granite. */
+export function lanternParts() {
+  const st = { tex: 'granite', relief: 1.2, rough: .95 }, W = 0xffffff, turn = { rot: [0, PI / 8, 0] };
+  const oct = (pts, o = {}) => LATHE(pts, W, { ...st, seg: 8, flat: 1, ...turn, ...o });
+  const petals = (n, amp) => a => 1 + amp * Math.abs(cos(a * n / 2));
+  return [
+    hBox(.5, .22, .5, 0, .11, 0), hCyl(.1, .62, 0, .53, 0), hBox(.42, .36, .42, 0, 1.02, 0, { w: 1.5 }), hBox(.66, .12, .66, 0, 1.26, 0, { w: 1.5 }),
+    // square plinth with carved panels, lotus foot, octagonal shaft with a ring
+    dec('rbox', [0, .05, 0], W, { s: [.5, .10, .5], r: .012, ...st }), ...both(e => [-1, 1].flatMap(k => [BOX(.18, .045, .006, .11 * k, .05, .25 * e, 0x6c675e, { rough: 1 }), BOX(.006, .045, .18, .25 * e, .05, .11 * k, 0x6c675e, { rough: 1 })])),
+    LATHE([[.20, .10], [.212, .115], [.205, .145], [.17, .185], [.125, .212], [.11, .222]], W, { ...st, seg: 64, lump: petals(8, .10) }), RING(.122, .012, 0, .222, 0, 0x857f75, { rough: 1 }),
+    oct([[.108, .215], [.100, .24], [.092, .50], [.100, .76], [.108, .78]]), oct([[.10, .485], [.122, .495], [.122, .525], [.10, .535]]),
+    // lotus capital under the light chamber
+    LATHE([[.10, .765], [.14, .785], [.185, .815], [.205, .845], [.20, .855]], W, { ...st, seg: 64, lump: petals(8, .10) }), oct([[0, .853], [.232, .853], [.238, .862], [.238, .878], [0, .879]]),
+    // light chamber with four framed windows
+    oct([[.198, .878], [.198, 1.185]]),
+    ...range(4).flatMap(i => { const a = i * PI / 2, at = (d, y) => [sin(a) * d, y, cos(a) * d], rot = [0, a, 0], R = .183;
+      return [dec('box', at(R, 1.03), 0x1b130c, { s: [.092, .19, .008], rot, em: 0x140802, rough: 1 }), ...[-1, 1].map(k => dec('box', [sin(a) * (R + .004) + cos(a) * .052 * k, 1.03, cos(a) * (R + .004) - sin(a) * .052 * k], 0x8f8a80, { s: [.014, .215, .014], rot, rough: 1 })), ...[-1, 1].map(k => dec('box', at(R + .004, 1.03 + .101 * k), 0x8f8a80, { s: [.118, .014, .014], rot, rough: 1 }))]; }),
+    // roof stone: stepped underside, sweeping slopes, a ridge and a curled flower on each corner
+    oct([[.20, 1.18], [.235, 1.185], [.235, 1.20], [.30, 1.205], [.352, 1.212], [.352, 1.236], [.285, 1.256], [.205, 1.286], [.13, 1.318], [.10, 1.328], [0, 1.33]]),
+    ...range(8).flatMap(i => { const a = i * PI / 4 + PI / 8, P = (r, y) => [sin(a) * r, y, cos(a) * r]; return [TUBE([P(.11, 1.328), P(.205, 1.292), P(.29, 1.262), P(.345, 1.25), P(.36, 1.27)], .0105, 0x8a857b, { rough: 1, seg: 12, rad: 5 }), BALL(.02, .024, .02, ...P(.355, 1.274), 0x8a857b, { rough: 1, seg: 8 })]; }),
+    // jewel on top
+    LATHE([[.085, 1.325], [.095, 1.338], [.07, 1.352], [.045, 1.36], [.066, 1.378], [.072, 1.40], [.058, 1.428], [.026, 1.452], [.008, 1.468], [0, 1.47]], W, { ...st, seg: 24 })];
+}
+
+/** Filled sacks lying down: plump in the middle, pinched at the sewn ends. */
+const sagging = (amp, k) => (x, z) => 1 + amp * (sin(x * 17 * k + z * 9) * .5 + sin(z * 23 * k - x * 12 + 2) * .5);
+export function riceParts() {
+  return [
+    hBox(.48, .2, .78, 0, .1, 0),
+    dec('pillow', [0, .1, 0], 0xffffff, { s: [.485, .205, .77], pw: [5, 4], lump: sagging(.05, 1), tex: 'sack', relief: 1.2, rough: .9 }),
+    // folded and stitched ends
+    ...both(e => [RBOX(.43, .016, .045, .006, 0, .1, .372 * e, 0xe6dcc2, { rough: 1, seg: 2 }), ...range(12).map(i => BAR([-.195 + i * .0345, .1095, .366 * e], [-.178 + i * .0345, .1095, .366 * e], .0026, 0xc8402f, { seg: 4 }))])];
+}
+export function cementParts() {
+  const crease = (x, z) => 1 + .03 * sin(x * 31 + z * 14) + .03 * sin(z * 37 - x * 19 + 1) + .02 * sin((x + z) * 60);
+  return [
+    hBox(.42, .14, .62, 0, .07, 0),
+    dec('pillow', [0, .07, 0], 0xffffff, { s: [.425, .145, .60], pw: [7, 7], lump: crease, tex: 'cement', relief: 1.5, rough: .95 }),
+    // ends closed with a paper tape and one line of stitches
+    ...both(e => [RBOX(.385, .014, .040, .005, 0, .07, .292 * e, 0xe4d7b8, { rough: 1, seg: 2 }), ...range(12).map(i => BAR([-.175 + i * .0305, .0785, .301 * e], [-.158 + i * .0305, .0785, .301 * e], .0022, 0x2f5688, { seg: 4 }))])];
+}
+
+/** Three used tyres stacked, hollow in the middle. */
+export function tireParts() {
+  const H = .22, rub = 0x26272b;
+  const one = (i, dx, dz, a) => {
+    const y = H * i + H / 2, at = [dx, y, dz], rot = [0, a, 0], wall = e => [[.318, .098], [.298, .107], [.262, .109], [.258, .1055], [.236, .1055], [.232, .109], [.205, .104], [.188, .092], [.183, .075], [.196, .066], [.23, .06]].map(([r, h]) => [r, h * e]);
+    return [
+      dec('lathe', at, 0xffffff, { pts: [[.3375, -.072], [.3395, -.04], [.3395, .04], [.3375, .072]], tex: 'tread', relief: 6, rough: .95, seg: 48, rot }),
+      ...both(e => [dec('lathe', at, rub, { pts: e > 0 ? [[.3375, .072], [.332, .088], ...wall(1)] : [...wall(-1).reverse(), [.332, -.088], [.3375, -.072]], rough: .85, seg: 48, side2: 1 })]),
+      dec('lathe', at, 0x17181b, { pts: [[.315, -.07], [.322, 0], [.315, .07]], rough: 1, side2: 1, seg: 32 }),     // inside of the tread
+      // shoulder blocks, size marking
+      ...range(30).flatMap(k => { const w = k / 30 * PI * 2 + a; return both(e => [dec('box', [dx + sin(w) * .327, y + .084 * e, dz + cos(w) * .327], rub, { s: [.034, .022, .016], rot: [.5 * -e, w, 0], rough: .95 })]); })];
+  };
+  return [hCyl(.34, .66, 0, .33, 0), ...one(0, 0, 0, 0), ...one(1, .006, -.005, .9), ...one(2, -.005, .004, 2.1),
+    ...[[0, .4], [1, 2.6], [2, -1.9]].map(([i, a]) => dec('band', [0, H * i + H / 2, 0], 0xf2c230, { r: .3475, w: .05, a0: a, a1: a + .09, side2: 1, rough: .9, seg: 3 }))];   // chalk marks of the tyre shop
+}
+
+/** Upright piano in black polish; the plain wooden back is what the loading camera often sees. */
+export function pianoParts() {
+  const black = 0x0d0d11, gloss = { rough: .1, metal: .1 }, gold = { metal: .85, rough: .25 }, G = 0xd8b04a, wood = 0xa9794a;
+  const side = [[-.3, .03], [.26, .03], [.28, .05], [.28, .62], [.52, .66], [.575, .69], [.58, .72], [.575, .80], [.54, .825], [.36, .835], [.30, .87], [.285, 1.21], [-.3, 1.21]];
+  const K = 52, kw = 1.27 / K, x0 = -1.27 / 2 + kw / 2;
+  return [
+    hBox(1.5, 1.25, .6, 0, .625, 0), hBox(1.5, .1, .28, 0, .72, .44),
+    ...both(e => [PROF(side, .05, .725 * e, black, { ...gloss, bevel: .006 })]), RBOX(1.5, .035, .62, .01, 0, 1.2325, -.005, black, gloss), BOX(1.4, 1.15, .40, 0, .61, 0, 0x15151a, { rough: .5 }),
+    // front: lower panel, upper panel with a gold line, name
+    RBOX(1.38, .52, .03, .008, 0, .34, .225, black, gloss), BOX(1.4, .06, .26, 0, .06, .12, black, gloss), RBOX(1.38, .30, .025, .008, 0, 1.03, .235, black, { ...gloss, rot: [-.06, 0, 0] }),
+    ...both(e => [BOX(.005, .22, .004, .64 * e, 1.03, .249, G, { ...gold, rot: [-.06, 0, 0] }), BOX(1.28, .005, .004, 0, 1.03 + .11 * e, .249 - .0066 * e, G, { ...gold, rot: [-.06, 0, 0] })]),
+    // key bed, cheek blocks, felt, keys, open fall board with the name
+    BOX(1.4, .07, .33, 0, .675, .40, black, gloss), BOX(1.4, .035, .022, 0, .727, .555, black, gloss), ...both(e => [RBOX(.06, .06, .22, .008, .668 * e, .74, .43, black, gloss)]),
+    BOX(1.28, .005, .012, 0, .756, .347, 0xa31f2b, { rough: 1 }), BOX(1.28, .03, .19, 0, .72, .44, 0x0b0b0d),
+    ...range(K).map(i => BOX(kw * .93, .022, .186, x0 + i * kw, .742, .444, 0xfaf8f0, { rough: .25 })),
+    ...range(K - 1).filter(i => ![1, 4].includes(i % 7)).map(i => BOX(kw * .5, .016, .115, x0 + (i + .5) * kw, .760, .410, 0x111114, { rough: .3 })),
+    RBOX(1.28, .115, .014, .005, 0, .812, .322, black, { ...gloss, rot: [-.22, 0, 0] }), BOX(.24, .036, .003, 0, .815, .331, 0xffffff, { tex: 'pianoName', rot: [-.22, 0, 0], rough: .3 }),
+    // music desk with an open score
+    RBOX(.86, .20, .012, .005, 0, .985, .285, 0x17171c, { ...gloss, rot: [-.2, 0, 0] }), RBOX(.88, .012, .04, .004, 0, .889, .318, black, gloss), ...both(e => [BOX(.175, .22, .003, .088 * e, 1.005, .298, 0xffffff, { tex: 'score', rough: .9, rot: [-.2, .12 * -e, 0] })]),
+    // turned front legs on toe blocks, castors, pedals
+    ...both(e => [dec('lathe', [.66 * e, 0, .50], black, { pts: [[0, .075], [.03, .075], [.034, .10], [.022, .13], [.026, .20], [.036, .42], [.04, .55], [.026, .60], [.038, .62], [.038, .645]], ...gloss, seg: 18 }), RBOX(.085, .05, .36, .012, .66 * e, .05, .39, black, gloss),
+      ...[-.24, .51].map(z => CYL(.024, .022, .66 * e, .024, z, G, { axis: 'x', ...gold }))]),
+    ...[-.09, 0, .09].map(x => BAR([x, .075, .24], [x, .055, .375], .011, G, { ...gold, r2: .017 })),
+    // back: sound board behind wooden posts, with two carrying handles
+    BOX(1.36, 1.10, .02, 0, .63, -.215, 0xc99a62, { tex: 'wood', rough: .8 }), ...[-.62, -.31, 0, .31, .62].map(x => BOX(.07, 1.14, .075, x, .62, -.262, wood, { rough: .8 })), ...[.09, 1.15].map(y => BOX(1.4, .09, .08, 0, y, -.26, wood, { rough: .8 })),
+    ...both(e => [RBOX(.12, .035, .012, .005, .465 * e, 1.15, -.303, 0x1d1f24, { rough: .7 })])];
+}
+
+/** Three-tier wedding cake with roses, piped pearls, garlands and a couple on top. */
+export function cakeParts() {
+  const cream = 0xfff8ec, ice = { rough: .55 }, rose = [0xf28ca0, 0xf7b3bd, 0xfde0e0], leaf = [];
+  const tier = (r, y0, y1) => LATHE([[0, y0], [r - .003, y0], [r, y0 + .006], [r, y1 - .018], [r - .005, y1 - .006], [r - .018, y1], [0, y1]], cream, { ...ice, seg: 44 });
+  const pearls = (r, y, n, q) => range(n).map(i => { const a = i / n * PI * 2; return BALL(q, q * .9, q, sin(a) * r, y, cos(a) * r, 0xffffff, { rough: .35, seg: 7 }); });
+  const swags = (r, y, n, drop) => range(n).flatMap(i => { const P = (k, h) => { const a = (i + k) / n * PI * 2; return [sin(a) * (r + .004), h, cos(a) * (r + .004)]; }; return [TUBE([P(0, y), P(.25, y - drop * .75), P(.5, y - drop), P(.75, y - drop * .75), P(1, y)], .0042, 0xfbe3c4, { ...ice, seg: 10, rad: 5 }), BALL(.0085, .0085, .006, ...P(0, y), rose[1], { ...ice, seg: 7 })]; });
+  /** A rose of three nested ruffled cups, facing direction (tilt, turn). */
+  const flower = (x, y, z, s, turn, tilt, c) => {
+    leaf.push([x + sin(turn + 1) * s * .9, y, z + cos(turn + 1) * s * .9, turn + 1, .3, s * 1.5], [x + sin(turn - 1.2) * s * .9, y, z + cos(turn - 1.2) * s * .9, turn - 1.2, .3, s * 1.5]);
+    return [[1, .55, 5, 0], [.72, .75, 4, 1], [.42, .9, 3, 2]].map(([k, h, n, ci]) => dec('lathe', [x, y, z], c === 2 ? [0xfff6ea, 0xfdeacb, 0xf9d79b][ci] : rose[2 - ci], { pts: [[.05 * s, 0], [k * s * .6, h * s * .12], [k * s * .9, h * s * .5], [k * s, h * s]], lump: a => 1 + .09 * sin(a * n + ci), rot: [tilt, turn, 0], side2: 1, rough: .7, seg: 14 }));
+  };
+  const out = [
+    hCyl(.24, .16, 0, .08, 0), hCyl(.18, .14, 0, .23, 0), hCyl(.12, .12, 0, .36, 0),
+    LATHE([[0, 0], [.268, 0], [.272, .004], [.272, .011], [.266, .015], [0, .015]], 0xd9b45a, { metal: .7, rough: .3, seg: 44 }),
+    tier(.24, .012, .16), tier(.18, .158, .30), tier(.12, .298, .42),
+    // satin ribbons, pearls at the foot of each tier, garlands
+    ...[[.2415, .034], [.1815, .18], [.1215, .318]].map(([r, y]) => BAND(r, .02, 0, PI * 2, 0, y, 0, 0xf2a7b5, { rough: .3, seg: 44 })),
+    ...pearls(.244, .019, 46, .0085), ...pearls(.184, .165, 36, .0075), ...pearls(.124, .304, 26, .0065), ...swags(.24, .138, 10, .05), ...swags(.18, .28, 8, .042), ...swags(.12, .402, 7, .034)];
+  // roses winding down the front and the back, and round the couple
+  for (const [a, r, y, s, t, c] of [[.15, .10, .42, .030, .5, 0], [.75, .155, .30, .034, .8, 2], [.28, .150, .302, .030, .9, 1], [1.15, .212, .16, .036, .8, 0], [.72, .212, .16, .030, .9, 2],
+    [3.3, .10, .42, .028, .5, 2], [3.75, .155, .30, .034, .8, 0], [3.3, .152, .30, .027, .9, 2], [4.2, .212, .16, .036, .8, 2], [3.8, .214, .16, .029, .9, 0]]) out.push(...flower(sin(a) * r, y, cos(a) * r, s, a, t, c));
+  out.push(dec('leaves', [0, 0, 0], 0x5f9a4c, { at: leaf, rough: .8, side2: 1 }),
+    // bride and groom
+    LATHE([[.030, .42], [.026, .435], [.012, .462], [.011, .478], [.005, .484], [0, .485]], 0xffffff, { ...ice, seg: 16 }), BALL(.009, .010, .009, 0, .493, 0, 0xf3c9a5, { seg: 10 }));
+  const bride = out.splice(-2).map(p => ({ ...p, p: [p.p[0] + .02, p.p[1], p.p[2]] }));
+  out.push(...bride, BALL(.0105, .009, .0105, .02, .4965, -.002, 0x5a3420, { seg: 10 }), BALL(.004, .026, .012, .02, .478, -.012, 0xffffff, { seg: 8 }),
+    BAR([-.02, .42, 0], [-.02, .476, 0], .0085, 0x1c1f28, { r2: .012 }), BALL(.012, .008, .010, -.02, .477, 0, 0x1c1f28, { seg: 10 }), BOX(.006, .02, .003, -.02, .468, .0105, 0xffffff), BALL(.009, .010, .009, -.02, .493, 0, 0xf3c9a5, { seg: 10 }), BALL(.0098, .007, .0098, -.02, .4985, -.001, 0x1d1712, { seg: 10 }));
+  return out;
+}

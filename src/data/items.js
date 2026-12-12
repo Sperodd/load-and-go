@@ -4,6 +4,7 @@
 // More cargo with special physics (liquids, rolling, top-heavy, slippery): itemsExtra.js.
 import * as THREE from 'three';
 import { EXTRA_ITEMS, EXTRA_SOUNDS } from './itemsExtra.js';
+import { pianoParts } from './itemModels.js';
 
 const COL = { wood: 0xb07a45, woodD: 0x6b4423, white: 0xf1f1ec, black: 0x18181d, metal: 0xa3abb5, fabric: 0x4f7cac, fabricD: 0x3b6191, green: 0x4f9a3c, terra: 0xc0623b, cream: 0xf3e6c4 };
 const B = (w, h, d, x, y, z, c, o = {}) => ({ t: 'box', s: [w, h, d], p: [x, y, z], c, ...o });
@@ -58,9 +59,7 @@ export const ITEMS = {
   bookshelf: { name: '책장', art: 'bookshelf', mass: 35, value: 250000, str: 1000, parts: [B(.8, 1.8, .3, 0, .9, -.0, COL.wood, { d: 0 }), ...bookParts().map(p => ({ ...p, p: [p.p[0], p.p[1], p.p[2] + .07] }))] },
   mirror: { name: '전신 거울', art: 'mirror', mass: 8, value: 300000, str: 70, parts: [
     B(.8, 1.2, .05, 0, .6, 0, 0xc9a86a), B(.7, 1.1, .006, 0, .6, .027, 0xdfe8f0, { d: 1, metal: 1, rough: .05 })] },
-  piano: { name: '업라이트 피아노', art: 'piano', mass: 220, value: 6000000, str: 800, parts: [
-    B(1.5, 1.25, .6, 0, .625, 0, 0x121216, { rough: .18 }), B(1.5, .1, .28, 0, .72, .44, 0x121216, { rough: .18 }),
-    B(1.4, .025, .2, 0, .78, .46, 0xf6f6f0, DC), B(1.2, .3, .02, 0, 1.0, .305, 0x2a2018, DC)] },
+  piano: { name: '업라이트 피아노', art: 'piano', mass: 220, value: 6000000, str: 800, parts: pianoParts() },
 };
 
 // Sounds per item (sample groups in assets/audio/sfx, see docs/ASSETS.md):
