@@ -279,63 +279,54 @@ export function liveFishParts() {
     BAND(.3745, .115, -.42, .42, 0, .262, 0, 0xffffff, { tex: 'liveFish', rough: .5 })];
 }
 
-/** A living-reef display piece: rock on a wooden stand with staghorn, fan, brain, plate and tube corals. */
+/** A living-reef display piece: rock on a wooden stand with staghorn, fan, brain, plate and tube corals. Kept light: smooth branches, few pieces. */
 export function coralParts() {
-  const r = rnd(41), live = { rough: .62 }, pink = [0xe9566b, 0xf0677a, 0xf67c8b, 0xff95a0, 0xffe3e2];
+  const r = rnd(41), live = { rough: .62 }, pink = [0xe9566b, 0xf2707f, 0xfb8b98, 0xffd3d3];
   const out = [
     { ...hCyl(.17, .07, 0, .035, 0), w: 2 }, hCyl(.06, .3, 0, .22, 0), ...[[.1, .13, .34, .04], [.1, -.13, .31, -.04], [.09, 0, .45, 0]].map(([q, x, y, z]) => hit({ t: 'sph', r: q, p: [x, y, z] })),
     // walnut stand with a brass plate, and the rock
     LATHE([[0, 0], [.165, 0], [.17, .006], [.17, .02], [.16, .03], [0, .03]], 0x4a2c1a, { rough: .35 }), BAND(.1715, .013, -.22, .22, 0, .0125, 0, 0xd8b04a, CHROME),
-    LATHE([[.152, .028], [.158, .045], [.15, .068], [.125, .09], [.085, .112], [.04, .122], [0, .124]], 0xffffff, { tex: 'reefRock', relief: 4, rough: 1, seg: 40, lump: (a, y) => 1 + .07 * sin(a * 3 + 1) + .05 * sin(a * 7 + y * 60) + .03 * sin(a * 13 - y * 90) })];
-  /** Staghorn: a branch that bends upwards, carries little cups and splits until it is thin; its tips are pale. */
+    LATHE([[.152, .028], [.158, .045], [.15, .068], [.125, .09], [.085, .112], [.04, .122], [0, .124]], 0xffffff, { tex: 'reefRock', relief: 2.5, rough: 1, seg: 32, lump: (a, y) => 1 + .07 * sin(a * 3 + 1) + .04 * sin(a * 7 + y * 40) })];
+  /** Staghorn: a branch that bends upwards, splits twice and ends in a pale round tip. */
   const grow = (a, dir, len, rad, depth) => {
-    const steps = 2; let p = a, d = dir, q = rad;
+    const steps = depth < 2 ? 2 : 1; let p = a, d = dir, q = rad;
     for (let k = 0; k < steps; k++) {
       d = [d[0] + (r() - .5) * .35, d[1] + .16, d[2] + (r() - .5) * .35]; const m = Math.hypot(...d); d = d.map(v => v / m);
       const b = p.map((v, i) => v + d[i] * len / steps), q2 = q * .88;
       if (Math.abs(b[0]) > .215 || Math.abs(b[2]) > .155 || b[1] > .52) break;
-      const c = pink[Math.min(3, depth)], seg = depth > 1 ? 6 : 8;
-      out.push(BAR(p, b, q, c, { ...live, r2: q2, seg }));
-      if (k || depth < 2) out.push(BALL(q2, q2, q2, ...b, c, { ...live, seg }));
-      for (let n = 0; n < 2; n++) {       // cups on the bark
-        const t = r(), w = r() * 6.28, o = p.map((v, i) => v + (b[i] - v) * t), e = [cos(w) * q * 1.45, q * .7, sin(w) * q * 1.45];
-        out.push(BAR(o, o.map((v, i) => v + e[i]), q * .5, pink[Math.min(3, depth + 1)], { ...live, r2: q * .34, seg: 5 }));
-      }
+      const c = pink[depth], o = { ...live, seg: depth ? 7 : 9 };
+      out.push(BAR(p, b, q, c, { ...o, r2: q2 }), BALL(q2, q2, q2, ...b, c, o));
       p = b; q = q2;
     }
-    if (depth >= 3 || q < .007) { out.push(BAR(p, p.map((v, i) => v + d[i] * .016), q * .97, pink[4], { ...live, r2: q * .55, seg: 6 })); return; }
+    if (depth > 1) { const e = p.map((v, i) => v + d[i] * .02), o = { ...live, seg: 7 }; out.push(BAR(p, e, q, pink[3], { ...o, r2: q * .72 }), BALL(q * .72, q * .72, q * .72, ...e, pink[3], o)); return; }
     const n = depth ? 2 : 3, w0 = r() * 6.28;
     for (let i = 0; i < n; i++) { const w = w0 + i / n * 6.28, s = .62 + r() * .2; grow(p, [d[0] + cos(w) * s, d[1] * .9, d[2] + sin(w) * s], len * .8, q * .84, depth + 1); }
   };
-  for (const [x, z, dx, dz, len] of [[0, 0, 0, 0, .15], [.035, .01, .75, .12, .13], [-.04, -.01, -.8, -.15, .125], [.01, -.04, .25, -.55, .13], [-.01, .035, -.25, .5, .12]]) grow([x, .10, z], [dx, 1, dz], len, .022, 0);
+  for (const [x, z, dx, dz, len] of [[0, 0, 0, 0, .15], [.035, .01, .75, .12, .13], [-.04, -.01, -.8, -.15, .125], [.01, -.04, .25, -.55, .13], [-.01, .035, -.25, .5, .12]]) grow([x, .10, z], [dx, 1, dz], len, .024, 0);
   // purple sea fan: flat, finely split, behind the left side
   const fan = (x, y, ang, len, rad, depth) => {
     const X = x + sin(ang) * len, Y = y + cos(ang) * len, z = v => -.095 - v * .06;
     if (X < -.222 || X > .03 || Y > .41) return;
     out.push(BAR([x, y, z(y)], [X, Y, z(Y)], rad, depth < 2 ? 0x6b3fa0 : 0x9a63cf, { ...live, r2: rad * .82, seg: 5 }));
-    if (depth < 6) { fan(X, Y, ang - .2 - r() * .16, len * .86, rad * .8, depth + 1); fan(X, Y, ang + .2 + r() * .16, len * .86, rad * .8, depth + 1); }
+    if (depth < 5) { fan(X, Y, ang - .2 - r() * .16, len * .86, rad * .8, depth + 1); fan(X, Y, ang + .2 + r() * .16, len * .86, rad * .8, depth + 1); }
   };
-  fan(-.085, .085, -.12, .068, .0085, 0);
+  fan(-.085, .085, -.12, .074, .0105, 0);
   // brain corals, plate corals, tube sponges
-  const brain = (x, y, z, q) => dec('ball', [x, y, z], 0xffffff, { s: [q, q * .8, q], tex: 'brainCoral', relief: 5, rough: .8, seg: 26 });
-  out.push(brain(.088, .085, .088, .056), brain(.118, .062, .02, .034));
-  for (const [x, y, z, q, t] of [[-.105, .105, .055, .062, .12], [-.085, .132, .06, .046, -.1], [-.12, .085, .0, .045, .2]]) {
-    const wavy = (a, h) => 1 + .09 * sin(a * 5 + x * 90) + .05 * sin(a * 11);
-    out.push(dec('lathe', [x, y, z], 0x35b3a2, { pts: [[.006, -.03], [.01, -.012], [q * .6, -.002], [q, .010]], rot: [t, 0, t], rough: .7, side2: 1, seg: 30, lump: wavy }),
-      dec('lathe', [x, y + .0015, z], 0xbff0e2, { pts: [[q * .93, .0085], [q * 1.02, .0115]], rot: [t, 0, t], rough: .7, side2: 1, seg: 30, lump: wavy }));
+  const brain = (x, y, z, q) => dec('ball', [x, y, z], 0xffffff, { s: [q, q * .8, q], tex: 'brainCoral', relief: 3, rough: .8, seg: 22 });
+  out.push(brain(.092, .085, .080, .060));
+  for (const [x, y, z, q, t] of [[-.105, .130, .055, .062, .12], [-.12, .085, .0, .045, .2]]) {
+    const wavy = (a, h) => 1 + .08 * sin(a * 5 + x * 90);
+    out.push(dec('lathe', [x, y, z], 0x35b3a2, { pts: [[.006, -.03], [.01, -.012], [q * .6, -.002], [q, .010]], rot: [t, 0, t], rough: .7, side2: 1, seg: 26, lump: wavy }),
+      dec('lathe', [x, y + .0015, z], 0xbff0e2, { pts: [[q * .93, .0085], [q * 1.02, .0115]], rot: [t, 0, t], rough: .7, side2: 1, seg: 26, lump: wavy }));
   }
-  for (const [x, z, h, q] of [[-.018, .118, .085, .014], [.016, .125, .062, .012], [.0, .098, .11, .0135], [.034, .104, .05, .010]]) {
+  for (const [x, z, h, q] of [[-.022, .116, .085, .015], [.018, .122, .058, .0135], [.004, .096, .112, .015]]) {
     const at = [x, .062, z], rot = [z * 1.2, 0, -x * 5];
     out.push(dec('lathe', at, 0xf5b324, { pts: [[q * .8, 0], [q * .92, h * .4], [q, h * .85], [q * 1.12, h], [q * .95, h + .003], [q * .72, h * .95], [q * .66, h * .6]], rot, rough: .75, side2: 1, seg: 14 }),
       dec('cyl', at, 0x7a4a10, { r: q * .7, h: h * 1.3, rot }));
   }
-  // anemone with pale tips, starfish, shell
-  for (let i = 0; i < 26; i++) {
-    const w = i * 2.4, q = Math.sqrt(i / 26) * .022, a = [.125 + cos(w) * q * .5, .078, -.06 + sin(w) * q * .5], b = [.125 + cos(w) * q * 1.5, .128 - q * .8, -.06 + sin(w) * q * 1.5];
-    out.push(BAR(a, b, .0034, 0x7bd36a, { ...live, r2: .0028, seg: 5 }), BALL(.0042, .0042, .0042, ...b, 0xf4b6e6, { ...live, seg: 6 }));
-  }
+  // starfish
   const star = [.045, .077, .138], lie = ([x, y, z]) => [star[0] + x, star[1] + y - z * .75, star[2] + z];
-  range(5).forEach(i => { const w = i * 1.257 + .3; out.push(BAR(lie([0, 0, 0]), lie([cos(w) * .027, 0, sin(w) * .027]), .0085, 0xff8a2b, { rough: .9, r2: .003, seg: 7 })); range(3).forEach(k => out.push(BALL(.0018, .0018, .0018, ...lie([cos(w) * (.006 + k * .007), .0078 - k * .0017, sin(w) * (.006 + k * .007)]), 0xffe0b0, { seg: 5 }))); });
+  range(5).forEach(i => { const w = i * 1.257 + .3; out.push(BAR(lie([0, 0, 0]), lie([cos(w) * .027, 0, sin(w) * .027]), .0085, 0xff8a2b, { rough: .9, r2: .003, seg: 7 })); });
   return out;
 }
 
@@ -474,32 +465,31 @@ export function pianoParts() {
     ...both(e => [RBOX(.12, .035, .012, .005, .465 * e, 1.15, -.303, 0x1d1f24, { rough: .7 })])];
 }
 
-/** Three-tier wedding cake with roses, piped pearls, garlands and a couple on top. */
+/** Three-tier wedding cake with a few roses, pearls, garlands and a couple on top. Kept light and clean. */
 export function cakeParts() {
   const cream = 0xfff8ec, ice = { rough: .55 }, rose = [0xf28ca0, 0xf7b3bd, 0xfde0e0], leaf = [];
-  const tier = (r, y0, y1) => LATHE([[0, y0], [r - .003, y0], [r, y0 + .006], [r, y1 - .018], [r - .005, y1 - .006], [r - .018, y1], [0, y1]], cream, { ...ice, seg: 44 });
-  const pearls = (r, y, n, q) => range(n).map(i => { const a = i / n * PI * 2; return BALL(q, q * .9, q, sin(a) * r, y, cos(a) * r, 0xffffff, { rough: .35, seg: 7 }); });
-  const swags = (r, y, n, drop) => range(n).flatMap(i => { const P = (k, h) => { const a = (i + k) / n * PI * 2; return [sin(a) * (r + .004), h, cos(a) * (r + .004)]; }; return [TUBE([P(0, y), P(.25, y - drop * .75), P(.5, y - drop), P(.75, y - drop * .75), P(1, y)], .0042, 0xfbe3c4, { ...ice, seg: 10, rad: 5 }), BALL(.0085, .0085, .006, ...P(0, y), rose[1], { ...ice, seg: 7 })]; });
+  const tier = (r, y0, y1) => LATHE([[0, y0], [r - .003, y0], [r, y0 + .006], [r, y1 - .018], [r - .005, y1 - .006], [r - .018, y1], [0, y1]], cream, { ...ice, seg: 36 });
+  const pearls = (r, y, n, q) => range(n).map(i => { const a = i / n * PI * 2; return BALL(q, q * .9, q, sin(a) * r, y, cos(a) * r, 0xffffff, { rough: .35, seg: 6 }); });
+  const swags = (r, y, n, drop) => range(n).map(i => { const P = (k, h) => { const a = (i + k) / n * PI * 2; return [sin(a) * (r + .004), h, cos(a) * (r + .004)]; }; return TUBE([P(0, y), P(.25, y - drop * .75), P(.5, y - drop), P(.75, y - drop * .75), P(1, y)], .005, 0xfbe3c4, { ...ice, seg: 12, rad: 5 }); });
   /** A rose of three nested ruffled cups, facing direction (tilt, turn). */
   const flower = (x, y, z, s, turn, tilt, c) => {
     leaf.push([x + sin(turn + 1) * s * .9, y, z + cos(turn + 1) * s * .9, turn + 1, .3, s * 1.5], [x + sin(turn - 1.2) * s * .9, y, z + cos(turn - 1.2) * s * .9, turn - 1.2, .3, s * 1.5]);
-    return [[1, .55, 5, 0], [.72, .75, 4, 1], [.42, .9, 3, 2]].map(([k, h, n, ci]) => dec('lathe', [x, y, z], c === 2 ? [0xfff6ea, 0xfdeacb, 0xf9d79b][ci] : rose[2 - ci], { pts: [[.05 * s, 0], [k * s * .6, h * s * .12], [k * s * .9, h * s * .5], [k * s, h * s]], lump: a => 1 + .09 * sin(a * n + ci), rot: [tilt, turn, 0], side2: 1, rough: .7, seg: 14 }));
+    return [[1, .55, 5, 0], [.72, .75, 4, 1], [.42, .9, 3, 2]].map(([k, h, n, ci]) => dec('lathe', [x, y, z], c === 2 ? [0xfff6ea, 0xfdeacb, 0xf9d79b][ci] : rose[2 - ci], { pts: [[.05 * s, 0], [k * s * .6, h * s * .12], [k * s * .9, h * s * .5], [k * s, h * s]], lump: a => 1 + .09 * sin(a * n + ci), rot: [tilt, turn, 0], side2: 1, rough: .7, seg: 12 }));
   };
   const out = [
     hCyl(.24, .16, 0, .08, 0), hCyl(.18, .14, 0, .23, 0), hCyl(.12, .12, 0, .36, 0),
-    LATHE([[0, 0], [.268, 0], [.272, .004], [.272, .011], [.266, .015], [0, .015]], 0xd9b45a, { metal: .7, rough: .3, seg: 44 }),
+    LATHE([[0, 0], [.268, 0], [.272, .004], [.272, .011], [.266, .015], [0, .015]], 0xd9b45a, { metal: .7, rough: .3, seg: 36 }),
     tier(.24, .012, .16), tier(.18, .158, .30), tier(.12, .298, .42),
     // satin ribbons, pearls at the foot of each tier, garlands
-    ...[[.2415, .034], [.1815, .18], [.1215, .318]].map(([r, y]) => BAND(r, .02, 0, PI * 2, 0, y, 0, 0xf2a7b5, { rough: .3, seg: 44 })),
-    ...pearls(.244, .019, 46, .0085), ...pearls(.184, .165, 36, .0075), ...pearls(.124, .304, 26, .0065), ...swags(.24, .138, 10, .05), ...swags(.18, .28, 8, .042), ...swags(.12, .402, 7, .034)];
+    ...[[.2415, .034], [.1815, .18], [.1215, .318]].map(([r, y]) => BAND(r, .02, 0, PI * 2, 0, y, 0, 0xf2a7b5, { rough: .3, seg: 36 })),
+    ...pearls(.245, .020, 32, .0105), ...pearls(.185, .166, 24, .0105), ...pearls(.125, .306, 16, .0105), ...swags(.24, .136, 8, .045), ...swags(.18, .277, 6, .04)];
   // roses winding down the front and the back, and round the couple
-  for (const [a, r, y, s, t, c] of [[.15, .10, .42, .030, .5, 0], [.75, .155, .30, .034, .8, 2], [.28, .150, .302, .030, .9, 1], [1.15, .212, .16, .036, .8, 0], [.72, .212, .16, .030, .9, 2],
-    [3.3, .10, .42, .028, .5, 2], [3.75, .155, .30, .034, .8, 0], [3.3, .152, .30, .027, .9, 2], [4.2, .212, .16, .036, .8, 2], [3.8, .214, .16, .029, .9, 0]]) out.push(...flower(sin(a) * r, y, cos(a) * r, s, a, t, c));
+  for (const [a, r, y, s, t, c] of [[.25, .10, .42, .036, .5, 0], [.62, .155, .30, .040, .8, 2], [.98, .212, .16, .042, .8, 0], [3.5, .155, .30, .040, .8, 0], [3.9, .212, .16, .042, .8, 2]]) out.push(...flower(sin(a) * r, y, cos(a) * r, s, a, t, c));
   out.push(dec('leaves', [0, 0, 0], 0x5f9a4c, { at: leaf, rough: .8, side2: 1 }),
     // bride and groom
-    LATHE([[.030, .42], [.026, .435], [.012, .462], [.011, .478], [.005, .484], [0, .485]], 0xffffff, { ...ice, seg: 16 }), BALL(.009, .010, .009, 0, .493, 0, 0xf3c9a5, { seg: 10 }));
+    LATHE([[.030, .42], [.026, .435], [.012, .462], [.011, .478], [.005, .484], [0, .485]], 0xffffff, { ...ice, seg: 12 }), BALL(.009, .010, .009, 0, .493, 0, 0xf3c9a5, { seg: 8 }));
   const bride = out.splice(-2).map(p => ({ ...p, p: [p.p[0] + .02, p.p[1], p.p[2]] }));
-  out.push(...bride, BALL(.0105, .009, .0105, .02, .4965, -.002, 0x5a3420, { seg: 10 }), BALL(.004, .026, .012, .02, .478, -.012, 0xffffff, { seg: 8 }),
-    BAR([-.02, .42, 0], [-.02, .476, 0], .0085, 0x1c1f28, { r2: .012 }), BALL(.012, .008, .010, -.02, .477, 0, 0x1c1f28, { seg: 10 }), BOX(.006, .02, .003, -.02, .468, .0105, 0xffffff), BALL(.009, .010, .009, -.02, .493, 0, 0xf3c9a5, { seg: 10 }), BALL(.0098, .007, .0098, -.02, .4985, -.001, 0x1d1712, { seg: 10 }));
+  out.push(...bride, BALL(.0105, .009, .0105, .02, .4965, -.002, 0x5a3420, { seg: 8 }),
+    BAR([-.02, .42, 0], [-.02, .476, 0], .0085, 0x1c1f28, { r2: .012 }), BALL(.012, .008, .010, -.02, .477, 0, 0x1c1f28, { seg: 8 }), BALL(.009, .010, .009, -.02, .493, 0, 0xf3c9a5, { seg: 8 }), BALL(.0098, .007, .0098, -.02, .4985, -.001, 0x1d1712, { seg: 8 }));
   return out;
 }
