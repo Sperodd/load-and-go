@@ -9,7 +9,7 @@
 //   item  slosh    { share, freq, damp }: that share of the mass is liquid that keeps
 //                  surging after the truck stops or turns (src/physics/slosh.js)
 // Sounds: same sample groups as items.js. Models made of many small parts: itemModels.js.
-import { bicycleParts, grillParts, espressoParts, coffeeParts, liveFishParts, liftChairParts, teaParts, lifeVestParts } from './itemModels.js';
+import { bicycleParts, grillParts, espressoParts, coffeeParts, liveFishParts, liftChairParts, teaParts, lifeVestParts, coralParts } from './itemModels.js';
 
 const B = (w, h, d, x, y, z, c, o = {}) => ({ t: 'box', s: [w, h, d], p: [x, y, z], c, ...o });
 const CY = (r, h, x, y, z, c, o = {}) => ({ t: 'cyl', r, h, p: [x, y, z], c, ...o });
@@ -172,9 +172,7 @@ export const EXTRA_ITEMS = {
   // a round rubber tub on a wet base: sloshes and skates at the same time
   livefish: { name: '활어 통', art: 'live-fish-tub', mass: 85, value: 600000, str: 800, fric: .33, slosh: { share: .8, freq: 1.1, damp: .05 }, parts: liveFishParts() },
   // no flat side at all, and almost no strength
-  coral: { name: '산호 장식', art: 'coral', mass: 12, value: 420000, str: 80, parts: [
-    CY(.17, .07, 0, .035, 0, 0x8f8a80, { rough: .95, w: 2 }), CY(.06, .3, 0, .22, 0, 0xff7f7a, { rough: .8 }), SP(.1, .13, .34, .04, 0xff9a8f, { rough: .8 }), SP(.1, -.13, .31, -.04, 0xff7f7a, { rough: .8 }), SP(.09, 0, .45, 0, 0xffb0a0, { rough: .8 }),
-    SP(.06, .2, .42, .05, 0xff7f7a, DC), SP(.06, -.2, .4, -.05, 0xffb0a0, DC), SP(.05, .05, .54, .02, 0xff7f7a, DC), SP(.06, .02, .3, .13, 0xffb0a0, DC)] },
+  coral: { name: '산호 장식', art: 'coral', mass: 12, value: 420000, str: 80, parts: coralParts() },
   // ---- building site
   // dense, and the paper starts to tear once another sack lies on top
   cement: { name: '시멘트 포대', art: 'cement-bag', mass: 40, value: 30000, str: 620, rest: 0, parts: [B(.42, .14, .62, 0, .07, 0, 0xffffff, { tex: 'cement', rough: 1 })] },

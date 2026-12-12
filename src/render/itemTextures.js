@@ -126,4 +126,20 @@ registerTex({
     g.fillStyle = '#f5f2ea'; g.fillRect(0, 0, w, h); g.fillStyle = '#17508f'; g.fillRect(0, 0, w, 18); g.fillRect(0, h - 18, w, 18);
     g.textAlign = 'center'; g.font = '900 84px sans-serif'; g.fillText('활어 운반', w / 2, 108); g.fillStyle = '#d7261e'; g.font = 'bold 34px sans-serif'; g.fillText('산소 공급 중 · 급정거 금지', w / 2, 156);
   }),
+  /** Reef rock: grey-brown with holes and patches of pink and green crust. */
+  reefRock: () => canvasTex(256, 128, (g, w, h) => {
+    g.fillStyle = '#8d8475'; g.fillRect(0, 0, w, h);
+    const dots = (n, cols, r0, r1) => { for (let i = 0; i < n; i++) { g.fillStyle = cols[i % cols.length]; g.beginPath(); g.arc(Math.random() * w, Math.random() * h, r0 + Math.random() * (r1 - r0), 0, 7); g.fill(); } };
+    dots(60, ['#a89f8d', '#776e60', '#b5687f', '#9a5a78', '#6f7f58'], 4, 13); dots(260, ['#c4bba8', '#5c5448', '#a39a88'], 1, 3.5); dots(90, ['#3a342c'], 1, 2.6);
+  }),
+  /** Brain coral: winding ridges and grooves. */
+  brainCoral: () => canvasTex(256, 128, (g, w, h) => {
+    const im = g.createImageData(w, h), T = Math.PI * 2 / w;
+    for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) {      // x wraps round, so there is no seam
+      const u = Math.sin(x * T * 5 + Math.sin(y * .11) * 2) * 1.5 + Math.sin(y * .13 + Math.cos(x * T * 4) * 2.2) * 1.5 + Math.cos(x * T * 9 - y * .07) * .8;
+      const v = .5 + .5 * Math.sin(u * 5.5), k = (y * w + x) * 4;
+      im.data[k] = 128 + v * 72; im.data[k + 1] = 138 + v * 70; im.data[k + 2] = 62 + v * 46; im.data[k + 3] = 255;
+    }
+    g.putImageData(im, 0, 0);
+  }),
 });
