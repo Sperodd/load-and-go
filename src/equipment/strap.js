@@ -110,6 +110,19 @@ export default {
         inst.tension = peak; inst.maxTension = Math.max(inst.maxTension || 0, peak);
         if (peak > BREAK_N) inst.broken = true;
       },
+      /** Downward pull on the item right after a world step (N): presses it onto its support, so it must not count as crushing. */
+      down() {
+        const t = world(), lv = body.linvel(), av = body.angvel(); let sum = 0;
+        halves.forEach((h, i) => {
+          if (!h.joint) return;
+          const p = wp[i], d = new V3().subVectors(h.a, p), len = d.length(); if (len < 1e-4) return;
+          d.multiplyScalar(1 / len);
+          const rx = p.x - t.x, ry = p.y - t.y, rz = p.z - t.z;
+          const vx = lv.x + av.y * rz - av.z * ry, vy = lv.y + av.z * rx - av.x * rz, vz = lv.z + av.x * ry - av.y * rx;
+          sum += Math.max(0, k * (len - h.rest) - c * (vx * d.x + vy * d.y + vz * d.z)) * Math.max(0, -d.y);
+        });
+        return sum;
+      },
       sync() {
         if (!it.body) return; world();
         layout(g, halves[0].a, wp[0], wp[1], halves[1].a, plan.rot);

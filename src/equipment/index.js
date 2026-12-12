@@ -25,6 +25,7 @@
 //   box      occupied space (other cargo and equipment may not overlap it)
 //   column   footprint nothing may be stacked above (pallet)
 //   step     per physics step, before the world steps (forces); set `broken` to remove it
+//   down     optional: force (N) with which it pulls its item down (not counted as crushing the item)
 //   sync     per frame visual update
 import * as THREE from 'three';
 import RAPIER from '../physics/rapier.js';
@@ -158,6 +159,12 @@ export function equipStep(dt, driving) {
     e.step?.(dt, driving, api());
     if (e.broken) { emit('equip:broken', { inst: e, tool: EQUIP_BY_ID[e.id] }); destroy(e); }
   }
+}
+/** Downward pull (N) of the equipment on an item, after the world step. */
+export function equipDown(it) {
+  let f = 0;
+  for (const e of ctx.equip) if (e.item === it && e.down) f += e.down();
+  return f;
 }
 /** Per frame visual update. */
 export function syncEquip() { for (const e of ctx.equip) e.sync?.(); }
