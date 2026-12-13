@@ -549,6 +549,83 @@ export const CARGO = {
     <path d="M4.7 15.8 18.2 29.3M4.7 20.2 18.2 6.7M7.9 9.9 24.1 26.1M7.9 26.1 24.1 9.9M13.8 6.7 27.3 20.2M13.8 29.3 27.3 15.8" stroke="#2f62a8" stroke-width="1.1" stroke-linecap="butt"/>
     <circle cx="16" cy="18" r="11.5"/>
     <rect x="11.6" y="5.7" width="8.8" height="2.8" rx="1.4" fill="${P.white}" stroke-width="1.3"/>`,
+
+  // ---- everyday cargo added in 2.23 (sources in tools/items/)
+  dresser: `
+    <path d="M8 27v2.5M24 27v2.5" stroke-width="2.2"/>
+    <rect x="5" y="6" width="22" height="21.5" rx="1.5" fill="${P.wood}"/>
+    <rect x="4" y="3.5" width="24" height="3" rx="1" fill="${P.woodDark}"/>
+    <rect x="7.5" y="8.5" width="17" height="5" rx=".8" fill="${P.woodLight}" stroke-width="1.2"/>
+    <rect x="7.5" y="14.8" width="17" height="5" rx=".8" fill="${P.woodLight}" stroke-width="1.2"/>
+    <rect x="7.5" y="21.1" width="17" height="5" rx=".8" fill="${P.woodLight}" stroke-width="1.2"/>
+    <g fill="${P.woodDeep}" stroke-width="1"><circle cx="16" cy="11" r="1"/><circle cx="16" cy="17.3" r="1"/><circle cx="16" cy="23.6" r="1"/></g>`,
+
+  nightstand: `
+    <path d="M10 27v2.5M22 27v2.5" stroke-width="2.2"/>
+    <rect x="7.5" y="10" width="17" height="17.5" rx="1.5" fill="${P.wood}"/>
+    <rect x="6.5" y="7.5" width="19" height="3" rx="1" fill="${P.woodDark}"/>
+    <rect x="10" y="13" width="12" height="5" rx=".8" fill="${P.woodLight}" stroke-width="1.2"/>
+    <circle cx="16" cy="15.5" r="1" fill="${P.woodDeep}" stroke-width="1"/>
+    <rect x="10" y="20" width="12" height="5" rx=".8" fill="${P.woodDeep}" stroke-width="1.2"/>`,
+
+  armchair: `
+    <path d="M9 24v3.5M23 24v3.5" stroke-width="2.2"/>
+    <rect x="8" y="5" width="16" height="13" rx="3" fill="#5f8fc9"/>
+    <rect x="7" y="15.5" width="18" height="7.5" rx="2" fill="#79a6dc"/>
+    <rect x="3.5" y="11" width="6" height="13.5" rx="3" fill="#4f7cb5"/>
+    <rect x="22.5" y="11" width="6" height="13.5" rx="3" fill="#4f7cb5"/>`,
+
+  'kimchi-fridge': `
+    <rect x="3" y="11" width="26" height="17.5" rx="2" fill="#eef3f8"/>
+    <rect x="3" y="7" width="12.5" height="4.5" rx="1.2" fill="#dfe6ee"/>
+    <rect x="16.5" y="7" width="12.5" height="4.5" rx="1.2" fill="#dfe6ee"/>
+    <path d="M6.5 14.5h6M19.5 14.5h6" stroke-width="2"/>
+    <rect x="11" y="19.5" width="10" height="3.5" rx=".7" fill="#5c6b7a" stroke-width="1"/>
+    <circle cx="18.6" cy="21.25" r=".9" fill="${P.led}" stroke="none"/>`,
+
+  'pc-tower': `
+    <rect x="9" y="3" width="14" height="26" rx="2" fill="#3d4452"/>
+    <rect x="11.5" y="6" width="9" height="2.2" rx=".5" fill="#6b7482" stroke-width="1"/>
+    <rect x="11.5" y="10" width="9" height="2.2" rx=".5" fill="#6b7482" stroke-width="1"/>
+    <path d="M12 16h8M12 18.5h8" stroke="#8d99a6" stroke-width="1"/>
+    <circle cx="16" cy="24" r="2" fill="${P.led}" stroke-width="1.2"/>`,
+
+  fan: `
+    <path d="M16 18v9" stroke-width="2.2"/>
+    <ellipse cx="16" cy="28" rx="6.5" ry="1.8" fill="#dfe6ee"/>
+    <circle cx="16" cy="11" r="9" fill="#e8f4fd"/>
+    <path d="M16 11c-1.5-3.5-.5-6.5 2.5-7 1.8 3 .3 6-2.5 7zM16 11c3.7-.6 6.5.8 6.6 3.8-3.3 1.2-6-.6-6.6-3.8zM16 11c-2.3 3-5.3 4-7.8 2.2.6-3.4 4-4.2 7.8-2.2z" fill="${P.blue}" stroke-width="1.1"/>
+    <circle cx="16" cy="11" r="9"/>
+    <circle cx="16" cy="11" r="1.6" fill="#fff" stroke-width="1"/>`,
+
+  ladder: `
+    <path d="M11.4 8h9.2M10.8 13h10.4M10.3 18h11.4M9.7 23h12.6" stroke-width="2"/>
+    <path d="M9 3h3L9 29H6z" fill="${P.metalLight}"/>
+    <path d="M20 3h3l3 26h-3z" fill="${P.metalLight}"/>`,
+
+  'book-box': `
+    <rect x="7" y="6" width="4.5" height="9" rx=".6" fill="${P.red}"/>
+    <rect x="12" y="4" width="4.5" height="11" rx=".6" fill="${P.blue}"/>
+    <rect x="17" y="7" width="4.5" height="8" rx=".6" fill="${P.green}"/>
+    <rect x="22" y="5.5" width="3.5" height="9.5" rx=".6" fill="${P.yellow}"/>
+    <path d="M4 13 2 9.5h7.5L11 13M28 13l2-3.5h-7.5L21 13" fill="${P.cardSide}"/>
+    <path d="M4 13h24v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z" fill="${P.card}"/>
+    <rect x="13.2" y="13.8" width="5.6" height="14.4" fill="${P.tape}" stroke="none"/>
+    <path d="M4 13h24v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/>`,
+
+  bedding: `
+    <path d="M4 14c0-4 5-6 12-6s12 2 12 6v9c0 3-5 5-12 5S4 26 4 23z" fill="#9fc5e8"/>
+    <g fill="#fff" stroke="none"><circle cx="9" cy="18" r="1.2"/><circle cx="23" cy="17.5" r="1.2"/><circle cx="11" cy="24.5" r="1"/><circle cx="21" cy="24.5" r="1"/></g>
+    <path d="M16 8v20" stroke="#5a7fb0" stroke-width="3"/>
+    <path d="M13.5 8.5c-3-4-7-3-6.2.2 1 2 4 1.8 6.2-.2zM18.5 8.5c3-4 7-3 6.2.2-1 2-4 1.8-6.2-.2z" fill="#5a7fb0"/>
+    <circle cx="16" cy="8.5" r="2.3" fill="#5a7fb0"/>`,
+
+  'clothes-rack': `
+    <path d="M8.5 6.5 10 5h3l1.5 1.5L15 18H8z" fill="${P.red}"/>
+    <path d="M14 6.5 15.5 5h3L20 6.5 21 20h-8z" fill="${P.blue}"/>
+    <path d="M19.5 6.5 21 5h2.5L24 6.5 24.5 17H19z" fill="${P.yellow}"/>
+    <path d="M5 4h22M6 4v23M26 4v23" stroke-width="2"/>
+    <path d="M3 27h6M23 27h6" stroke-width="2.4"/>`,
 };
 
 // ---------------------------------------------------------- loading equipment

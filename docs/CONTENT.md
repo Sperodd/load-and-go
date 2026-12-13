@@ -5,7 +5,7 @@ JSON은 사람, Claude, 그리고 나중에 만들 편집 프로그램이 모두
 
 | 종류 | 폴더 | 현재 상태 |
 |---|---|---|
-| 짐 | [`content/items/`](../content/items/) | 62개 전부 JSON |
+| 짐 | [`content/items/`](../content/items/) | 72개 전부 JSON. 일부는 [`tools/items/`](../tools/items/)의 생성 스크립트로 만들어요([2절](#생성-스크립트로-만들기-부품이-많은-짐)) |
 | 맵 (계약) | [`content/maps/`](../content/maps/) | 15개 전부 JSON |
 | 테마 | [`content/themes/`](../content/themes/) | 15개 전부 JSON |
 | 세트 | [`content/sets/`](../content/sets/) | `kiosk`만 JSON. 나머지는 `src/world/sets.js` 코드 |
@@ -49,6 +49,51 @@ JSON은 사람, Claude, 그리고 나중에 만들 편집 프로그램이 모두
 
 - **파일 이름 = 짐 key**예요. 계약의 `items`에서 `["fridge", 1, 1]`처럼 부르는 이름이에요.
 - 새 짐을 게임에 내보내려면 맵 JSON의 `items`에도 넣어야 합니다([5절](#5-맵-계약--contentmapsidjson)).
+
+### 생성 스크립트로 만들기 (부품이 많은 짐)
+JSON에는 반복문이 없어서, 다리 4개나 서랍 3칸처럼 같은 부품이 되풀이되면 파일이 길어져요.
+이럴 때는 짧은 **소스 파일**(`tools/items/<짐 key>.mjs`)을 쓰고 스크립트로 JSON을 만들어요.
+
+```js
+// tools/items/dresser.mjs
+import { B, BALL, deco, rep, both, SOUND } from '../itemKit.mjs';
+export default {
+  name: '서랍장', art: 'dresser', mass: 40, value: 260000, str: 1000, sound: SOUND.wood,
+  parts: [
+    B(.8, .9, .45, 0, .45, 0, 0xa86f43),                          // 충돌체: 몸통 하나
+    ...deco([                                                     // 아래는 모두 장식(d: 1)
+      B(.84, .03, .48, 0, .915, 0, 0x8a5733),
+      ...rep(3, i => [B(.72, .24, .02, 0, .16 + i * .28, .232, 0xbd8253),
+                      ...both(s => BALL(.025, .025, .02, s * .18, .16 + i * .28, .25, 0x5a3a22))]),
+    ]),
+  ],
+};
+```
+
+```powershell
+node tools/make-item.mjs tools/items/dresser.mjs
+```
+
+- 소스 하나만 주면 그 짐만, 아무것도 안 주면 `tools/items/`의 소스를 모두 만들어요.
+- 스크립트는 값을 검사하고(필수 값, 충돌체가 있는지, 그림 이름이 `art.js`에 있는지, 장식에 `d: 1`이 있는지), `content/items/<key>.json`을 쓰고, 새 짐이면 `content/index.json`에 이름을 넣어요. 끝나면 크기, 부품 수, 파일 크기를 한 줄로 보여 줘요.
+- 색은 `0xrrggbb` 숫자로 써도 `"#rrggbb"`로 바뀌어 저장돼요. 회전 `rot`은 JSON과 같이 도 단위예요.
+- **소스가 있는 짐은 소스를 고치고 다시 만드세요.** JSON을 직접 고친 뒤 스크립트를 다시 돌리면 손으로 고친 내용이 사라져요. 소스가 없는 짐은 지금처럼 JSON을 고치면 돼요.
+- 도우미 함수는 [`tools/itemKit.mjs`](../tools/itemKit.mjs)에 있어요.
+
+| 함수 | 만드는 것 |
+|---|---|
+| `B(w, h, d, x, y, z, 색, 옵션)` | `box` 충돌체 |
+| `CY(r, h, x, y, z, 색, 옵션)` | `cyl` 충돌체 (옵션 `axis`, `rt`, `rb`) |
+| `SP(r, x, y, z, 색, 옵션)` | `sph` 충돌체 |
+| `hit(부품)` | 보이지 않는 충돌체(`inv: 1`). 장식으로 그린 묶음을 감쌀 때 |
+| `deco(부품 목록)` | 목록의 부품을 모두 장식(`d: 1`)으로 |
+| `BAR(a, b, r, 색)` | 점 a에서 점 b까지 막대 |
+| `TUBE(점 목록, r, 색)`, `RING(r, tr, x, y, z, 색)`, `RBOX(w, h, d, r, x, y, z, 색)`, `BALL(sx, sy, sz, x, y, z, 색)`, `LATHE(윤곽, 색)` | 장식 부품 (`tube`, `ring`, `rbox`, `ball`, `lathe`) |
+| `rep(n, i => …)` | n번 되풀이 |
+| `both(s => …)` | s = -1, 1 두 번 (좌우 대칭) |
+| `around(n, r, (x, z, 각도, i) => …)` | 반지름 r인 원 위에 n개 |
+| `shift(부품, dx, dy, dz)` | 부품을 옮김 |
+| `SOUND.wood`, `SOUND.metal` 등 | 자주 쓰는 소리 조합 (`box`, `boxHeavy`, `soft`, `woodLight`, `wood`, `woodHeavy`, `metal`, `metalHeavy`, `appliance`, `screen`, `glass`) |
 
 ### 짐 전체 값
 | 키 | 뜻 |
@@ -249,5 +294,6 @@ JSON은 사람, Claude, 그리고 나중에 만들 편집 프로그램이 모두
 | `src/themes/index.js` | 테마 JSON 목록과 모든 테마 항목 설명 |
 | `src/render/itemShapes.js` | 짐의 장식 부품(`lathe`, `pillow`, `lump` 등)을 모양으로 만들어요 |
 | `src/world/kitModel.js` | 세트와 랜드마크 JSON의 부품 목록을 모양으로 만들어요 |
+| `tools/make-item.mjs`, `tools/itemKit.mjs` | `tools/items/`의 짐 소스로 짐 JSON을 만들어요 (게임은 읽지 않아요) |
 
 JSON에 새 필드를 만들면 위 파일이나 그 값을 쓰는 코드도 함께 고쳐야 해요.

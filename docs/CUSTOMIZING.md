@@ -86,6 +86,8 @@
   - 이 값들로 적재 화면 목록의 특성 아이콘이 자동으로 붙습니다.
 - 자전거, 그릴, 커피 머신처럼 부품이 많은 짐은 `bar`(막대), `tube`(휜 관), `ring`(고리), `rbox`(둥근 상자), `ball`(타원 구), `lathe`(돌려 깎은 모양) 같은 **장식 부품**을 씁니다. 보이기만 해서 색과 모양을 마음껏 바꿔도 물리는 그대로입니다. 종류와 값은 [CONTENT.md](CONTENT.md) 2절에 있어요.
 - 새 짐을 게임에 등장시키려면 맵 JSON의 `items` 목록에도 추가해야 합니다(3장 참고).
+- 서랍, 다리, 손잡이처럼 같은 부품이 되풀이되는 짐은 `tools/items/<짐>.mjs`에 짧게 쓰고 `node tools/make-item.mjs tools/items/<짐>.mjs`로 JSON을 만들 수 있습니다. 소스가 있는 짐은 소스를 고쳐야 합니다. 방법은 [CONTENT.md](CONTENT.md) 2장에 있습니다.
+- 새 짐의 목록 그림은 `src/ui/art.js`의 `CARGO`에 32×32 SVG로 넣습니다.
 - 적재함 너비보다 긴 짐은 집을 때 자동으로 90° 돌아갑니다. Q/E/R/F로도 돌릴 수 있습니다.
 
 ---
@@ -313,4 +315,6 @@ src/
   game/      ← 적재·주행·카메라·정산 등 게임 흐름
   ui/        ← 메뉴, HUD, 결과 화면
   main.js    ← 시작점, 메인 루프
+tools/
+  items/     ← 짐 JSON을 만드는 짧은 소스 (make-item.mjs가 content/items/로 씀)
 ```
