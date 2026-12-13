@@ -6,7 +6,7 @@ export default {
   parts: [
     B(.85, .42, .8, 0, .21, 0, FAB),
     B(.85, .45, .2, 0, .645, -.3, FAB),
-    ...both(s => B(.15, .22, .8, s * .35, .53, 0, ARM)),
+    ...both(s => B(.15, .22, .6, s * .35, .53, .1, ARM)),   // arms start at the backrest, so their faces do not overlap it
     ...deco([RBOX(.53, .1, .56, .04, 0, .47, .08, CUSHION), RBOX(.53, .32, .1, .04, 0, .65, -.17, CUSHION)]),
   ],
 };
