@@ -1,0 +1,15 @@
+{
+  "name": "큰 박스",
+  "art": "box-large",
+  "mass": 18,
+  "value": 80000,
+  "str": 700,
+  "sound": {
+    "place": "impactSoft_heavy",
+    "hit": "impactSoft_heavy",
+    "brk": "impactSoft_heavy"
+  },
+  "parts": [
+    { "t": "box", "s": [0.7, 0.6, 0.6], "p": [0, 0.3, 0], "c": "#ffffff", "tex": "card" }
+  ]
+}

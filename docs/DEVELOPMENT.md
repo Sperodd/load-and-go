@@ -184,7 +184,7 @@ src/themes/
   hill.js    ⛰ 언덕길
   coast.js   🌊 해안도로
   snow.js    ❄ 설산 (눈 내림 화면만. 미끄러운 바닥은 snow 기믹)
-  downtown.js 🌇 노을 카페거리 (5번 맵 전용: 상가, 대관람차, 시계탑, 카페)
+  (downtown) 🌇 노을 카페거리, content/themes/downtown.json으로 옮김 (docs/CONTENT.md) (5번 맵 전용: 상가, 대관람차, 시계탑, 카페)
 ```
 
 | 항목 | 정하는 것 | 읽는 곳 |

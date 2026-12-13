@@ -1,0 +1,17 @@
+{
+  "name": "서버 랙",
+  "art": "server-rack",
+  "mass": 140,
+  "value": 3500000,
+  "str": 1000,
+  "sound": {
+    "place": "impactMetal_heavy",
+    "hit": "impactMetal_medium",
+    "brk": "impactGlass_medium"
+  },
+  "parts": [
+    { "t": "box", "s": [0.6, 0.5, 1], "p": [0, 0.25, 0], "c": "#2b2f36", "w": 2.6, "rough": 0.4, "metal": 0.3 },
+    { "t": "box", "s": [0.6, 1.5, 1], "p": [0, 1.25, 0], "c": "#2b2f36", "w": 0.7, "rough": 0.4, "metal": 0.3 },
+    { "t": "box", "s": [0.52, 1.85, 0.012], "p": [0, 1, 0.505], "c": "#ffffff", "d": 1, "tex": "rackFront", "rough": 0.3 }
+  ]
+}

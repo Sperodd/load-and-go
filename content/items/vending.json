@@ -1,0 +1,17 @@
+{
+  "name": "자판기",
+  "art": "vending-machine",
+  "mass": 270,
+  "value": 2400000,
+  "str": 900,
+  "sound": {
+    "place": "impactMetal_heavy",
+    "hit": "impactMetal_medium",
+    "brk": "impactGlass_medium"
+  },
+  "parts": [
+    { "t": "box", "s": [0.95, 0.6, 0.75], "p": [0, 0.3, 0], "c": "#d8262e", "w": 2, "rough": 0.4 },
+    { "t": "box", "s": [0.95, 1.25, 0.75], "p": [0, 1.225, 0], "c": "#d8262e", "rough": 0.4 },
+    { "t": "box", "s": [0.8, 1.3, 0.012], "p": [0, 1.1, 0.376], "c": "#ffffff", "d": 1, "tex": "vending", "em": "#333333" }
+  ]
+}

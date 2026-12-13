@@ -1,0 +1,121 @@
+{
+  "id": "snow",
+  "icon": "snowflake",
+  "tag": "눈길",
+  "top": "#8fa9c2",
+  "bot": "#e6ecf2",
+  "fog": [40, 300],
+  "sun": 1.7,
+  "hemi": ["#e8f0ff", "#b9c4d2", 1.25],
+  "snow": true,
+  "terrain": {
+    "amp": 9,
+    "freq": 0.02,
+    "slopeW": 12,
+    "follow": true,
+    "base": null,
+    "cols": {
+      "a": "#f1f4f9",
+      "b": "#e3e9f1",
+      "dirt": "#d6dbe2",
+      "rock": "#7d828a"
+    }
+  },
+  "road": {
+    "tex": "asphaltSnow",
+    "tint": "#f2f4f8",
+    "shoulder": {
+      "kind": "snowbank"
+    },
+    "roughTex": "snowRough"
+  },
+  "roadside": {
+    "guardrail": {
+      "postColor": 7041144
+    },
+    "delineators": true
+  },
+  "scenery": {
+    "rocks": {
+      "chance": 0.07,
+      "color": "#7f858e"
+    },
+    "trees": {
+      "broadleaf": ["#2d5a3e", "#274f37", "#335f45"],
+      "conifer": ["#2d5a3e", "#274f37", "#335f45"],
+      "coniferAbove": -1,
+      "snowCaps": true
+    },
+    "landmarks": [
+      {
+        "kind": "chapel",
+        "snow": true,
+        "at": 0.36,
+        "side": 1,
+        "dist": 20,
+        "size": [10, 17, -0.5]
+      },
+      {
+        "kind": "villa",
+        "at": "finish",
+        "dist": 12,
+        "size": [17, 16, 1]
+      }
+    ],
+    "sets": [
+      {
+        "kind": "logCabin",
+        "every": 34,
+        "near": 5,
+        "far": 26
+      },
+      {
+        "kind": "icePond",
+        "every": 95,
+        "near": 4,
+        "far": 20
+      },
+      {
+        "kind": "snowman",
+        "every": 46,
+        "near": 2.4,
+        "far": 7
+      },
+      {
+        "kind": "logPile",
+        "every": 44,
+        "near": 2.6,
+        "far": 10,
+        "face": "along"
+      },
+      {
+        "kind": "deer",
+        "every": 52,
+        "near": 6,
+        "far": 22,
+        "face": "any"
+      },
+      {
+        "kind": "sled",
+        "every": 70,
+        "near": 2.4,
+        "far": 8
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#9aa7b4",
+        "rock": "#7e8794",
+        "snow": "#f6f9fc"
+      },
+      "far": {
+        "height": 210,
+        "snowLine": 0.3
+      },
+      "near": {
+        "height": 110,
+        "snowLine": 0.25
+      }
+    }
+  }
+}

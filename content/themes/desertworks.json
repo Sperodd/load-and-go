@@ -1,0 +1,231 @@
+{
+  "id": "desertworks",
+  "icon": "cylinder",
+  "tag": "사막 플랜트",
+  "top": "#5a9ad8",
+  "bot": "#f0d2a0",
+  "fog": [90, 520],
+  "sun": 3.1,
+  "sunColor": "#fff0d0",
+  "hemi": ["#ffe8c8", "#c89a60", 1.1],
+  "terrain": {
+    "amp": 4,
+    "freq": 0.022222,
+    "slopeW": 10,
+    "follow": false,
+    "base": 0,
+    "cols": {
+      "a": "#e6c487",
+      "b": "#d9b170",
+      "dirt": "#d8b47a",
+      "rock": "#b07a50"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#f2e2c8",
+    "shoulder": {
+      "kind": "flat",
+      "tex": "gravel",
+      "tint": "#f0d8a8"
+    }
+  },
+  "roadside": {
+    "delineators": true
+  },
+  "scenery": {
+    "rocks": {
+      "chance": 0.1,
+      "color": "#b8784a"
+    },
+    "props": [
+      {
+        "kind": "pipes",
+        "chance": 0.05,
+        "far": 10
+      },
+      {
+        "kind": "cone",
+        "chance": 0.05,
+        "near": 14
+      },
+      {
+        "kind": "cactus",
+        "chance": 0.06
+      },
+      {
+        "kind": "spire",
+        "chance": 0.03,
+        "far": 30
+      }
+    ],
+    "trees": {
+      "palm": true,
+      "greens": ["#5f9a3a", "#6aa040", "#4f8a34"],
+      "clump": 0.5,
+      "chance": 0.04
+    },
+    "shrubs": {
+      "kind": "bush",
+      "greens": ["#9a9a5a", "#a8a060"],
+      "density": 0.2,
+      "atTrees": 0.3,
+      "grass": 13152368
+    },
+    "spireColor": 12087882,
+    "landmarks": [
+      {
+        "kind": "refinery",
+        "at": 0.16,
+        "side": 1,
+        "dist": 24,
+        "size": [38, 20, -1]
+      },
+      {
+        "kind": "pumpjack",
+        "at": 0.4,
+        "side": 1,
+        "dist": 16,
+        "size": [11, 6]
+      },
+      {
+        "kind": "pumpjack",
+        "at": 0.44,
+        "side": 1,
+        "dist": 26,
+        "size": [11, 6],
+        "phase": 2
+      },
+      {
+        "kind": "pumpjack",
+        "at": 0.64,
+        "side": 1,
+        "dist": 17,
+        "size": [11, 6],
+        "phase": 4
+      },
+      {
+        "kind": "tanks",
+        "at": 0.3,
+        "side": 1,
+        "dist": 30,
+        "clear": 28
+      },
+      {
+        "kind": "crane",
+        "at": 0.5,
+        "side": -1,
+        "dist": 26,
+        "clear": 12,
+        "h": 40,
+        "phase": 1
+      },
+      {
+        "kind": "tanks",
+        "at": 0.75,
+        "side": -1,
+        "dist": 36,
+        "clear": 28
+      },
+      {
+        "kind": "crane",
+        "at": 0.85,
+        "side": 1,
+        "dist": 24,
+        "clear": 12,
+        "h": 46,
+        "phase": 3
+      },
+      {
+        "kind": "siteFrame",
+        "at": "finish",
+        "dist": 16,
+        "clear": 16,
+        "floors": 4
+      }
+    ],
+    "sets": [
+      {
+        "kind": "pipeline",
+        "run": true,
+        "step": 6,
+        "side": -1,
+        "dist": 5,
+        "at": [0.02, 0.44]
+      },
+      {
+        "kind": "pipeline",
+        "run": true,
+        "step": 6,
+        "side": 1,
+        "dist": 5,
+        "at": [0.68, 0.95]
+      },
+      {
+        "kind": "bullets",
+        "every": 130,
+        "near": 5,
+        "far": 16
+      },
+      {
+        "kind": "valves",
+        "every": 75,
+        "near": 3,
+        "far": 9
+      },
+      {
+        "kind": "containers",
+        "every": 70,
+        "near": 4,
+        "far": 16
+      },
+      {
+        "kind": "siteOffice",
+        "every": 170,
+        "near": 4,
+        "far": 12
+      },
+      {
+        "kind": "dumper",
+        "every": 100,
+        "near": 3.5,
+        "far": 10,
+        "face": "along"
+      },
+      {
+        "kind": "excavator",
+        "every": 125,
+        "near": 4,
+        "far": 14,
+        "face": "any"
+      },
+      {
+        "kind": "materials",
+        "every": 90,
+        "near": 3,
+        "far": 12
+      },
+      {
+        "kind": "lightMast",
+        "every": 85,
+        "near": 2.6,
+        "far": 6
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#d09a62",
+        "rock": "#b06a40",
+        "snow": "#f2d8b0"
+      },
+      "far": {
+        "height": 140,
+        "snowLine": 2
+      },
+      "near": {
+        "height": 55,
+        "snowLine": 2
+      }
+    }
+  }
+}

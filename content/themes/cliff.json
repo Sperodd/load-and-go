@@ -1,0 +1,92 @@
+{
+  "id": "cliff",
+  "icon": "waves",
+  "tag": "해안 절벽길",
+  "top": "#3a8ee6",
+  "bot": "#d8eefc",
+  "fog": [110, 600],
+  "sun": 2.8,
+  "hemi": ["#d6f0ff", "#7a8a62", 1],
+  "sea": true,
+  "terrain": {
+    "amp": 10,
+    "freq": 0.018182,
+    "slopeW": 10,
+    "follow": true,
+    "base": -8,
+    "drop": {
+      "side": 1,
+      "to": -8,
+      "w": 9
+    },
+    "cols": {
+      "a": "#6f9a4a",
+      "b": "#88a85a",
+      "dirt": "#8a7a60",
+      "rock": "#857c70",
+      "wet": "#b39f72",
+      "under": "#6f8f7c"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#fff1e0",
+    "shoulder": {
+      "kind": "flat",
+      "tex": "concrete",
+      "tint": "#efe6cf"
+    }
+  },
+  "roadside": {
+    "guardrail": {
+      "postColor": 9278619
+    }
+  },
+  "scenery": {
+    "rocks": {
+      "chance": 0.2,
+      "color": "#857c70"
+    },
+    "trees": {
+      "broadleaf": ["#3f7a3a"],
+      "conifer": ["#2a5a3a", "#325f3e", "#264f34"],
+      "coniferAbove": -1,
+      "chance": 0.7
+    },
+    "shrubs": {
+      "kind": "fern",
+      "greens": ["#3f8f3a", "#55a043"],
+      "density": 0.5,
+      "atTrees": 0.4,
+      "grass": 9083474
+    },
+    "landmarks": [
+      {
+        "kind": "lighthouse",
+        "at": 0.58,
+        "side": -1,
+        "dist": 26,
+        "clear": 12
+      },
+      {
+        "kind": "resort",
+        "at": "finish",
+        "dist": 14,
+        "clear": 20,
+        "name": "절벽 카약 클럽"
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#4f7a4a",
+        "rock": "#7a7a72",
+        "snow": "#e8eef2"
+      },
+      "far": {
+        "height": 120,
+        "snowLine": 2
+      },
+      "near": null
+    }
+  }
+}

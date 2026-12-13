@@ -5,7 +5,10 @@
 //   variants  how many variants there are (default 1); one draw call each
 //   slope     largest height difference (m) allowed under its footprint (default .8)
 // Keep one piece under about 1000 triangles: a map shows dozens of them.
+// Set pieces can also be JSON part lists: content/sets/<kind>.json (docs/CONTENT.md), added at the end of this file.
 import { bx, cy, cn, bl, dome, roof, rod, join, at, rep, car, bench, pane, beast } from './setKit.js';
+import { CONTENT } from '../data/content.js';
+import { jsonSet } from './kitModel.js';
 
 const PI = Math.PI, WHITE = 0xf7f7f2, WOOD = 0x8f6238, DARK = 0x33383f, STEEL = 0x9aa1a8, SNOW = 0xf8fbff, YELLOW = 0xf2b21c, GLASS = 0x7fa6bd, LIT = 0xffd98a;
 const fence = (c, len, n = 2) => [rep(Math.round(len / 1.6) + 1, i => bx(c, .1, 1.05, .1, -len / 2 + i * len / Math.round(len / 1.6), -.1, 0)), rep(n, k => bx(c, len, .1, .05, 0, .35 + k * .38, 0))];
@@ -25,7 +28,6 @@ export const SETS = {
   restArea: { slope: .5, geo: () => join(bx(0xcdbfa8, 6, .16, 2.6, 0, -.08, 0), bench(-1.6, -.3), bench(1, -.3), bx(0xb9bdc2, .8, .5, .8, -.3, 0, -.4), bl(0x5f9c45, .5, -.3, .8, -.4), cy(0x2f7a5a, .25, .22, .8, 2.5, .05, -.4, 8)) },
   court: { slope: .5, geo: () => join(bx(0x3f8a6a, 14, .16, 9, 0, -.08, 0), bx(0xc4603f, 13, .02, 8, 0, .07, 0), [[0, 0, .1, 8], [0, 4, 13, .1], [0, -4, 13, .1], [6.5, 0, .1, 8], [-6.5, 0, .1, 8]].map(([x, z, w, d]) => bx(WHITE, w, .02, d, x, .085, z)),
     [-1, 1].map(s => [cy(DARK, .09, .11, 3.3, s * 6.8, 0, 0, 6), bx(DARK, .9, .1, .1, s * 6.4, 3, 0), bx(WHITE, .07, 1.1, 1.8, s * 5.95, 2.7, 0), cy(0xe0503a, .26, .26, .05, s * 5.65, 2.95, 0, 8)]), rep(5, i => bx(STEEL, .08, 3, .08, -7 + i * 3.5, 0, -4.6)), [1.2, 2.9].map(y => bx(STEEL, 14, .06, .06, 0, y, -4.6))) },
-  kiosk: { slope: .5, variants: 2, geo: v => { const c = v ? 0x2f7a5a : 0xd9473f; return join(bx(0xb9bdc2, 5, .16, 4.2, 0, -.08, .4), bx(0xf4ead5, 3.6, 2.7, 2.6, 0, 0, -.2), bx(0x3d5566, 2.5, 1.2, .08, 0, 1.05, 1.1), bx(WOOD, 2.7, .1, .5, 0, .95, 1.3), rep(6, i => bx(i % 2 ? WHITE : c, .62, .06, 1.3, -1.55 + i * .62, 2.45, 1.6, [.3, 0, 0])), bx(c, 3.8, .5, .16, 0, 2.75, 1.1), bx(DARK, 3.8, .12, 2.8, 0, 2.7, -.2), bx(0x2d6fd1, .8, 1.8, .7, 2.3, 0, .4), bx(0xcfe6f2, .6, 1, .05, 2.3, .6, .76)); } },
   hedge: { slope: 2, geo: () => join(bx(0x4c8a3a, .8, 1, 3.6, 0, -.15, 0), bx(0x5f9c45, .7, .12, 3.5, 0, .85, 0)) },
 
   // ==== hill village (contracts 2 and 7) ==========================================
@@ -115,3 +117,5 @@ function hull(c, l, w, stripe) {
 }
 /** Two-sided sail through three points. */
 function tri(c, p) { const g = bx(c, 1, 1, 1), f = [...p, ...[...p].reverse().map(([x, y, z]) => [-x, y, z])].flat(), pos = g.attributes.position; for (let i = 0; i < pos.count; i++) { const k = Math.min(i, 5); pos.setXYZ(i, f[k * 3], f[k * 3 + 1], f[k * 3 + 2]); } g.computeVertexNormals(); return g; }
+
+for (const [k, d] of Object.entries(CONTENT.sets)) SETS[k] = jsonSet(d);

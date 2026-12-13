@@ -1,0 +1,18 @@
+{
+  "name": "수박",
+  "art": "watermelon",
+  "mass": 7,
+  "value": 25000,
+  "str": 250,
+  "fric": 0.6,
+  "rest": 0.3,
+  "sound": {
+    "place": "impactSoft_medium",
+    "hit": "impactSoft_medium",
+    "brk": "impactPunch_heavy"
+  },
+  "parts": [
+    { "t": "sph", "r": 0.17, "p": [0, 0.17, 0], "c": "#ffffff", "tex": "melon", "rough": 0.45 },
+    { "t": "cyl", "r": 0.012, "h": 0.05, "p": [0, 0.35, 0], "c": "#5a7a2a", "d": 1 }
+  ]
+}

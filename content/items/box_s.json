@@ -1,0 +1,15 @@
+{
+  "name": "작은 박스",
+  "art": "box-small",
+  "mass": 6,
+  "value": 40000,
+  "str": 500,
+  "sound": {
+    "place": "impactSoft_medium",
+    "hit": "impactSoft_medium",
+    "brk": "impactSoft_heavy"
+  },
+  "parts": [
+    { "t": "box", "s": [0.4, 0.35, 0.4], "p": [0, 0.175, 0], "c": "#ffffff", "tex": "card" }
+  ]
+}

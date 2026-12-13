@@ -1,0 +1,15 @@
+{
+  "name": "계란 상자",
+  "art": "egg-carton",
+  "mass": 9,
+  "value": 90000,
+  "str": 150,
+  "sound": {
+    "place": "impactSoft_medium",
+    "hit": "impactGlass_light",
+    "brk": "impactSoft_heavy"
+  },
+  "parts": [
+    { "t": "box", "s": [0.6, 0.32, 0.42], "p": [0, 0.16, 0], "c": "#ffffff", "tex": "eggs" }
+  ]
+}

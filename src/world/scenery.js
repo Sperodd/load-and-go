@@ -8,11 +8,14 @@ import { ROAD_R, ROAD_S, frameAt, placeOnRoad } from './roadFrame.js';
 import { LANDMARKS as TOWN, shopHouse } from './landmarks.js';
 import { MORE_LANDMARKS, glassTower, neonTower } from './landmarksMore.js';
 import { KIT_LANDMARKS } from './landmarksKit.js';
+import { CONTENT } from '../data/content.js';
+import { jsonLandmark } from './kitModel.js';
 import { SCATTER } from './sceneryProps.js';
 import { Occupancy, placeSets } from './placement.js';
 import { gfx, thin } from '../systems/graphics.js';
 
 const LANDMARKS = { ...TOWN, ...MORE_LANDMARKS, ...KIT_LANDMARKS };
+for (const [k, d] of Object.entries(CONTENT.landmarks)) LANDMARKS[k] = jsonLandmark(d);   // content/landmarks/<kind>.json
 import { broadleafGeo, broadleafTrunkGeo, coniferGeo, coniferSnowGeo, palmCrownGeo, palmTrunkGeo, PALM_H, PALM_BEND, bushGeo, fernGeo, grassTuftGeo, rockGeo, cloudGeo, mountainRing, fruitGeo } from './props.js';
 
 const RS = ROAD_R + ROAD_S;

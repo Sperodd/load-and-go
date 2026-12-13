@@ -1,0 +1,19 @@
+{
+  "name": "LPG 가스통",
+  "art": "gas-cylinder",
+  "mass": 48,
+  "value": 90000,
+  "str": 800,
+  "fric": 0.4,
+  "rest": 0.15,
+  "sound": {
+    "place": "impactMetal_medium",
+    "hit": "impactMetal_medium",
+    "brk": "impactMetal_heavy"
+  },
+  "parts": [
+    { "t": "cyl", "r": 0.18, "h": 1.05, "p": [0, 0.525, 0], "c": "#5b86c4", "rough": 0.45, "metal": 0.3 },
+    { "t": "cyl", "r": 0.12, "h": 0.14, "p": [0, 1.12, 0], "c": "#8d949c", "metal": 0.7, "rough": 0.35 },
+    { "t": "cyl", "r": 0.04, "h": 0.1, "p": [0, 1.24, 0], "c": "#c9a640", "d": 1, "metal": 0.8, "rough": 0.3 }
+  ]
+}

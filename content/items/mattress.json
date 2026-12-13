@@ -1,0 +1,15 @@
+{
+  "name": "매트리스",
+  "art": "mattress",
+  "mass": 25,
+  "value": 500000,
+  "str": 1200,
+  "sound": {
+    "place": "impactSoft_heavy",
+    "hit": "impactSoft_medium",
+    "brk": "impactSoft_heavy"
+  },
+  "parts": [
+    { "t": "box", "s": [1.4, 0.25, 1.9], "p": [0, 0.125, 0], "c": "#ffffff", "tex": "mattress" }
+  ]
+}

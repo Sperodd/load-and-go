@@ -1,0 +1,18 @@
+{
+  "name": "옷장",
+  "art": "wardrobe",
+  "mass": 70,
+  "value": 700000,
+  "str": 900,
+  "sound": {
+    "place": "impactWood_heavy",
+    "hit": "impactWood_medium",
+    "brk": "impactWood_heavy"
+  },
+  "parts": [
+    { "t": "box", "s": [1, 1.9, 0.55], "p": [0, 0.95, 0], "c": "#6b4423" },
+    { "t": "box", "s": [0.012, 1.8, 0.004], "p": [0, 0.95, 0.276], "c": "#3a2412", "d": 1 },
+    { "t": "sph", "r": 0.025, "p": [0.06, 1, 0.29], "c": "#a3abb5", "d": 1 },
+    { "t": "sph", "r": 0.025, "p": [-0.06, 1, 0.29], "c": "#a3abb5", "d": 1 }
+  ]
+}

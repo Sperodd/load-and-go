@@ -1,0 +1,40 @@
+{
+  "_note": "맵 5 노을 카페거리의 겉모습 (하늘, 빛, 땅, 길가, 경치). 각 항목 설명: src/themes/city.js 맨 위",
+  "id": "downtown",
+  "icon": "sunset",
+  "tag": "노을 카페거리",
+  "top": "#3b5cc4",
+  "bot": "#ffc48e",
+  "fog": [85, 440],
+  "sun": 2.4,
+  "sunColor": "#ffb877",
+  "hemi": ["#ffd3a8", "#8a6a52", 1],
+  "terrain": {
+    "amp": 0.2,
+    "freq": 0.03333333333333333,
+    "slopeW": 6,
+    "follow": false,
+    "base": 0,
+    "cols": {"a": "#86a052", "b": "#9cae5e", "dirt": "#9a7f62", "rock": "#8a8578"}
+  },
+  "road": {"tex": "asphalt", "tint": "#f6e4d4", "shoulder": {"kind": "sidewalk", "tint": "#f0b89a"}},
+  "roadside": {"lamps": {"style": "classic"}, "bunting": {"every": 34, "colors": ["#e85d5d", "#f2b33d", "#4fb3d9", "#7cc66b", "#fff3e0", "#b57ce0"]}},
+  "scenery": {
+    "blocks": {
+      "chance": 0.5,
+      "style": "shops",
+      "maxH": 13,
+      "colors": ["#b5654a", "#c9876a", "#e9d4b4", "#d8b48a", "#a45a48", "#f0e2c8"],
+      "awnings": ["#d9473f", "#2f7a5a", "#2c5d9e", "#e08a2e", "#7a3e8e"]
+    },
+    "rocks": {"chance": 0.03, "color": "#8a857a"},
+    "trees": {"broadleaf": ["#f7b6c8", "#f3a2bb", "#fbcadb", "#ee93ae", "#f9d6e2"], "conifer": ["#2f6b3c"], "coniferAbove": 1},
+    "shrubs": {"kind": "bush", "greens": ["#5f9c45", "#4f8f3a", "#e58fb0"], "density": 0.5, "atTrees": 0.6},
+    "landmarks": [
+      {"kind": "ferris", "at": 0.5, "side": 1, "dist": 95, "clear": 30},
+      {"kind": "clocktower", "at": 0.3, "side": -1, "dist": 40, "clear": 9},
+      {"kind": "cafe", "at": "finish", "dist": 14, "clear": 12}
+    ],
+    "mountains": {"cols": {"foot": "#6a6a7e", "rock": "#8a7f8f", "snow": "#f7e7e0"}, "far": {"height": 170, "snowLine": 2}, "near": null}
+  }
+}

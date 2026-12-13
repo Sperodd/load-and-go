@@ -1,0 +1,24 @@
+{
+  "name": "물탱크",
+  "art": "water-tank",
+  "mass": 230,
+  "value": 380000,
+  "str": 1000,
+  "fric": 0.5,
+  "slosh": {
+    "share": 0.92,
+    "freq": 0.75,
+    "damp": 0.06
+  },
+  "sound": {
+    "place": "impactSoft_heavy",
+    "hit": "impactSoft_heavy",
+    "brk": "impactSoft_heavy"
+  },
+  "parts": [
+    { "t": "cyl", "r": 0.48, "h": 1, "p": [0, 0.5, 0], "c": "#3f8fd8", "rough": 0.5 },
+    { "t": "cyl", "r": 0.16, "h": 0.08, "p": [0, 1.04, 0], "c": "#2d6fb0", "d": 1 },
+    { "t": "cyl", "r": 0.485, "h": 0.04, "p": [0, 0.25, 0], "c": "#3580c6", "d": 1 },
+    { "t": "cyl", "r": 0.485, "h": 0.04, "p": [0, 0.75, 0], "c": "#3580c6", "d": 1 }
+  ]
+}

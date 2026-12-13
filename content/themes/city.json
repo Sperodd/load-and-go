@@ -1,0 +1,145 @@
+{
+  "id": "city",
+  "icon": "building-2",
+  "tag": "시내",
+  "top": "#4f9cf0",
+  "bot": "#d5ebff",
+  "fog": [90, 480],
+  "sun": 2.6,
+  "hemi": ["#cfe6ff", "#6f8a52", 0.95],
+  "terrain": {
+    "amp": 0.25,
+    "freq": 0.033333,
+    "slopeW": 6,
+    "follow": false,
+    "base": 0,
+    "cols": {
+      "a": "#6f9e4f",
+      "b": "#8bb35e",
+      "dirt": "#8c7b5c",
+      "rock": "#8a8578"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#fff1e0",
+    "shoulder": {
+      "kind": "sidewalk"
+    }
+  },
+  "roadside": {
+    "lamps": true
+  },
+  "scenery": {
+    "blocks": {
+      "chance": 0.45,
+      "trim": true,
+      "colors": ["#e8d7c0", "#c9d6e3", "#f0c9a8", "#d9e4cf", "#bfc6d1", "#f3e1a6"]
+    },
+    "rocks": {
+      "chance": 0.07,
+      "color": "#8a857a"
+    },
+    "trees": {
+      "broadleaf": ["#4c9a3e", "#5fae48", "#3f8a33", "#77b84a", "#4b8f5a"],
+      "conifer": ["#2f6b3c", "#3a7a42", "#285e36"],
+      "coniferAbove": 1
+    },
+    "shrubs": {
+      "kind": "bush",
+      "greens": ["#4f8f3a", "#5f9c45", "#3f7d36"],
+      "density": 0.5,
+      "atTrees": 0.5
+    },
+    "landmarks": [
+      {
+        "kind": "school",
+        "at": 0.34,
+        "side": 1,
+        "dist": 13,
+        "size": [36, 19.5, -3.6]
+      },
+      {
+        "kind": "studioFlats",
+        "at": "finish",
+        "dist": 8,
+        "size": [14, 11.5]
+      }
+    ],
+    "sets": [
+      {
+        "kind": "busStop",
+        "every": 95,
+        "near": 2,
+        "far": 2.4
+      },
+      {
+        "kind": "court",
+        "every": 190,
+        "near": 4,
+        "far": 14,
+        "at": [0.1, 1]
+      },
+      {
+        "kind": "playground",
+        "every": 130,
+        "near": 3,
+        "far": 10
+      },
+      {
+        "kind": "parking",
+        "every": 62,
+        "near": 2.2,
+        "far": 6
+      },
+      {
+        "kind": "kiosk",
+        "every": 88,
+        "near": 2.2,
+        "far": 5
+      },
+      {
+        "kind": "restArea",
+        "every": 48,
+        "near": 2,
+        "far": 4
+      },
+      {
+        "kind": "hedge",
+        "run": true,
+        "side": -1,
+        "dist": 2.4,
+        "at": [0.16, 0.3]
+      },
+      {
+        "kind": "hedge",
+        "run": true,
+        "side": 1,
+        "dist": 2.4,
+        "at": [0.52, 0.64]
+      },
+      {
+        "kind": "hedge",
+        "run": true,
+        "side": -1,
+        "dist": 2.4,
+        "at": [0.74, 0.88]
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#3f7a4a",
+        "rock": "#6f7a7a",
+        "snow": "#f4f7fb"
+      },
+      "far": {
+        "height": 210,
+        "snowLine": 0.55
+      },
+      "near": {
+        "height": 70,
+        "snowLine": 2
+      }
+    }
+  }
+}

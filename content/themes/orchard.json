@@ -1,0 +1,107 @@
+{
+  "id": "orchard",
+  "icon": "apple",
+  "tag": "기찻길 과수원",
+  "top": "#4f9ce8",
+  "bot": "#f4ecd2",
+  "fog": [100, 520],
+  "sun": 2.8,
+  "sunColor": "#fff0d0",
+  "hemi": ["#e8f0ff", "#8a9a4a", 1],
+  "terrain": {
+    "amp": 1.6,
+    "freq": 0.014286,
+    "slopeW": 10,
+    "follow": false,
+    "base": 0,
+    "cols": {
+      "a": "#9ab44a",
+      "b": "#c2c25a",
+      "dirt": "#9a8461",
+      "rock": "#8b8272"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#f6ecdc",
+    "shoulder": {
+      "kind": "flat",
+      "tex": "gravel",
+      "tint": "#ffffff"
+    }
+  },
+  "roadside": {
+    "delineators": true
+  },
+  "scenery": {
+    "rocks": {
+      "chance": 0.02,
+      "color": "#8a857a"
+    },
+    "props": [
+      {
+        "kind": "bale",
+        "chance": 0.14,
+        "far": 14
+      }
+    ],
+    "trees": {
+      "broadleaf": ["#4f9a3c", "#5fae48", "#478f36"],
+      "conifer": ["#2f6b3c", "#3a7a42"],
+      "coniferAbove": 0.93,
+      "fruit": [14165550, 15222060, 13114922, 15899162]
+    },
+    "shrubs": {
+      "kind": "bush",
+      "greens": ["#6aa548", "#7aa84a", "#5a9640"],
+      "density": 0.5,
+      "atTrees": 0.4
+    },
+    "landmarks": [
+      {
+        "kind": "station",
+        "at": 0.37,
+        "side": 1,
+        "dist": 14,
+        "clear": 16,
+        "name": "사과골역"
+      },
+      {
+        "kind": "barn",
+        "at": 0.62,
+        "side": -1,
+        "dist": 22,
+        "clear": 14
+      },
+      {
+        "kind": "barn",
+        "at": "finish",
+        "dist": 12,
+        "clear": 14
+      }
+    ],
+    "sets": [
+      {
+        "kind": "cottage",
+        "every": 48,
+        "near": 6,
+        "far": 34
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#4f8a42",
+        "rock": "#6f756c",
+        "snow": "#f4f7fb"
+      },
+      "far": {
+        "height": 170,
+        "snowLine": 2
+      },
+      "near": {
+        "height": 60,
+        "snowLine": 2
+      }
+    }
+  }
+}

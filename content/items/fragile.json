@@ -1,0 +1,15 @@
+{
+  "name": "그릇 박스",
+  "art": "dishes",
+  "mass": 10,
+  "value": 250000,
+  "str": 200,
+  "sound": {
+    "place": "impactSoft_medium",
+    "hit": "impactGlass_light",
+    "brk": "impactGlass_medium"
+  },
+  "parts": [
+    { "t": "box", "s": [0.5, 0.4, 0.5], "p": [0, 0.2, 0], "c": "#ffffff", "tex": "fragile" }
+  ]
+}

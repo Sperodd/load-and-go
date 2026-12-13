@@ -1,0 +1,149 @@
+{
+  "id": "coast",
+  "icon": "waves",
+  "tag": "해안도로",
+  "top": "#2f8fe6",
+  "bot": "#d9f1ff",
+  "fog": [110, 560],
+  "sun": 2.9,
+  "hemi": ["#d6f0ff", "#c8b27a", 1],
+  "sea": true,
+  "terrain": {
+    "amp": 0.5,
+    "freq": 0.04,
+    "slopeW": 18,
+    "follow": false,
+    "base": -2.6,
+    "cols": {
+      "a": "#e3cf98",
+      "b": "#d8c286",
+      "dirt": "#cbb98d",
+      "rock": "#9a9384",
+      "wet": "#b39f72",
+      "under": "#6f8f7c"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#fff1e0",
+    "shoulder": {
+      "kind": "flat",
+      "tex": "concrete",
+      "tint": "#efe6cf"
+    }
+  },
+  "roadside": {
+    "guardrail": {
+      "postColor": 9278619
+    }
+  },
+  "scenery": {
+    "rocks": {
+      "chance": 0.3,
+      "color": "#9a938a"
+    },
+    "trees": {
+      "palm": true,
+      "greens": ["#3f9a3a", "#58ad45", "#4c8f34", "#5f9e3a"],
+      "clump": 0.45
+    },
+    "shrubs": {
+      "kind": "fern",
+      "greens": ["#3f8f3a", "#55a043", "#6aa63f"],
+      "density": 0.9,
+      "atTrees": 0.7,
+      "grass": 10134866
+    },
+    "landmarks": [
+      {
+        "kind": "pier",
+        "at": 0.24,
+        "side": 1,
+        "dist": 15,
+        "y": -0.7,
+        "size": [12, 56, -26]
+      },
+      {
+        "kind": "pier",
+        "at": 0.66,
+        "side": -1,
+        "dist": 15,
+        "y": -0.7,
+        "size": [12, 56, -26]
+      },
+      {
+        "kind": "pension",
+        "at": "finish",
+        "dist": 10,
+        "size": [19, 15, 1]
+      }
+    ],
+    "sets": [
+      {
+        "kind": "beachHuts",
+        "every": 95,
+        "near": 3,
+        "far": 7
+      },
+      {
+        "kind": "surfShack",
+        "every": 85,
+        "near": 3,
+        "far": 7
+      },
+      {
+        "kind": "lifeguard",
+        "every": 105,
+        "near": 5,
+        "far": 11
+      },
+      {
+        "kind": "volley",
+        "every": 150,
+        "near": 4,
+        "far": 10
+      },
+      {
+        "kind": "beachSet",
+        "every": 17,
+        "near": 3,
+        "far": 13
+      },
+      {
+        "kind": "rowboat",
+        "every": 60,
+        "near": 5,
+        "far": 13,
+        "face": "any"
+      },
+      {
+        "kind": "fishingBoat",
+        "every": 130,
+        "near": 40,
+        "far": 90,
+        "face": "any",
+        "sea": true
+      },
+      {
+        "kind": "sailboat",
+        "every": 42,
+        "near": 36,
+        "far": 120,
+        "face": "any",
+        "sea": true
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#5d8a5a",
+        "rock": "#8a8274",
+        "snow": "#e8eef2"
+      },
+      "far": {
+        "height": 120,
+        "snowLine": 0.55
+      },
+      "near": null
+    }
+  }
+}

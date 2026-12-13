@@ -1,0 +1,24 @@
+{
+  "name": "기름 드럼통",
+  "art": "oil-drum",
+  "mass": 180,
+  "value": 250000,
+  "str": 2000,
+  "fric": 0.35,
+  "slosh": {
+    "share": 0.8,
+    "freq": 1.2,
+    "damp": 0.08
+  },
+  "sound": {
+    "place": "impactMetal_heavy",
+    "hit": "impactMetal_heavy",
+    "brk": "impactMetal_heavy"
+  },
+  "parts": [
+    { "t": "cyl", "r": 0.29, "h": 0.88, "p": [0, 0.44, 0], "c": "#2f5fa8", "metal": 0.4, "rough": 0.45 },
+    { "t": "cyl", "r": 0.295, "h": 0.03, "p": [0, 0.3, 0], "c": "#244a86", "d": 1 },
+    { "t": "cyl", "r": 0.295, "h": 0.03, "p": [0, 0.6, 0], "c": "#244a86", "d": 1 },
+    { "t": "cyl", "r": 0.05, "h": 0.03, "p": [0.15, 0.89, 0], "c": "#d0d4d8", "d": 1 }
+  ]
+}

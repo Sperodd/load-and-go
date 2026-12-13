@@ -1,4 +1,4 @@
-// Extra shapes for detailed cargo models (src/data/itemModels.js). They are drawn only:
+// Extra shapes for detailed cargo models (content/items/*.json). They are drawn only:
 // the physics always uses the plain box / cyl / sph parts of the same item, so every part
 // made with these shapes is decor (d: 1). Positions are relative to p.p like other parts.
 import * as THREE from 'three';
@@ -17,6 +17,31 @@ function sheet(m, n, at, uvAt = null) {
   const geo = new THREE.BufferGeometry(); geo.setIndex(idx);
   geo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); geo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2));
   geo.computeVertexNormals(); return geo;
+}
+
+/**
+ * Surface bumps as data (so a model can live in JSON): a list of waves added to 1.
+ *   { amp, k: [ku, kv], phase, cos: 1, abs: 1, ramp: [start, length], peak: [centre, slope] }
+ *   wave  amp × sin(ku·u + kv·v + phase)   (cos: 1 → cos, abs: 1 → its absolute value)
+ *   ramp  the wave grows from 0 to full as v goes from start to start + length
+ *   peak  the wave is full at v = centre and fades by `slope` per unit of v
+ * lathe: u = angle round the axis (radians), v = height · pillow: u = x, v = z.
+ * A function lump(u, v) still works too.
+ */
+const clamp01 = x => Math.max(0, Math.min(1, x));
+function lumpOf(l) {
+  if (!Array.isArray(l)) return l;
+  return (u, v) => {
+    let f = 1;
+    for (const w of l) {
+      const x = w.k[0] * u + w.k[1] * v + (w.phase ?? 0); let y = w.cos ? Math.cos(x) : Math.sin(x); if (w.abs) y = Math.abs(y);
+      let e = w.amp;
+      if (w.ramp) e *= clamp01((v - w.ramp[0]) / w.ramp[1]);
+      if (w.peak) e *= Math.max(0, 1 - Math.abs(v - w.peak[0]) * w.peak[1]);
+      f += e * y;
+    }
+    return f;
+  };
 }
 
 const SHAPES = {
@@ -42,10 +67,10 @@ const SHAPES = {
   /** Outline [[radius, y], …] spun round y. lump(angle, y) multiplies the radius (folds, dents). */
   lathe: p => {
     const seg = p.seg ?? 40, n = p.pts.length, geo = new THREE.LatheGeometry(p.pts.map(([r, y]) => new THREE.Vector2(Math.max(r, 1e-4), y)), seg);
-    const pos = geo.attributes.position, uv = geo.attributes.uv, ys = p.pts.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys);
+    const pos = geo.attributes.position, uv = geo.attributes.uv, ys = p.pts.map(q => q[1]), y0 = Math.min(...ys), y1 = Math.max(...ys), lump = lumpOf(p.lump);
     for (let i = 0; i <= seg; i++) for (let j = 0; j < n; j++) {
       const k = i * n + j, y = pos.getY(k);
-      if (p.lump) { const f = p.lump(i % seg / seg * Math.PI * 2, y); pos.setX(k, pos.getX(k) * f); pos.setZ(k, pos.getZ(k) * f); }
+      if (lump) { const f = lump(i % seg / seg * Math.PI * 2, y); pos.setX(k, pos.getX(k) * f); pos.setZ(k, pos.getZ(k) * f); }
       if (!p.flatUv) uv.setY(k, (y - y0) / (y1 - y0));          // the print follows the height, not the number of points
     }
     if (p.lump) {
@@ -58,14 +83,15 @@ const SHAPES = {
     }
     return geo;
   },
-  /** Skin stretched over n + 1 cross-sections: sec(t) gives the points [[x, y, z], …] of the one at t (-1 … 1). */
-  loft: p => sheet(p.n, p.sec(0).length - 1, (i, j) => p.sec(-1 + 2 * i / p.n)[j]),
+  /** Skin stretched over n + 1 cross-sections: sec(t) gives the points [[x, y, z], …] of the one at t (-1 … 1),
+   *  or rows lists them all ([row 0 … row n], as JSON can hold no function). */
+  loft: p => { const rows = p.rows ?? Array.from({ length: p.n + 1 }, (_, i) => p.sec(-1 + 2 * i / p.n)); return sheet(rows.length - 1, rows[0].length - 1, (i, j) => rows[i][j]); },
   /** Filled sack lying flat, s = [width, height, length]; pw = how square it is across / along; lump(x, z) multiplies the height. */
   pillow: p => {
-    const [w, h, d] = p.s, [a, b] = p.pw, nx = 16, nz = 22, ease = v => Math.sin(v * Math.PI / 2);   // finer towards the edges
+    const [w, h, d] = p.s, [a, b] = p.pw, nx = 16, nz = 22, lump = lumpOf(p.lump), ease = v => Math.sin(v * Math.PI / 2);   // finer towards the edges
     const half = e => sheet(nz, nx, (i, j) => {
       const u = ease(j / nx * 2 - 1) * e, v = ease(i / nz * 2 - 1), x = u * w / 2, z = v * d / 2;
-      return [x, e * h / 2 * Math.sqrt(Math.max(0, (1 - Math.abs(u) ** a) * (1 - Math.abs(v) ** b))) * (p.lump?.(x * e, z) ?? 1), z];
+      return [x, e * h / 2 * Math.sqrt(Math.max(0, (1 - Math.abs(u) ** a) * (1 - Math.abs(v) ** b))) * (lump?.(x * e, z) ?? 1), z];
     }, ([x, , z]) => [.5 - e * x / w, .5 + z / d]);                                                  // the print reads from behind the truck
     return mergeGeometries([half(1), half(-1)]);
   },

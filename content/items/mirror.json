@@ -1,0 +1,16 @@
+{
+  "name": "전신 거울",
+  "art": "mirror",
+  "mass": 8,
+  "value": 300000,
+  "str": 70,
+  "sound": {
+    "place": "impactWood_light",
+    "hit": "impactGlass_light",
+    "brk": "impactGlass_medium"
+  },
+  "parts": [
+    { "t": "box", "s": [0.8, 1.2, 0.05], "p": [0, 0.6, 0], "c": "#c9a86a" },
+    { "t": "box", "s": [0.7, 1.1, 0.006], "p": [0, 0.6, 0.027], "c": "#dfe8f0", "d": 1, "metal": 1, "rough": 0.05 }
+  ]
+}

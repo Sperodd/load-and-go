@@ -1,0 +1,93 @@
+{
+  "id": "temple",
+  "icon": "maple-leaf",
+  "tag": "단풍 산사길",
+  "top": "#5c9ee8",
+  "bot": "#f2e6d0",
+  "fog": [80, 460],
+  "sun": 2.6,
+  "sunColor": "#ffe8c8",
+  "hemi": ["#e8eeff", "#8a6a40", 1],
+  "terrain": {
+    "amp": 11,
+    "freq": 0.018182,
+    "slopeW": 12,
+    "follow": true,
+    "base": null,
+    "cols": {
+      "a": "#8a8a3a",
+      "b": "#a07a38",
+      "dirt": "#8a6a48",
+      "rock": "#7d7468"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#f2e8dc",
+    "shoulder": {
+      "kind": "flat",
+      "tex": "gravel",
+      "tint": "#ffffff"
+    }
+  },
+  "roadside": {
+    "guardrail": {
+      "postColor": 7035464
+    }
+  },
+  "scenery": {
+    "rocks": {
+      "chance": 0.12,
+      "color": "#8a8478"
+    },
+    "props": [
+      {
+        "kind": "stoneLantern",
+        "chance": 0.04,
+        "near": 10
+      }
+    ],
+    "trees": {
+      "broadleaf": ["#d8402a", "#e86a2a", "#f2a62a", "#c93024", "#e8c23a"],
+      "conifer": ["#2d5a3e", "#274f37", "#335f45"],
+      "coniferAbove": 0.6
+    },
+    "shrubs": {
+      "kind": "bush",
+      "greens": ["#c8602a", "#b8862e", "#6a8a3a"],
+      "density": 0.7,
+      "atTrees": 0.5
+    },
+    "landmarks": [
+      {
+        "kind": "pagoda",
+        "at": 0.55,
+        "side": 1,
+        "dist": 16,
+        "clear": 10
+      },
+      {
+        "kind": "temple",
+        "at": "finish",
+        "dist": 16,
+        "clear": 18,
+        "name": "단풍사"
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#9a5a30",
+        "rock": "#7d7468",
+        "snow": "#f4f7fb"
+      },
+      "far": {
+        "height": 260,
+        "snowLine": 2
+      },
+      "near": {
+        "height": 120,
+        "snowLine": 2
+      }
+    }
+  }
+}

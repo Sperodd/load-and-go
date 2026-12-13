@@ -1,0 +1,103 @@
+{
+  "id": "underpass",
+  "icon": "building-2",
+  "tag": "고가도로 도심",
+  "top": "#8fb0cc",
+  "bot": "#dfe6ea",
+  "fog": [70, 380],
+  "sun": 2.2,
+  "sunColor": "#fff4e6",
+  "hemi": ["#dde8f0", "#707468", 1.05],
+  "terrain": {
+    "amp": 0.2,
+    "freq": 0.033333,
+    "slopeW": 6,
+    "follow": false,
+    "base": 0,
+    "cols": {
+      "a": "#7d9468",
+      "b": "#92a676",
+      "dirt": "#8a8070",
+      "rock": "#8a8578"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#e8e8e8",
+    "shoulder": {
+      "kind": "sidewalk",
+      "tint": "#cfd2d6"
+    }
+  },
+  "roadside": {
+    "lamps": true
+  },
+  "scenery": {
+    "blocks": {
+      "chance": 0.55,
+      "style": "glass",
+      "tall": 2.2,
+      "colors": ["#c9d6e3"]
+    },
+    "rocks": {
+      "chance": 0.02,
+      "color": "#8a857a"
+    },
+    "trees": {
+      "broadleaf": ["#a9c23a", "#bccf4a", "#93b43c", "#86a83a"],
+      "conifer": ["#2f6b3c"],
+      "coniferAbove": 1
+    },
+    "shrubs": {
+      "kind": "bush",
+      "greens": ["#4f8f3a", "#5f9c45"],
+      "density": 0.4,
+      "atTrees": 0.5
+    },
+    "landmarks": [
+      {
+        "kind": "overpass",
+        "at": 0.22,
+        "side": 1,
+        "dist": 38,
+        "size": [320, 17]
+      },
+      {
+        "kind": "overpass",
+        "at": 0.72,
+        "side": -1,
+        "dist": 48,
+        "size": [320, 17]
+      },
+      {
+        "kind": "tower",
+        "at": 0.46,
+        "side": -1,
+        "dist": 26,
+        "clear": 16,
+        "h": 84,
+        "w": 20,
+        "d": 18,
+        "name": "미래 타워"
+      },
+      {
+        "kind": "datacenter",
+        "at": "finish",
+        "dist": 16,
+        "clear": 18
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#7a8494",
+        "rock": "#8a909a",
+        "snow": "#eef2f6"
+      },
+      "far": {
+        "height": 150,
+        "snowLine": 2
+      },
+      "near": null
+    }
+  }
+}

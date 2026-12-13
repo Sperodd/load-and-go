@@ -1,0 +1,15 @@
+{
+  "name": "기와 묶음",
+  "art": "roof-tiles",
+  "mass": 65,
+  "value": 95000,
+  "str": 600,
+  "sound": {
+    "place": "impactWood_medium",
+    "hit": "impactGlass_light",
+    "brk": "impactGlass_medium"
+  },
+  "parts": [
+    { "t": "box", "s": [0.5, 0.34, 0.42], "p": [0, 0.17, 0], "c": "#ffffff", "tex": "giwa", "rough": 0.7 }
+  ]
+}

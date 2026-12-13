@@ -1,0 +1,15 @@
+{
+  "name": "모니터 상자",
+  "art": "monitor-box",
+  "mass": 8,
+  "value": 450000,
+  "str": 130,
+  "sound": {
+    "place": "impactSoft_medium",
+    "hit": "impactPlank_medium",
+    "brk": "impactGlass_medium"
+  },
+  "parts": [
+    { "t": "box", "s": [0.78, 0.56, 0.18], "p": [0, 0.28, 0], "c": "#ffffff", "tex": "monitorBox" }
+  ]
+}

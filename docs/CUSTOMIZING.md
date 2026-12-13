@@ -6,6 +6,7 @@
 
 | 바꾸고 싶은 것 | 파일 |
 |---|---|
+| JSON으로 옮긴 짐·세트·랜드마크·테마·맵 | `content/` 폴더 ([CONTENT.md](CONTENT.md)) |
 | 짐(화물) 종류·크기·무게·가격·내구도 | `src/data/items.js` |
 | 트럭 크기·적재량, 업그레이드 가격·효과 | `src/data/progression.js` |
 | 계약(코스 모양, 방지턱, 바람, 실을 짐, 보수) | `src/data/contracts.js` |

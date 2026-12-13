@@ -1,0 +1,140 @@
+{
+  "id": "hill",
+  "icon": "mountain",
+  "tag": "언덕길",
+  "top": "#5aa8f5",
+  "bot": "#eaf4ff",
+  "fog": [100, 520],
+  "sun": 2.7,
+  "hemi": ["#d8ecff", "#748f4a", 0.95],
+  "terrain": {
+    "amp": 7,
+    "freq": 0.016667,
+    "slopeW": 14,
+    "follow": true,
+    "base": null,
+    "cols": {
+      "a": "#79a64a",
+      "b": "#9dbf5c",
+      "dirt": "#9a8461",
+      "rock": "#8b8272"
+    }
+  },
+  "road": {
+    "tex": "asphalt",
+    "tint": "#fff1e0",
+    "shoulder": {
+      "kind": "flat",
+      "tex": "gravel",
+      "tint": "#ffffff"
+    }
+  },
+  "roadside": {},
+  "scenery": {
+    "rocks": {
+      "chance": 0.07,
+      "color": "#8a857a"
+    },
+    "trees": {
+      "broadleaf": ["#4c9a3e", "#5fae48", "#3f8a33", "#77b84a", "#4b8f5a"],
+      "conifer": ["#2f6b3c", "#3a7a42", "#285e36"],
+      "coniferAbove": 0.62
+    },
+    "shrubs": {
+      "kind": "bush",
+      "greens": ["#5a9640", "#6aa548", "#4a8638", "#7aa84a"],
+      "density": 0.9,
+      "atTrees": 0.6
+    },
+    "landmarks": [
+      {
+        "kind": "windmill",
+        "at": 0.3,
+        "side": 1,
+        "dist": 30,
+        "size": [9, 9]
+      },
+      {
+        "kind": "chapel",
+        "at": 0.62,
+        "side": 1,
+        "dist": 18,
+        "size": [9, 17, -0.5]
+      },
+      {
+        "kind": "newlyHome",
+        "at": "finish",
+        "dist": 10,
+        "size": [12, 13, 1]
+      }
+    ],
+    "sets": [
+      {
+        "kind": "cottage",
+        "every": 24,
+        "near": 5,
+        "far": 34
+      },
+      {
+        "kind": "sheepPen",
+        "every": 85,
+        "near": 3.5,
+        "far": 14
+      },
+      {
+        "kind": "flowerField",
+        "every": 46,
+        "near": 2.6,
+        "far": 12
+      },
+      {
+        "kind": "vegField",
+        "every": 70,
+        "near": 3,
+        "far": 18
+      },
+      {
+        "kind": "picnic",
+        "every": 80,
+        "near": 2.6,
+        "far": 8
+      },
+      {
+        "kind": "woodFence",
+        "run": true,
+        "side": -1,
+        "dist": 2.1,
+        "at": [0.14, 0.3]
+      },
+      {
+        "kind": "woodFence",
+        "run": true,
+        "side": 1,
+        "dist": 2.1,
+        "at": [0.4, 0.55]
+      },
+      {
+        "kind": "woodFence",
+        "run": true,
+        "side": -1,
+        "dist": 2.1,
+        "at": [0.7, 0.86]
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#3f7f3e",
+        "rock": "#6f756c",
+        "snow": "#f4f7fb"
+      },
+      "far": {
+        "height": 210,
+        "snowLine": 0.55
+      },
+      "near": {
+        "height": 70,
+        "snowLine": 2
+      }
+    }
+  }
+}

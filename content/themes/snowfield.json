@@ -1,0 +1,194 @@
+{
+  "id": "snowfield",
+  "icon": "cloud-snow",
+  "tag": "눈보라 고원",
+  "top": "#a9b9c9",
+  "bot": "#eef2f6",
+  "fog": [35, 260],
+  "sun": 1.5,
+  "hemi": ["#f0f4ff", "#c8d0dc", 1.3],
+  "snow": true,
+  "terrain": {
+    "amp": 3,
+    "freq": 0.0125,
+    "slopeW": 10,
+    "follow": true,
+    "base": null,
+    "cols": {
+      "a": "#f3f6fa",
+      "b": "#e6ecf3",
+      "dirt": "#d8dee6",
+      "rock": "#8a909a"
+    }
+  },
+  "road": {
+    "tex": "asphaltSnow",
+    "tint": "#f2f4f8",
+    "shoulder": {
+      "kind": "snowbank"
+    },
+    "roughTex": "snowRough"
+  },
+  "roadside": {
+    "guardrail": {
+      "postColor": 7041144
+    },
+    "delineators": true
+  },
+  "scenery": {
+    "rocks": {
+      "chance": 0.03,
+      "color": "#8a909a"
+    },
+    "props": [
+      {
+        "kind": "snowfence",
+        "chance": 0.1,
+        "near": 30
+      }
+    ],
+    "trees": {
+      "broadleaf": ["#2d5a3e"],
+      "conifer": ["#2d5a3e", "#274f37", "#335f45"],
+      "coniferAbove": -1,
+      "snowCaps": true,
+      "chance": 0.35
+    },
+    "landmarks": [
+      {
+        "kind": "skiLift",
+        "at": 0.2,
+        "side": -1,
+        "dist": 24,
+        "size": [160, 9]
+      },
+      {
+        "kind": "skiLift",
+        "at": 0.72,
+        "side": 1,
+        "dist": 30,
+        "len": 125,
+        "size": [135, 9]
+      },
+      {
+        "kind": "turbine",
+        "at": 0.12,
+        "side": 1,
+        "dist": 70,
+        "clear": 14,
+        "phase": 0
+      },
+      {
+        "kind": "turbine",
+        "at": 0.3,
+        "side": 1,
+        "dist": 95,
+        "clear": 14,
+        "phase": 1
+      },
+      {
+        "kind": "turbine",
+        "at": 0.45,
+        "side": -1,
+        "dist": 80,
+        "clear": 14,
+        "phase": 2
+      },
+      {
+        "kind": "turbine",
+        "at": 0.62,
+        "side": 1,
+        "dist": 75,
+        "clear": 14,
+        "phase": 3
+      },
+      {
+        "kind": "turbine",
+        "at": 0.8,
+        "side": -1,
+        "dist": 90,
+        "clear": 14,
+        "phase": 4
+      },
+      {
+        "kind": "lodge",
+        "at": "finish",
+        "dist": 14,
+        "clear": 16
+      }
+    ],
+    "sets": [
+      {
+        "kind": "logCabin",
+        "every": 95,
+        "near": 6,
+        "far": 24
+      },
+      {
+        "kind": "igloo",
+        "every": 88,
+        "near": 4,
+        "far": 16
+      },
+      {
+        "kind": "snowcat",
+        "every": 105,
+        "near": 4,
+        "far": 14,
+        "face": "any"
+      },
+      {
+        "kind": "skiRack",
+        "every": 72,
+        "near": 2.4,
+        "far": 6
+      },
+      {
+        "kind": "slalom",
+        "every": 15,
+        "near": 5,
+        "far": 18
+      },
+      {
+        "kind": "iceSpikes",
+        "every": 48,
+        "near": 5,
+        "far": 30,
+        "face": "any"
+      },
+      {
+        "kind": "snowman",
+        "every": 90,
+        "near": 2.4,
+        "far": 7
+      },
+      {
+        "kind": "weather",
+        "every": 150,
+        "near": 3,
+        "far": 9
+      },
+      {
+        "kind": "sled",
+        "every": 110,
+        "near": 2.4,
+        "far": 8
+      }
+    ],
+    "mountains": {
+      "cols": {
+        "foot": "#b8c4d0",
+        "rock": "#8a94a0",
+        "snow": "#f6f9fc"
+      },
+      "far": {
+        "height": 200,
+        "snowLine": 0.2
+      },
+      "near": {
+        "height": 70,
+        "snowLine": 0.1
+      }
+    }
+  }
+}

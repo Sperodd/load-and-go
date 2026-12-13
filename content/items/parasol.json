@@ -1,0 +1,19 @@
+{
+  "name": "파라솔",
+  "art": "parasol",
+  "mass": 25,
+  "value": 180000,
+  "str": 600,
+  "sound": {
+    "place": "impactWood_medium",
+    "hit": "impactWood_light",
+    "brk": "impactWood_heavy"
+  },
+  "parts": [
+    { "t": "cyl", "r": 0.27, "h": 0.09, "p": [0, 0.045, 0], "c": "#6f757c", "w": 5, "rough": 0.9 },
+    { "t": "cyl", "r": 0.025, "h": 2.1, "p": [0, 1.13, 0], "c": "#f1f1ec", "w": 3 },
+    { "t": "cyl", "r": 0.1, "h": 1.2, "p": [0, 1.5, 0], "c": "#e8453c", "rt": 0.035, "rb": 0.1, "w": 0.5 },
+    { "t": "cyl", "r": 0.075, "h": 0.05, "p": [0, 1.46, 0], "c": "#ffffff", "d": 1 },
+    { "t": "cyl", "r": 0.1, "h": 0.05, "p": [0, 0.93, 0], "c": "#ffffff", "d": 1 }
+  ]
+}

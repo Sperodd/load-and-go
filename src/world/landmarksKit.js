@@ -46,12 +46,6 @@ export function studioFlats({ name = '새봄 원룸' } = {}) {
 
 // ---- contract 2: hill village ----------------------------------------------------------
 
-/** White Dutch-style windmill; the sails turn. */
-export function windmill({ speed = .35 } = {}) {
-  const m = kitMesh(cy(0x9a9388, 3.6, 3.9, 3.4, 0, -2.2, 0, 10), cy(0xf6ecd8, 2, 3.2, 9, 0, 1.2, 0, 10), cy(0xb5472f, 3.9, 3.9, .25, 0, 2.6, 0, 10), rep(10, i => bx(WHITE, .1, .9, .1, Math.sin(i * PI / 5) * 3.75, 2.8, Math.cos(i * PI / 5) * 3.75)), cn(0xb5472f, 2.6, 2.6, 0, 10.2, 0, 10), bx(0x6b4a32, 1.2, 2.2, .3, 0, .2, 3.5), pane(0, 4.6, 2.72, .9, 1.1), pane(0, 7.3, 2.33, .8, .9), rod(0x5a4030, .28, [0, 9.9, 1], [0, 9.9, 3.2], 8));
-  const sails = kitMesh(rep(4, i => at([bx(0x6b4a32, .18, 7, .14, 0, 0, 0), bx(0xfdf6e8, 1.3, 5.6, .06, .72, 1.2, 0), rep(6, k => bx(0x6b4a32, 1.35, .07, .1, .7, 1.3 + k * 1.05, .03))], 0, 0, 0).map(g => g.rotateZ(i * PI / 2))), cy(0x5a4030, .4, .4, .4, 0, -.2, 0, 8, [PI / 2, 0, 0]));
-  return spinner(group(m), sails, 0, 9.9, 3.3, speed);
-}
 /** Small white chapel with a steeple; snow: true puts snow on its roofs and light in its windows. */
 export function chapel({ snow = false } = {}) {
   const rf = snow ? SNOW : 0x3a5f8a, t = snow ? .4 : .18;
@@ -151,4 +145,4 @@ export function pumpjack({ speed = 1.1, phase = 0 } = {}) {
   return g;
 }
 
-export const KIT_LANDMARKS = { school, studioFlats, windmill, chapel, newlyHome, pier, pension, villa, batchPlant, oasis, rockArch, desertFort, skiLift, refinery, pumpjack };
+export const KIT_LANDMARKS = { school, studioFlats, chapel, newlyHome, pier, pension, villa, batchPlant, oasis, rockArch, desertFort, skiLift, refinery, pumpjack };
