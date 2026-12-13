@@ -1,5 +1,5 @@
 // Road furniture: curve signs, street lamps, guardrails and delineator posts.
-// Which furniture a map gets comes from its theme (src/themes/, roadside).
+// Which furniture a map gets comes from its theme (content/themes/, roadside).
 // Mechanic signs and props (bump / rough / wind warnings, wind socks, crosswalk
 // signs) are built by their own files in src/mechanics/.
 import * as THREE from 'three';

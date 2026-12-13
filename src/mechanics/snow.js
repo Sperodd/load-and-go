@@ -2,7 +2,7 @@
 // sideways at random as it loses grip, and the packed snow adds small bumps.
 //   contract: snow: true
 // (Falling snow, snowbanks and the snow road texture belong to the `snow` THEME,
-//  src/themes/snow.js, and are visual only.)
+//  content/themes/snow.json, and are visual only.)
 import { noise1 } from '../core/util.js';
 import { frameAt } from '../world/roadFrame.js';
 

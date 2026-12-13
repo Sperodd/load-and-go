@@ -1,16 +1,16 @@
 # LOAD & GO 직접 고치기 가이드
 
-게임 내용의 대부분은 **`src/data/` 폴더의 데이터 파일**에 모여 있습니다.
-숫자나 목록만 바꾸면 되고, 별도 빌드 도구는 필요 없습니다.
+짐, 맵, 테마는 **`content/` 폴더의 JSON 파일**에, 나머지 게임 수치는 **`src/data/`**에 있습니다.
+숫자나 목록만 바꾸면 되고, 별도 빌드 도구는 필요 없습니다. JSON 형식은 [CONTENT.md](CONTENT.md)에 자세히 있어요.
 파일을 저장하고 브라우저를 새로고침하면 바로 반영됩니다.
 
 | 바꾸고 싶은 것 | 파일 |
 |---|---|
-| JSON으로 옮긴 짐·세트·랜드마크·테마·맵 | `content/` 폴더 ([CONTENT.md](CONTENT.md)) |
-| 짐(화물) 종류·크기·무게·가격·내구도 | `src/data/items.js` |
+| 짐(화물) 종류·모양·무게·가격·내구도·효과음 | `content/items/<짐>.json` |
 | 트럭 크기·적재량, 업그레이드 가격·효과 | `src/data/progression.js` |
-| 계약(코스 모양, 방지턱, 바람, 실을 짐, 보수) | `src/data/contracts.js` |
-| 환경 테마(하늘색, 안개, 조명, 지형, 갓길, 도로변 시설, 건물·나무·바위·산) | `src/themes/<테마>.js` |
+| 계약(코스 모양, 방지턱, 바람, 실을 짐, 보수) | `content/maps/<계약>.json`, 게시판 순서는 `content/index.json` |
+| 환경 테마(하늘색, 안개, 조명, 지형, 갓길, 도로변 시설, 건물·나무·바위·산) | `content/themes/<테마>.json` |
+| 풍경 세트·랜드마크 모양 | `content/sets/`, `content/landmarks/` (일부), 나머지는 `src/world/sets.js`, `landmarks*.js` |
 | 트럭 색상·디자인 | `src/world/truck.js` (맨 위 `PAINT`) |
 | 나무·바위·산·구름 모양 | `src/world/props.js` |
 | 경로 미리보기 카메라(속도, 시간, 높이) | `src/game/tour.js` 맨 위 상수 |
@@ -29,55 +29,63 @@
    ```
 2. 브라우저에서 `http://localhost:8765` 를 엽니다.
 3. 파일을 고친 뒤에는 **Ctrl + Shift + R**(강력 새로고침)을 누르세요. 일반 새로고침은 예전 파일을 캐시에서 불러올 수 있습니다.
-4. 에러가 나면 F12로 개발자 도구의 콘솔을 열어 보세요. 빨간 글씨에 파일 이름과 줄 번호가 나옵니다. 콤마 빠짐이나 괄호 짝 틀림이 가장 흔한 원인입니다.
+4. 에러가 나면 F12로 개발자 도구의 콘솔을 열어 보세요. 빨간 글씨에 파일 이름이 나옵니다. 쉼표 빠짐, 마지막 항목 뒤 쉼표, `.35`처럼 0을 뺀 숫자가 JSON에서 가장 흔한 원인입니다.
+5. **새 JSON 파일**을 만들었다면 `content/index.json`의 목록에도 이름을 적어야 게임이 읽습니다.
 
 > 바꾸기 전에 Git으로 현재 상태를 저장해 두면 언제든 되돌릴 수 있습니다.
 > `git add -A` 후 `git commit -m "메모"` 로 저장하고, 고친 파일을 되돌리려면 `git checkout -- 파일경로` 를 씁니다.
 
 ---
 
-## 1. 짐 추가·수정 — `src/data/items.js`
+## 1. 짐 추가·수정 — `content/items/<짐>.json`
 
 짐 하나는 **기본 도형 여러 개를 조립**해 만듭니다. 같은 도형이 화면에 보이는 모양과 물리 충돌 모양에 모두 쓰입니다.
+비슷한 짐 파일을 복사해서 고치고, 새 짐이면 `content/index.json`의 `items`에 파일 이름을 넣으세요.
 
-```js
-my_box: {
-  name: '내 상자', art: 'box-medium', // 그림 이름 (src/ui/art.js의 CARGO)
-  mass: 20,          // 무게 (kg)
-  value: 100000,     // 가격 (원). 파손되면 이 금액 기준으로 배상합니다
-  str: 400,          // 내구도. 낮을수록 잘 깨집니다 (그릇 120, 박스 1600~1800, 매트리스 2500). 아래에 깔리면 위에 쌓인 무게를 받습니다
-  parts: [ B(.6, .5, .6, 0, .25, 0, 0xffffff, { tex: 'card' }) ],
-},
+```json
+{
+  "name": "내 상자", "art": "box-medium",
+  "mass": 20,
+  "value": 100000,
+  "str": 600,
+  "sound": { "place": "impactSoft_medium", "hit": "impactSoft_medium", "brk": "impactSoft_heavy" },
+  "parts": [
+    { "t": "box", "s": [0.6, 0.5, 0.6], "p": [0, 0.25, 0], "c": "#ffffff", "tex": "card" }
+  ]
+}
 ```
 
-도형 만드는 함수:
+| 값 | 의미 |
+|---|---|
+| `art` | 목록에 나오는 그림 이름 (`src/ui/art.js`의 CARGO) |
+| `mass` | 무게 (kg) |
+| `value` | 가격 (원). 파손되면 이 금액 기준으로 배상합니다 |
+| `str` | 내구도. 낮을수록 잘 깨집니다 (그릇 200, 박스 500~700, 냉장고 1500). 아래에 깔리면 위에 쌓인 무게를 받습니다 |
+| `sound` | 내려놓을 때, 부딪힐 때, 깨질 때 소리 ([ASSETS.md](ASSETS.md)) |
 
-| 함수 | 의미 | 인자 |
+부품 종류:
+
+| 부품 | 의미 | 값 |
 |---|---|---|
-| `B(w, h, d, x, y, z, 색)` | 상자 | 가로·높이·깊이(m), 위치, 색 |
-| `CY(r, h, x, y, z, 색)` | 원기둥 | 반지름, 높이, 위치, 색 |
-| `SP(r, x, y, z, 색)` | 구 | 반지름, 위치, 색 |
+| `{ "t": "box", "s": [w, h, d] }` | 상자 | 가로·높이·깊이(m) |
+| `{ "t": "cyl", "r", "h" }` | 원기둥 | 반지름, 높이. `rt`·`rb`로 위·아래 반지름을 다르게, `"axis": "x"`로 눕힘 |
+| `{ "t": "sph", "r" }` | 구 | 반지름 |
 
-- 위치는 짐 바닥 중심이 `(0, 0, 0)`입니다. 상자를 바닥에 놓으려면 `y = 높이 / 2` 로 두세요.
-- 마지막 옵션 칸에 넣을 수 있는 값:
-  - `{ tex: 'card' }`: 텍스처 (`card`, `fragile`, `mattress`, `wood` 등)
-  - `{ metal: .7, rough: .3 }`: 금속감과 거칠기
-  - `{ em: 0xffd77a }`: 스스로 빛나는 색
-  - `DC` 또는 `{ d: 1 }`: 장식 전용. 화면에만 보이고 충돌 계산에서는 빠집니다. 작은 디테일에 쓰면 물리가 가벼워집니다.
-  - 원기둥만: `{ rt, rb }` 로 위/아래 반지름을 다르게 해서 화분 같은 모양을 만듭니다.
-  - `{ w: 2 }`: 이 파츠의 밀도 배수. 무거운 아랫부분, 무거운 머리처럼 **무게중심**을 바꿉니다(총무게 `mass`는 그대로).
-  - `{ inv: 1 }`: 충돌만 하고 보이지 않는 파츠(예: 파이프 묶음 전체를 감싸는 상자). `{ glass: 1 }`: 반투명 유리. `{ liquid: 1 }`: 출렁이는 물 표면(어항).
-- 짐 전체에 줄 수 있는 물리 값(`src/data/itemsExtra.js` 참고):
+- `p`는 부품의 중심 위치, `c`는 색(`"#rrggbb"`)입니다. 상자를 바닥에 놓으려면 `y = 높이 / 2` 로 두세요.
+- 부품에 넣을 수 있는 값:
+  - `"tex": "card"`: 텍스처 (`card`, `fragile`, `mattress`, `wood` 등)
+  - `"metal": 0.7, "rough": 0.3`: 금속감과 거칠기
+  - `"em": "#ffd77a"`: 스스로 빛나는 색
+  - `"d": 1`: 장식 전용. 화면에만 보이고 충돌 계산에서는 빠집니다. 작은 디테일에 쓰면 물리가 가벼워집니다.
+  - `"w": 2`: 이 부품의 밀도 배수. 무거운 아랫부분, 무거운 머리처럼 **무게중심**을 바꿉니다(총무게 `mass`는 그대로).
+  - `"inv": 1`: 충돌만 하고 보이지 않는 부품(예: 파이프 묶음 전체를 감싸는 상자). `"glass": 1`: 반투명 유리. `"liquid": 1`: 출렁이는 물 표면(어항).
+- 짐 전체에 줄 수 있는 물리 값:
   - `fric`: 마찰(기본 0.55). 낮으면 잘 미끄러지고(철 파이프 0.22), 높으면 잘 버팁니다(쌀 포대 0.95).
   - `rest`: 반발(기본 0.05). 높으면 잘 튑니다(타이어 0.4).
-  - `slosh: { share, freq, damp }`: 속에 든 액체. `share`는 무게 중 액체 비율, `freq`는 출렁임 진동수(Hz), `damp`는 잦아드는 정도.
-  - 이 값들로 적재 화면 목록의 특성 아이콘(🌊 ⚠ 🧊 🧲 ⚽ 🏀)이 자동으로 붙습니다.
-- 맵 6~15용 짐과 나중에 더한 짐은 `src/data/itemsExtra.js`에 따로 있습니다. 같은 방식으로 거기에 추가해도 됩니다.
-- 자전거, 그릴, 커피 머신처럼 부품이 많은 짐은 `src/data/itemModels.js`에 짐마다 함수 하나로 있습니다.
-  - `hBox`, `hCyl`: 보이지 않는 충돌 모양. 크기와 구르는 성질을 정합니다. 바꾸면 게임 난이도가 달라집니다.
-  - 나머지(`BAR` 막대, `TUBE` 휜 관, `RING` 고리, `RBOX` 모서리가 둥근 상자, `BALL` 타원 구, `LATHE` 돌려 깎은 모양 등)는 보이기만 합니다. 색과 모양을 마음껏 바꿔도 물리는 그대로입니다.
-- 짐 크기만 키우려면 `itemsExtra.js`의 범종처럼 파츠 목록 뒤에 `.map(p => enlarge(p, 1.5))`를 붙이세요.
-- 새 짐을 게임에 등장시키려면 `contracts.js`의 계약 `items` 목록에도 추가해야 합니다(3장 참고).
+  - `slosh: { "share", "freq", "damp" }`: 속에 든 액체. `share`는 무게 중 액체 비율, `freq`는 출렁임 진동수(Hz), `damp`는 잦아드는 정도.
+  - 이 값들로 적재 화면 목록의 특성 아이콘이 자동으로 붙습니다.
+- 자전거, 그릴, 커피 머신처럼 부품이 많은 짐은 `bar`(막대), `tube`(휜 관), `ring`(고리), `rbox`(둥근 상자), `ball`(타원 구), `lathe`(돌려 깎은 모양) 같은 **장식 부품**을 씁니다. 보이기만 해서 색과 모양을 마음껏 바꿔도 물리는 그대로입니다. 종류와 값은 [CONTENT.md](CONTENT.md) 2절에 있어요.
+- 새 짐을 게임에 등장시키려면 맵 JSON의 `items` 목록에도 추가해야 합니다(3장 참고).
 - 적재함 너비보다 긴 짐은 집을 때 자동으로 90° 돌아갑니다. Q/E/R/F로도 돌릴 수 있습니다.
 
 ---
@@ -120,12 +128,15 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 
 ---
 
-## 3. 계약·코스 만들기 — `src/data/contracts.js`
+## 3. 계약·코스 만들기 — `content/maps/<계약>.json`
 
-계약 하나가 코스 하나입니다. 기존 항목을 복사해서 고치는 방법이 가장 쉽습니다.
+계약 하나가 코스 하나이고, 파일 하나입니다. 기존 파일을 복사해서 고치는 방법이 가장 쉽습니다.
+새 계약이면 `content/index.json`의 `maps`에 이름을 넣으세요. **`maps`의 순서가 계약 게시판 순서**입니다.
+
+아래는 쓸 수 있는 값을 모두 보여 주는 설명용 예시예요. 실제 JSON에는 `//` 설명을 쓸 수 없고, 키에 따옴표를 붙여야 합니다(`"bumps": [0.2, 0.6]`).
 
 ```js
-{ id: 'c6', title: '새 계약', client: '의뢰인 · 홍길동 님', desc: '설명', theme: 'hill', kmh: 40, base: 300000,
+{ id: 'c16', title: '새 계약', client: '의뢰인 · 홍길동 님', desc: '설명', theme: 'hill', kmh: 40, base: 300000,
   mechanic: 'rough',                                  // 대표 기믹 하나 (맵 1개 = 기믹 1개)
   support: [],                                        // 꼭 필요한 보조 기믹만 (보통 비워 둠)
   pts: [[0, 0], [0, 50], [30, 90, 3], [80, 100, 5]],   // 길 모양: [x, z, 높이(선택)] 점들을 부드럽게 잇습니다
@@ -150,7 +161,7 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 },
 ```
 
-- `theme`: `src/themes/`의 파일 이름(`'city'`, `'hill'`, `'coast'`, `'snow'`, `'downtown'`, `'underpass'`, `'orchard'`, `'temple'`, `'rainnight'`, `'construction'`, `'desert'`, `'snowfield'`, `'teahill'`, `'desertworks'`, `'cliff'`)이고, 4장에서 새 테마를 추가할 수도 있습니다.
+- `theme`: `content/themes/`의 파일 이름(`'city'`, `'hill'`, `'coast'`, `'snow'`, `'downtown'`, `'underpass'`, `'orchard'`, `'temple'`, `'rainnight'`, `'construction'`, `'desert'`, `'snowfield'`, `'teahill'`, `'desertworks'`, `'cliff'`)이고, 4장에서 새 테마를 추가할 수도 있습니다.
 - 그 밖의 값:
   - `kmh`: 주행 속도
   - `base`: 기본 보수
@@ -164,26 +175,27 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 
 ### 3.1 계약에 실을 짐 바꾸기
 
-계약마다 실을 짐은 그 계약의 `items` 한 줄로 정합니다. 저장하고 새로고침하면 바로 바뀝니다.
+계약마다 실을 짐은 그 맵 JSON의 `items`로 정합니다. 저장하고 새로고침하면 바로 바뀝니다.
 
-```js
-items: [['tv', 1, 1], ['mattress', 1, 1], ['box_m', 3, 2], ['box_s', 4, 0]],
-//       [짐 종류, 개수, 그중 필수 개수]
+```json
+"items": [["tv", 1, 1], ["mattress", 1, 1], ["box_m", 3, 2], ["box_s", 4, 0]]
 ```
 
-- **짐 종류:** 아래 표의 영어 이름
+각 항목은 `[짐 종류, 개수, 그중 필수 개수]`입니다.
+
+- **짐 종류:** 아래 표의 영어 이름 (`content/items/`의 파일 이름)
 - **개수:** 그 계약에서 실을 수 있는 수
 - **필수 개수:** 반드시 실어야 하는 수(적재 화면에서 ★ 표시). `0`이면 선택입니다. 필수 짐을 하나라도 빼고 출발하면 **계약 실패**입니다.
 
-예: 1번 「원룸 이사」에서 TV 대신 피아노를 필수로 싣게 하기
+예: 1번 「원룸 이사」(`content/maps/c1.json`)에서 TV 대신 피아노를 필수로 싣게 하기
 
-```js
-items: [['piano', 1, 1], ['mattress', 1, 1], ['box_m', 3, 2], ['box_s', 4, 0], ...],
+```json
+"items": [["piano", 1, 1], ["mattress", 1, 1], ["box_m", 3, 2], ["box_s", 4, 0]]
 ```
 
 **쓸 수 있는 짐 이름**
 
-| 기본 (`src/data/items.js`) | 추가 (`src/data/itemsExtra.js`) |
+| 기본 짐 | 맵 6~15용과 나중에 더한 짐 |
 |---|---|
 | `box_s` 작은 박스, `box_m` 중간 박스, `box_l` 큰 박스, `fragile` 그릇 박스 | `server` 서버 랙, `copier` 복합기, `glass` 판유리 |
 | `chair` 의자, `lamp` 스탠드 조명, `tv` TV, `plant` 화분 | `pipes` 철 파이프 묶음, `gas` LPG 가스통, `tires` 타이어 더미, `drum` 기름 드럼통 |
@@ -207,29 +219,31 @@ items: [['piano', 1, 1], ['mattress', 1, 1], ['box_m', 3, 2], ['box_s', 4, 0], .
 
 ---
 
-## 4. 환경 테마 — `src/themes/<테마>.js`
+## 4. 환경 테마 — `content/themes/<테마>.json`
 
-테마 하나 = 파일 하나입니다(`city`, `hill`, `coast`, `snow`, `downtown`). 테마는 **보이는 것만** 정하고 게임플레이에는 영향이 없습니다. 모든 항목의 설명은 `src/themes/city.js`에 주석으로 달려 있습니다.
+테마 하나 = 파일 하나입니다. 테마는 **보이는 것만** 정하고 게임플레이에는 영향이 없습니다. 모든 항목의 설명은 `src/themes/index.js` 맨 위에 주석으로 달려 있습니다.
 
-```js
-export default {
-  id: 'hill', icon: 'mountain', tag: '언덕길',          // 계약의 theme 값 · 계약 카드 태그 아이콘(src/ui/icons.js 이름)과 글자
-  top: 0x5aa8f5, bot: 0xeaf4ff,                       // 하늘 위쪽 색, 지평선 색 (안개 색도 이 값)
-  fog: [100, 520], sun: 2.7,                          // 안개 시작·끝 거리(m), 햇빛 세기
-  hemi: [0xd8ecff, 0x748f4a, .95],                    // 하늘빛, 땅 반사빛, 세기
-  terrain: { amp: 7, freq: 1 / 60, slopeW: 14, follow: true, base: null,
-             cols: { a: 0x79a64a, b: 0x9dbf5c, dirt: 0x9a8461, rock: 0x8b8272 } },
-  road: { tex: 'asphalt', tint: 0xfff1e0, shoulder: { kind: 'flat', tex: 'gravel' } },
-  roadside: {},                                       // 가로등·가드레일·시선유도봉
-  scenery: {
-    houses: { chance: .08, walls: [...], roofs: [...] },
-    rocks: { chance: .07, color: 0x8a857a },
-    trees: { broadleaf: [...], conifer: [...], coniferAbove: .62 },
-    mountains: { cols: {...}, far: { height: 210, snowLine: .55 }, near: { height: 70, snowLine: 2 } },
-  },
-};
+```json
+{
+  "id": "hill", "icon": "mountain", "tag": "언덕길",
+  "top": "#5aa8f5", "bot": "#eaf4ff",
+  "fog": [100, 520], "sun": 2.7,
+  "hemi": ["#d8ecff", "#748f4a", 0.95],
+  "terrain": { "amp": 7, "freq": 0.016667, "slopeW": 14, "follow": true, "base": null,
+               "cols": { "a": "#79a64a", "b": "#9dbf5c", "dirt": "#9a8461", "rock": "#8b8272" } },
+  "road": { "tex": "asphalt", "tint": "#fff1e0", "shoulder": { "kind": "flat", "tex": "gravel" } },
+  "roadside": {},
+  "scenery": {
+    "houses": { "chance": 0.08, "walls": [ … ], "roofs": [ … ] },
+    "rocks": { "chance": 0.07, "color": "#8a857a" },
+    "trees": { "broadleaf": [ … ], "conifer": [ … ], "coniferAbove": 0.62 },
+    "mountains": { "cols": { … }, "far": { "height": 210, "snowLine": 0.55 }, "near": { "height": 70, "snowLine": 2 } }
+  }
+}
 ```
 
+- `id`는 맵의 `theme` 값, `icon`과 `tag`는 계약 카드의 태그 아이콘(`src/ui/icons.js` 이름)과 글자입니다.
+- `top`, `bot`는 하늘 위쪽 색과 지평선 색(안개 색도 이 값), `fog`는 안개 시작·끝 거리(m), `sun`은 햇빛 세기, `hemi`는 하늘빛, 땅 반사빛, 세기입니다.
 - `road.shoulder` 는 갓길 모양입니다.
   - `{ kind: 'sidewalk' }`: 연석과 보도
   - `{ kind: 'flat', tex: 'gravel' }`: 자갈이나 콘크리트(`tex: 'concrete'`) 같은 평평한 갓길
@@ -242,10 +256,10 @@ export default {
   - `trees.clump` 는 야자수가 무리 지어 자라는 비율입니다.
   - `shrubs: { kind: 'bush' | 'fern', greens, density, atTrees, grass }` 는 덤불·고사리와 해변 풀입니다(선택).
   - `blocks.style: 'shops'` 면 빌딩 대신 차양과 간판이 달린 상가가 섭니다(`awnings`, `maxH`).
-  - `landmarks: [{ kind, at, side, dist, clear }]` 는 한 번만 세우는 건물입니다. `kind` 는 `ferris`(대관람차), `clocktower`(시계탑), `cafe`(카페)이고, `at: 'finish'` 면 도착 지점의 의뢰인 집 대신 섭니다. 새 종류는 `src/world/landmarks.js` 의 `LANDMARKS` 에 빌더를 추가합니다.
+  - `landmarks: [{ kind, at, side, dist, clear }]` 는 한 번만 세우는 건물입니다. `kind` 의 종류는 `src/themes/index.js` 의 landmarks 설명에 있고(대관람차, 시계탑, 학교, 풍차 등), 다른 맵의 랜드마크도 이름만 쓰면 됩니다. `at: 'finish'` 면 도착 지점의 의뢰인 집 대신 섭니다. 새 랜드마크는 `content/landmarks/` 에 JSON으로 만들 수 있습니다([CONTENT.md](CONTENT.md) 4절).
   - `mountains.near: null` 이면 가까운 산맥을 그리지 않습니다(해안).
 - 바다는 `sea: true`, 눈 내림은 `snow: true` 로 켭니다.
-- **새 테마 만들기:** 비슷한 테마 파일을 복사해 고친 뒤, `src/themes/index.js` 목록에 추가하고 `contracts.js` 의 `theme` 에 그 id 를 씁니다. 없는 테마 이름을 쓰면 시작할 때 콘솔에 경고가 뜹니다.
+- **새 테마 만들기:** 비슷한 테마 JSON을 복사해 고친 뒤, `content/index.json` 의 `themes` 에 추가하고 맵의 `theme` 에 그 id 를 씁니다. 없는 테마 이름을 쓰면 시작할 때 콘솔에 경고가 뜹니다.
 
 ---
 ## 5. 주변 오브젝트와 텍스처
@@ -253,12 +267,12 @@ export default {
 - **나무·바위·산·구름의 모양**: `src/world/props.js`
   - `broadleafGeo`, `coniferGeo`, `palmCrownGeo`, `rockGeo`, `cloudGeo`, `mountainRing`
   - 각 함수 안의 숫자(크기, 개수, 높이)를 바꾸면 됩니다.
-- **풍경 세트**(버스 정류장, 양 우리, 텐트 등): 테마 파일의 `scenery.sets`
-  - `{ kind: 'camels', every: 78, near: 4, far: 16 }` 는 약 78 m마다 하나를 갓길에서 4~16 m 떨어진 곳에 놓습니다. `every` 를 줄이면 더 자주 나옵니다.
-  - 종류와 모양은 `src/world/sets.js`, 나머지 옵션은 `src/world/placement.js` 의 주석에 있습니다. 자리가 겹치면 알아서 다른 곳을 찾거나 건너뜁니다.
+- **풍경 세트**(버스 정류장, 양 우리, 텐트 등): 테마 JSON의 `scenery.sets`
+  - `{ "kind": "camels", "every": 78, "near": 4, "far": 16 }` 는 약 78 m마다 하나를 갓길에서 4~16 m 떨어진 곳에 놓습니다. `every` 를 줄이면 더 자주 나옵니다.
+  - 종류와 모양은 `src/world/sets.js` 와 `content/sets/`, 나머지 옵션은 `src/world/placement.js` 의 주석에 있습니다. 자리가 겹치면 알아서 다른 곳을 찾거나 건너뜁니다.
 - **배치 밀도**: `src/world/scenery.js`
   - `N = C.L / 3` 이 나무 등 배치 시도 횟수입니다.
-  - 건물, 집, 바위의 비율은 테마 파일의 `scenery` 에서 정합니다(4장).
+  - 건물, 집, 바위의 비율은 테마 JSON의 `scenery` 에서 정합니다(4장).
 - **텍스처**: `src/render/envTextures.js`
   - 모든 텍스처는 그림 파일 없이 코드로 그립니다.
   - 새 텍스처는 같은 형식으로 함수를 추가하고 `getTex('이름')` 으로 씁니다.
@@ -286,12 +300,14 @@ localStorage.removeItem('loadgo_save_v1')   // 저장 초기화 (새로고침 �
 ## 코드 구조 한눈에 보기
 
 ```
+content/     ← 짐, 맵(계약), 테마, 일부 세트·랜드마크 JSON (주로 여기를 고치면 됩니다)
+  index.json ← 게임이 읽을 파일 목록 (maps 순서 = 계약 게시판 순서)
 src/
-  data/      ← 숫자와 목록 (주로 여기를 고치면 됩니다)
+  data/      ← JSON 읽기, 짐 계산, 트럭·업그레이드 수치(progression.js)
   world/     ← 코스·지형·도로·트럭·배경 모델 생성
   mechanics/ ← 기믹 하나 = 파일 하나 (방지턱, 포트홀, 강풍, 비포장, 눈길, 신호등, 횡단보도)
   equipment/ ← 장비 하나 = 파일 하나 (고정 스트랩, 임시 칸막이, 완충 팔레트)
-  themes/    ← 테마 하나 = 파일 하나 (시내, 언덕, 해안, 설산)
+  themes/    ← 테마 목록과 테마 항목 설명 (테마 자체는 content/themes/)
   render/    ← 렌더러, 조명, 하늘, 텍스처
   physics/   ← Rapier 물리 월드, 짐 시뮬레이션
   game/      ← 적재·주행·카메라·정산 등 게임 흐름

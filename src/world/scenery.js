@@ -1,6 +1,6 @@
 // Scenery beyond the road: start/finish gates, client houses, trees,
 // buildings, rocks, distant mountains and clouds. What grows and stands here
-// comes from the theme's `scenery` recipe (src/themes/).
+// comes from the theme's `scenery` recipe (content/themes/).
 import * as THREE from 'three';
 import { V3, rngOf } from '../core/util.js';
 import { mat, getTex, textTex } from '../render/textures.js';

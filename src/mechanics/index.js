@@ -7,7 +7,7 @@
 // mechanic directly: it calls the helpers at the bottom of this file.
 //
 // Adding a mechanic = write `src/mechanics/<name>.js`, add it to MECHANICS,
-// and use its `key` in a contract (src/data/contracts.js).
+// and use its `key` in a contract (content/maps/<id>.json).
 // Rules for maps and mechanics: docs/DEVELOPMENT.md.
 //
 // ─── Mechanic definition ─────────────────────────────────────────────────

@@ -61,7 +61,7 @@ export function buildRoad(C, group) {
     add(buildStrip(cl, s0, s1, { vScale: 3 }), vergeM, { solid: true });
   }
 
-  // ---- shoulders: the theme picks the kind (src/themes/, road.shoulder)
+  // ---- shoulders: the theme picks the kind (content/themes/, road.shoulder)
   C.sidewalkH = 0;
   for (const sd of [-1, 1]) {
     const cols = (list) => (sd < 0 ? list.map(c => ({ ...c, o: -c.o })).reverse() : list);

@@ -1,7 +1,7 @@
 // Contract unlock requirements.
 //
 // A contract may list what the player needs before it opens, in its `unlock`
-// field (src/data/contracts.js). Every requirement in the list must hold.
+// field (content/maps/<id>.json). Every requirement in the list must hold.
 // Without `unlock`, a contract opens when the one before it is cleared (the
 // first contract is always open).
 //

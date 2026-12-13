@@ -6,7 +6,7 @@
 // later the startled driver brakes: the cargo lurches forward. Two blows: swerve →
 // sudden braking. The hollow under the water also jolts that side.
 //   contract: puddles: [[frac, side, length m], ...]   side: −1 = kerb side (right wheels), 1 = centre-line side
-//   (Rain falling, the dark sky and wet road belong to the THEME, e.g. src/themes/rainnight.js.)
+//   (Rain falling, the dark sky and wet road belong to the THEME, e.g. content/themes/rainnight.json.)
 import * as THREE from 'three';
 import { ctx, DS } from '../core/ctx.js';
 import { Snd } from '../systems/audio.js';

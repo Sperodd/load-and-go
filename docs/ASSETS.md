@@ -4,7 +4,7 @@
 새 짐이나 소리를 추가할 때 여기부터 채우고, 코드에 반영한 뒤 **상태** 칸을 바꿔 주세요.
 
 - 무게·가치·내구도 같은 **밸런스 숫자의 기준은 코드**입니다(`src/data/*.js`). 여기 적힌 숫자는 참고용이고, 다르면 코드가 맞습니다. 자세한 설계 의도는 [GDD](GDD.md)에 있습니다.
-- 화물 소리의 실제 설정은 `src/data/items.js`의 `SOUNDS` 표입니다. 이 문서를 바꾸면 그 표도 같이 고쳐 주세요.
+- 화물 소리의 실제 설정은 짐마다 `content/items/<짐>.json`의 `"sound"`입니다. 이 문서를 바꾸면 그 값도 같이 고쳐 주세요.
 - 소리 이름은 `assets/audio/sfx/` 안의 파일 묶음 이름입니다. 예를 들어 `impactSoft_medium`은 `impactSoft_medium_000.ogg` ~ `_004.ogg` 5개 중 하나를 무작위로 재생한다는 뜻입니다.
 - 소리는 [tools/sound-preview.html](../tools/sound-preview.html)에서 들어볼 수 있습니다(로컬 서버 실행 후 `/tools/sound-preview.html`).
 
@@ -19,7 +19,7 @@
 
 ---
 
-## 1. 화물 (`src/data/items.js`)
+## 1. 화물 (`content/items/`)
 
 | ID | 이름 | 이모지 | 재질 | 무게 kg | 내구도 | 내려놓기 소리 | 부딪힘 소리 | 파손 소리 | 상태 |
 |---|---|---|---|---|---|---|---|---|---|
@@ -120,7 +120,7 @@
 
 ---
 
-## 3. 도로와 환경 (`src/themes/`, `src/data/contracts.js`)
+## 3. 도로와 환경 (`content/themes/`, `content/maps/`)
 
 ### 3.1 도로 이벤트
 
