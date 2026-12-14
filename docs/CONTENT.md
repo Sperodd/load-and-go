@@ -5,7 +5,7 @@ JSON은 사람, Claude, 그리고 나중에 만들 편집 프로그램이 모두
 
 | 종류 | 폴더 | 현재 상태 |
 |---|---|---|
-| 짐 | [`content/items/`](../content/items/) | 72개 전부 JSON. 일부는 [`tools/items/`](../tools/items/)의 생성 스크립트로 만들어요([2절](#생성-스크립트로-만들기-부품이-많은-짐)) |
+| 짐 | [`content/items/`](../content/items/) | 82개 전부 JSON. 일부는 [`tools/items/`](../tools/items/)의 생성 스크립트로 만들어요([2절](#생성-스크립트로-만들기-부품이-많은-짐)) |
 | 맵 (계약) | [`content/maps/`](../content/maps/) | 15개 전부 JSON |
 | 테마 | [`content/themes/`](../content/themes/) | 15개 전부 JSON |
 | 세트 | [`content/sets/`](../content/sets/) | `kiosk`만 JSON. 나머지는 `src/world/sets.js` 코드 |

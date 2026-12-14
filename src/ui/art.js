@@ -550,7 +550,7 @@ export const CARGO = {
     <circle cx="16" cy="18" r="11.5"/>
     <rect x="11.6" y="5.7" width="8.8" height="2.8" rx="1.4" fill="${P.white}" stroke-width="1.3"/>`,
 
-  // ---- everyday cargo added in 2.23 (sources in tools/items/)
+  // ---- everyday cargo added in 2.23 and 2.24 (sources in tools/items/)
   dresser: `
     <path d="M8 27v2.5M24 27v2.5" stroke-width="2.2"/>
     <rect x="5" y="6" width="22" height="21.5" rx="1.5" fill="${P.wood}"/>
@@ -626,6 +626,85 @@ export const CARGO = {
     <path d="M19.5 6.5 21 5h2.5L24 6.5 24.5 17H19z" fill="${P.yellow}"/>
     <path d="M5 4h22M6 4v23M26 4v23" stroke-width="2"/>
     <path d="M3 27h6M23 27h6" stroke-width="2.4"/>`,
+
+  'rice-cooker': `
+    <path d="M6 13h20v12a3 3 0 0 1-3 3H9a3 3 0 0 1-3-3z" fill="${P.white}"/>
+    <path d="M5 13c0-5 5-7 11-7s11 2 11 7z" fill="#b83a3a"/>
+    <rect x="13" y="4" width="6" height="3" rx="1" fill="#3d4452" stroke-width="1.2"/>
+    <rect x="11" y="17" width="10" height="5" rx="1" fill="#3d4452" stroke-width="1.2"/>
+    <rect x="13" y="18.8" width="4" height="1.4" fill="${P.led}" stroke="none"/>
+    <path d="M3 18h3M26 18h3" stroke-width="2.4"/>`,
+
+  'air-purifier': `
+    <rect x="9" y="5" width="14" height="24" rx="2" fill="${P.white}"/>
+    <ellipse cx="16" cy="5.5" rx="5.5" ry="1.6" fill="${P.metalLight}" stroke-width="1.2"/>
+    <path d="M12 16h8M12 19h8M12 22h8M12 25h8" stroke="${P.metalDark}" stroke-width="1.2"/>
+    <rect x="13" y="9" width="6" height="3" rx=".8" fill="#3d4452" stroke-width="1"/>
+    <circle cx="16" cy="10.5" r=".9" fill="${P.water}" stroke="none"/>`,
+
+  vanity: `
+    <path d="M7 27v2.5M25 27v2.5" stroke-width="2.2"/>
+    <rect x="9" y="2.5" width="14" height="13" rx="6" fill="${P.white}"/>
+    <rect x="11.5" y="5" width="9" height="8.5" rx="4" fill="${P.glass}" stroke-width="1.2"/>
+    <path d="M14 7.5l3-1.5" stroke="#fff" stroke-width="1.2"/>
+    <rect x="3" y="15.5" width="26" height="3" rx="1" fill="#e0cfb6"/>
+    <rect x="4.5" y="18.5" width="8" height="9" rx=".8" fill="${P.white}" stroke-width="1.2"/>
+    <rect x="19.5" y="18.5" width="8" height="9" rx=".8" fill="${P.white}" stroke-width="1.2"/>
+    <g fill="${P.cardDark}" stroke="none"><circle cx="8.5" cy="21.5" r="1"/><circle cx="23.5" cy="21.5" r="1"/><circle cx="8.5" cy="25" r="1"/><circle cx="23.5" cy="25" r="1"/></g>`,
+
+  'low-table': `
+    <path d="M7 18v9M25 18v9" stroke-width="2.6"/>
+    <path d="M10.5 18v6M21.5 18v6" stroke-width="2"/>
+    <path d="M3 14.5 9 10h14l6 4.5z" fill="${P.wood}"/>
+    <rect x="3" y="14.5" width="26" height="3.5" rx="1" fill="${P.woodDark}"/>`,
+
+  'drawer-cart': `
+    <rect x="8" y="3" width="16" height="26" rx="1.5" fill="${P.white}"/>
+    <rect x="10" y="5" width="12" height="5" rx=".8" fill="#dfe9ee" stroke-width="1.1"/>
+    <rect x="10" y="11.5" width="12" height="5" rx=".8" fill="#dfe9ee" stroke-width="1.1"/>
+    <rect x="10" y="18" width="12" height="5" rx=".8" fill="#dfe9ee" stroke-width="1.1"/>
+    <rect x="10" y="24.5" width="12" height="3" rx=".8" fill="#dfe9ee" stroke-width="1.1"/>
+    <path d="M14 8h4M14 14.5h4M14 21h4" stroke="${P.metalDark}" stroke-width="1.4"/>`,
+
+  'guitar-case': `
+    <path d="M17.5 13.5 27 4l2 2-9.5 9.5z" fill="#3d4452"/>
+    <circle cx="11.5" cy="21" r="8" fill="#3d4452"/>
+    <circle cx="16" cy="16" r="5.6" fill="#3d4452"/>
+    <path d="M7 25.5a6.3 6.3 0 0 1 0-9M12 12.5a4.3 4.3 0 0 1 7 0" stroke="${P.metalLight}" stroke-width="1.1"/>
+    <rect x="9" y="17.5" width="4" height="2.4" rx=".6" fill="#d9b86b" stroke-width="1" transform="rotate(-45 11 18.7)"/>`,
+
+  'drying-rack': `
+    <path d="M7 4v24M25 4v24" stroke-width="2.4"/>
+    <path d="M7 8h18M7 12h18M7 16h18M7 20h18M7 24h18" stroke="${P.metal}" stroke-width="1.3"/>
+    <rect x="5.5" y="2" width="3" height="3.5" rx="1" fill="${P.blue}" stroke-width="1.1"/>
+    <rect x="23.5" y="2" width="3" height="3.5" rx="1" fill="${P.blue}" stroke-width="1.1"/>
+    <rect x="5.5" y="26.5" width="3" height="3.5" rx="1" fill="${P.blue}" stroke-width="1.1"/>
+    <rect x="23.5" y="26.5" width="3" height="3.5" rx="1" fill="${P.blue}" stroke-width="1.1"/>`,
+
+  'shoe-cabinet': `
+    <rect x="6" y="3" width="20" height="26" rx="1.5" fill="#e8dfd0"/>
+    <rect x="8" y="5" width="7.5" height="22" rx=".8" fill="#f6f0e4" stroke-width="1.2"/>
+    <rect x="16.5" y="5" width="7.5" height="22" rx=".8" fill="#f6f0e4" stroke-width="1.2"/>
+    <path d="M14 13v4M18 13v4" stroke="${P.metalDark}" stroke-width="1.6"/>
+    <path d="M5 3h22" stroke-width="2.2"/>`,
+
+  'golf-bag': `
+    <path d="M12.5 8 10.5 5.2M16 8V5M19.5 8 21.5 5.2" stroke-width="1.8"/>
+    <g fill="${P.metalLight}" stroke-width="1.1"><ellipse cx="10.5" cy="5" rx="2" ry="1.3"/><ellipse cx="21.5" cy="5" rx="2" ry="1.3"/></g>
+    <circle cx="16" cy="4" r="1.8" fill="#3d4452" stroke-width="1.1"/>
+    <path d="M12 12c-6 4-6 10 0 14" stroke-width="4"/>
+    <path d="M12 12c-6 4-6 10 0 14" stroke="#7d8da3" stroke-width="1.6"/>
+    <path d="M10 8h12v18a3 3 0 0 1-3 3h-6a3 3 0 0 1-3-3z" fill="#1f3a5f"/>
+    <rect x="9.5" y="7" width="13" height="3" rx="1" fill="${P.white}"/>
+    <rect x="13" y="14" width="6" height="9" rx="1.2" fill="#2d5a8f" stroke-width="1.2"/>`,
+
+  'standing-ac': `
+    <rect x="10" y="2" width="12" height="27.5" rx="2" fill="${P.white}"/>
+    <path d="M12 5h8M12 7h8M12 9h8" stroke="${P.metalDark}" stroke-width="1.2"/>
+    <rect x="12" y="11.5" width="8" height="12" rx="1" fill="#e6e9ec" stroke-width="1.1"/>
+    <rect x="13.5" y="14" width="5" height="2.5" rx=".5" fill="#3d4452" stroke="none"/>
+    <path d="M14.5 15.2h3" stroke="${P.water}" stroke-width="1"/>
+    <path d="M12 26h8" stroke="${P.metalDark}" stroke-width="1.2"/>`,
 };
 
 // ---------------------------------------------------------- loading equipment
