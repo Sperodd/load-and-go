@@ -54,18 +54,23 @@ export function requirementsOf(idx) {
   return idx > 0 ? [{ cleared: CONTRACTS[idx - 1].id }] : [];
 }
 
-/** { open, reqs: [{ text, ok }] } for the contract at `idx`. */
-export function lockState(idx, s = save) {
-  const reqs = requirementsOf(idx).map(r => { const k = kindOf(r); return { text: k.text(r), ok: k.ok(r, s) }; });
+/** { open, reqs: [{ text, ok }] } for any requirement list (contracts, garage cosmetics). */
+export function reqsState(list = [], s = save) {
+  const reqs = list.map(r => { const k = kindOf(r); return k ? { text: k.text(r), ok: k.ok(r, s) } : { text: '?', ok: false }; });
   return { open: reqs.every(r => r.ok), reqs };
 }
+/** { open, reqs } for the contract at `idx`. */
+export const lockState = (idx, s = save) => reqsState(requirementsOf(idx), s);
+
+/** Problem with one requirement's data (string) or null. */
+export function reqProblem(r) { const k = kindOf(r); return k ? k.check(r) : `알 수 없는 해금 조건 ${JSON.stringify(r)}`; }
 export const isUnlocked = idx => lockState(idx).open;
 
 /** Log broken unlock data once at startup. */
 export function checkUnlocks() {
   CONTRACTS.forEach((c, i) => {
     for (const r of requirementsOf(i)) {
-      const k = kindOf(r), e = k ? k.check(r) : `알 수 없는 해금 조건 ${JSON.stringify(r)}`;
+      const e = reqProblem(r);
       if (e) console.warn(`[계약 ${c.id} ${c.title}] 해금 조건: ${e}`);
     }
   });

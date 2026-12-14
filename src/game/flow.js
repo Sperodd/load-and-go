@@ -9,7 +9,8 @@ import { Snd } from '../systems/audio.js';
 import { camera, controls } from '../render/stage.js';
 import { tintItem } from '../render/itemVisual.js';
 import { buildCourse } from '../world/course.js';
-import { buildTruck, setTruckPose } from '../world/truck.js';
+import { buildTruck, setTruckPose, applyLivery } from '../world/truck.js';
+import { owns, cleanName, DEFAULT_NAME } from '../data/cosmetics.js';
 import { createLocalWorld, createFallenWorld } from '../physics/worlds.js';
 import { prepareProfile, resetDrive } from './drive.js';
 import { makeItems, clearItems, selectType, selectEquip, ghost } from './loading.js';
@@ -17,10 +18,11 @@ import { equipCost, usedCount, EQUIP_BY_ID } from '../equipment/index.js';
 import { resetCamLook } from './camera.js';
 import { startTour, stopTour } from './tour.js';
 import { settle } from './settlement.js';
-import { isUnlocked } from './unlock.js';
+import { isUnlocked, reqsState } from './unlock.js';
 import { departChecks } from '../mechanics/index.js';
 import { showScreen, updateMoney, toast, floater, confirmBox, hideConfirm } from '../ui/common.js';
 import { renderContracts, renderGarage } from '../ui/menu.js';
+import { showGarageTab, leaveGarage } from '../ui/cosmetics.js';
 import { renderInv, renderLoadStats, renderGhostInfo, guideDone } from '../ui/loadHud.js';
 import { buildRouteBar, renderCargo } from '../ui/driveHud.js';
 import { renderResult } from '../ui/result.js';
@@ -52,7 +54,7 @@ on('drive:arrive', () => toast(`${icon('flag')} 도착! 짐 상태를 확인하�
 
 // ---- screens
 export function goMenu() {
-  ctx.state = 'menu'; controls.enabled = false; Snd.engine(false, 0, 0);
+  ctx.state = 'menu'; controls.enabled = false; Snd.engine(false, 0, 0); leaveGarage();
   if (ghost.obj) selectType(null);
   showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i, true); }, ctx.curIdx); updateMoney();   // open on the page of the last contract played
   garageHint($('#btnGarage'));
@@ -63,8 +65,24 @@ const garageHint = btn => btn?.classList.toggle('pulseHint', !!save.cleared.c1 &
 
 export function goGarage() {
   ctx.state = 'menu'; showScreen('#garage'); setPref('garageVisited', true);
-  renderGarage(buyUpgrade);
+  renderGarage(buyUpgrade); garageTab(getPref('garageTab', 'upg'));
 }
+export function garageTab(t) { setPref('garageTab', t); showGarageTab(t, COS); }
+
+// ---- garage 꾸미기 tab (looks only, data/cosmetics.js)
+const COS = {
+  buy(c) {
+    if (owns(c) || save.money < c.price || !reqsState(c.unlock).open) return;
+    save.money -= c.price; save.cos.owned[c.id] = true; save.cos.equip[c.slot] = c.id;
+    persist(); updateMoney(); Snd.cash(); toast(`${icon('palette')} ${c.name} 장착 완료!`, 'good');
+  },
+  equip(c) { if (!owns(c)) return; save.cos.equip[c.slot] = c.id; persist(); Snd.click(); },
+  rename(text) {
+    const n = cleanName(text); save.cos.name = n === DEFAULT_NAME ? '' : n; persist(); Snd.click();
+    toast(`${icon('tag')} 문에 「${(n || DEFAULT_NAME).replace(/[&<>"]/g, ch => `&#${ch.charCodeAt(0)};`)}」 로고를 새겼어요`, 'good');
+  },
+  preview: look => applyLivery(look),
+};
 
 function buyUpgrade(u, nx) {
   save.money -= nx[1]; save.upg[u.k]++; persist(); updateMoney(); Snd.cash();

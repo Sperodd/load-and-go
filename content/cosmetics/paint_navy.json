@@ -1,0 +1,7 @@
+{
+  "slot": "paint",
+  "name": "남색",
+  "price": 120000,
+  "colors": { "cab": "#2c4a86", "railCap": "#2c4a86", "logo": "#2c4a86" },
+  "unlock": [{ "stars": 15 }]
+}

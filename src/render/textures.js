@@ -53,12 +53,18 @@ const TEXGEN = {
     g.fillStyle = '#ffffff'; g.fillRect(0, 0, w, h);
     for (let y = 0; y < 4; y++) for (let x = 0; x < 4; x++) { g.fillStyle = Math.random() < .25 ? '#ffe9a8' : '#5d7ea6'; g.fillRect(x * 32 + 6, y * 32 + 8, 20, 18); }
   }, true),
-  logo: () => canvasTex(512, 256, (g, w, h) => {
-    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 40); g.fill();
-    g.fillStyle = '#1b2238'; g.textAlign = 'center'; g.font = '900 108px sans-serif'; g.fillText('LOAD&GO', w / 2, 140);
-    g.fillStyle = '#ff8a1f'; g.font = 'bold 46px sans-serif'; g.fillText('이삿짐 운송 · 1588-0000', w / 2, 210);
-  }),
 };
+
+/** Door logo: company name (shrunk to fit) over a line in the accent colour. A new texture each call: the caller owns it. */
+export function logoTex(name = 'LOAD&GO', accent = '#ff8a1f') {
+  return canvasTex(512, 256, (g, w, h) => {
+    g.fillStyle = '#fff'; g.beginPath(); g.roundRect(8, 8, w - 16, h - 16, 40); g.fill();
+    g.fillStyle = '#1b2238'; g.textAlign = 'center'; g.font = '900 108px sans-serif';
+    const fit = Math.min(108, 108 * (w - 64) / Math.max(1, g.measureText(name).width));
+    g.font = `900 ${fit}px sans-serif`; g.textBaseline = 'alphabetic'; g.fillText(name, w / 2, 100 + fit * .37);
+    g.fillStyle = accent; g.font = 'bold 46px sans-serif'; g.fillText('이삿짐 운송 · 1588-0000', w / 2, 210);
+  });
+}
 
 const texCache = {};
 /** Shared, cached texture by key. Clone it if you need a different repeat. */

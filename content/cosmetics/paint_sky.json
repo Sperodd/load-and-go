@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "하늘색",
+  "price": 40000,
+  "colors": { "cab": "#4aa3e8", "railCap": "#4aa3e8", "logo": "#2f7fc4" }
+}

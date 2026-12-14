@@ -15,6 +15,7 @@ export const ctx = {
   simSpeed: 1,
   paused: false,          // settings panel open during a stage: no simulation steps
   camMode: 0,
+  viewInsetR: 0,      // px of screen covered by a side panel on the right (garage 꾸미기 tab): menu camera keeps the truck clear of it
 };
 
 /** Drive-simulation state (truck progress, suspension, fictitious forces). */

@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "버건디",
+  "price": 100000,
+  "colors": { "cab": "#9c2f3f", "railCap": "#9c2f3f", "logo": "#9c2f3f" }
+}

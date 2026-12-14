@@ -9,7 +9,7 @@ import { updateTour } from './tour.js';
 
 export const CAM_NAMES = ['추적 시점', '측면 시점', '적재함 시점', '영화 시점'];   // button label (input.js adds the icon)
 const camLook = new V3();
-let cin = null, menuAng = 0;
+let cin = null, menuAng = 0, menuR = 13;
 
 export function resetCamLook(p) { camLook.copy(p); }
 export function cycleCam() { ctx.camMode = (ctx.camMode + 1) % CAM_NAMES.length; cin = null; return CAM_NAMES[ctx.camMode]; }
@@ -20,9 +20,17 @@ export function updateCamera(dt) {
   if (st === 'tour') { updateTour(dt); return; }
   const P = truck.group.position;
   if (st === 'menu') {
-    menuAng += dt * .12; const r = 13;
-    camera.position.set(P.x + Math.cos(menuAng) * r, P.y + 4.5, P.z + Math.sin(menuAng) * r);
-    camLook.lerp(P.clone().add(new V3(0, 1.5, 0)), 1 - Math.exp(-dt * 3)); camera.lookAt(camLook); return;
+    menuAng += dt * .12;
+    // garage 꾸미기 tab: closer, and the look point slides right so the truck sits left of the side panel
+    const side = Math.min(.6, ctx.viewInsetR / innerWidth), r = side ? 10 : 13;
+    menuR += (r - menuR) * (1 - Math.exp(-dt * 3));
+    camera.position.set(P.x + Math.cos(menuAng) * menuR, P.y + (side ? 3.2 : 4.5), P.z + Math.sin(menuAng) * menuR);
+    const want = P.clone().add(new V3(0, 1.5, 0));
+    if (side) {
+      const halfW = menuR * Math.tan(camera.fov * Math.PI / 360) * camera.aspect;
+      want.addScaledVector(new V3(-Math.sin(menuAng), 0, Math.cos(menuAng)), -side * halfW);
+    }
+    camLook.lerp(want, 1 - Math.exp(-dt * 3)); camera.lookAt(camLook); return;
   }
   if (st === 'result') {
     menuAng += dt * .1;

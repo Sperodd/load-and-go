@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "크림",
+  "price": 60000,
+  "colors": { "cab": "#f2e3b8", "railCap": "#d9b86a", "logo": "#b8862a" }
+}

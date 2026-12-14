@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "민트",
+  "price": 40000,
+  "colors": { "cab": "#4fc9a6", "railCap": "#4fc9a6", "logo": "#2a9d7e" }
+}

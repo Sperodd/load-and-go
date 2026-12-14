@@ -207,7 +207,7 @@
 | Impact Sounds (효과음 60개) | Kenney | https://kenney.nl/assets/impact-sounds | CC0 1.0 | 필수 아님 (`assets/audio/sfx/KENNEY_LICENSE.txt`) |
 | Happy Clappy Loop (배경음악) | OwlishMedia | https://opengameart.org/content/happy-clappy-loop | CC0 1.0 | 필수 아님 |
 | 엔진음, UI 효과음 | 프로젝트 자체 코드 | `src/systems/` | — | — |
-| UI 아이콘 (버튼·HUD·기믹·테마·업그레이드 52종) | Lucide v1.90.0 | https://lucide.dev | ISC | 필수 (저작권·허가 문구 유지, 아래 전문) |
+| UI 아이콘 (버튼·HUD·기믹·테마·업그레이드·꾸미기 55종) | Lucide v1.90.0 | https://lucide.dev | ISC | 필수 (저작권·허가 문구 유지, 아래 전문) |
 
 > CC-BY처럼 크레딧이 필요한 에셋을 추가하면 이 표에 꼭 적고, 게임 안 크레딧 화면에도 넣어야 합니다.
 

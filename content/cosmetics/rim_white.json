@@ -1,0 +1,8 @@
+{
+  "slot": "rim",
+  "name": "흰색",
+  "price": 30000,
+  "colors": { "rim": "#eef0f2" },
+  "metal": 0.1,
+  "rough": 0.45
+}

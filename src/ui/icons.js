@@ -77,6 +77,9 @@ const PATHS = {
   'crosswalk': '<path d="M5 4v16"/><path d="M9.67 4v16"/><path d="M14.33 4v16"/><path d="M19 4v16"/>',   // custom
   'suspension': '<path d="M12 2v3"/><path d="m8 5 8 2-8 2 8 2-8 2 8 2"/><path d="M12 15v3"/><circle cx="12" cy="20" r="2"/>',   // custom
   'crane': '<path d="M6 22V2"/><path d="M2 6h20"/><path d="M2 6l4-4 8 4"/><path d="M18 6v7"/><path d="M16 13h4v3h-4z"/><path d="M3 22h6"/>',   // custom
+  'palette': '<path d="M12 22a1 1 0 0 1 0-20 10 9 0 0 1 10 9 5 5 0 0 1-5 5h-2.25a1.75 1.75 0 0 0-1.4 2.8l.3.4a1.75 1.75 0 0 1-1.4 2.8z"/><circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/>',
+  'disc': '<circle cx="12" cy="12" r="10"/><circle cx="12" cy="12" r="2"/>',
+  'tag': '<path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/>',
   'maple-leaf': '<path d="M12 2l1.5 4 3-1.5-.5 4 4-1-1.5 3.5 2.5 1.5-5 2 .5 2.5-4.5-1-4.5 1 .5-2.5-5-2 2.5-1.5L4 7.5l4 1-.5-4 3 1.5z"/><path d="M12 16v6"/>',   // custom
 };
 

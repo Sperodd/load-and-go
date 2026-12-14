@@ -1,0 +1,8 @@
+{
+  "slot": "rim",
+  "name": "무광 검정",
+  "price": 30000,
+  "colors": { "rim": "#2a2d33" },
+  "metal": 0.3,
+  "rough": 0.65
+}

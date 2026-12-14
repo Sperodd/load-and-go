@@ -6,7 +6,7 @@ import { canvas } from './render/stage.js';
 import { pointer, placeGhost, pickBack, selectEquip, unloadAll, rotateGhost } from './game/loading.js';
 import { cycleCam } from './game/camera.js';
 import { skipTour } from './game/tour.js';
-import { depart, goMenu, goGarage, unloadToMenu, cycleSimSpeed, exitStage } from './game/flow.js';
+import { depart, goMenu, goGarage, garageTab, unloadToMenu, cycleSimSpeed, exitStage } from './game/flow.js';
 import { initSettings, settingsOpen, openSettings, closeSettings } from './ui/settings.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
 import { openControlsTutorial } from './ui/tutorial.js';
@@ -64,6 +64,7 @@ export function bindInput() {
   $('#btnBackMenu').onclick = () => { Snd.click(); unloadToMenu(); };
   $('#btnGarage').onclick = () => { Snd.init(); Snd.click(); goGarage(); };
   $('#btnGarageBack').onclick = () => { Snd.click(); goMenu(); };
+  for (const b of document.querySelectorAll('#garageTabs button')) b.onclick = () => { Snd.click(); garageTab(b.dataset.tab); };
   $('#btnSpeed').onclick = () => { cycleSimSpeed(); Snd.click(); };
   $('#btnCam').onclick = camCycle;
   $('#btnSound').onclick = () => { Snd.init(); Snd.setOn(!Snd.on); $('#btnSound').innerHTML = icon(Snd.on ? 'volume-2' : 'volume-x'); };

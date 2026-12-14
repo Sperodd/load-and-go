@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "숲 초록",
+  "price": 80000,
+  "colors": { "cab": "#3f9d58", "railCap": "#3f9d58", "logo": "#2e7d44" }
+}

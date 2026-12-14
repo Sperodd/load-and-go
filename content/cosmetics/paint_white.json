@@ -1,0 +1,7 @@
+{
+  "slot": "paint",
+  "name": "설원 흰색",
+  "price": 150000,
+  "colors": { "cab": "#f1f3f5", "railCap": "#ff8a1f", "logo": "#ff8a1f" },
+  "unlock": [{ "stars": 30 }]
+}

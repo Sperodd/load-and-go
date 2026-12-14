@@ -1,4 +1,4 @@
-// Persistent progress (money, upgrade levels, cleared contracts, best stars).
+// Persistent progress (money, upgrade levels, cleared contracts, best stars, truck cosmetics).
 import { UPGRADES } from '../data/progression.js';
 
 const SAVE_KEY = 'loadgo_save_v1';
@@ -8,6 +8,8 @@ function load() {
   try { s = JSON.parse(localStorage.getItem(SAVE_KEY)); } catch { s = null; }
   if (!s) s = { money: 0, upg: {}, cleared: {}, best: {} };
   for (const u of UPGRADES) s.upg[u.k] ??= 0;
+  // garage cosmetics (data/cosmetics.js): bought ids, equipped id per slot, company name on the doors
+  s.cos ??= {}; s.cos.owned ??= {}; s.cos.equip ??= {}; s.cos.name ??= '';
   return s;
 }
 

@@ -9,13 +9,15 @@
 // bodywork: the front wheels sit in real wheel arches cut into the cab, the
 // rear wheels under fenders, and wheel travel relative to the body is clamped
 // to less than those gaps (see setTruckPose).
+// Garage cosmetics (data/cosmetics.js) only recolour shared materials: applyLivery().
 import * as THREE from 'three';
 import { ctx, DS } from '../core/ctx.js';
 import { V3 } from '../core/util.js';
 import { TRUCKS, RAIL } from '../data/progression.js';
 import { save } from '../systems/save.js';
 import { scene } from '../render/stage.js';
-import { mat, getTex, disposeObj } from '../render/textures.js';
+import { mat, getTex, disposeObj, logoTex } from '../render/textures.js';
+import { truckLook } from '../data/cosmetics.js';
 import { roadSample, LANE } from './roadFrame.js';
 import { laneShift } from '../mechanics/index.js';
 
@@ -55,6 +57,8 @@ export function buildTruck() {
     chassis: mat(PAINT.chassis, .8), chrome: mat(0xd8dde2, .18, .9), glass: new THREE.MeshStandardMaterial({ color: 0x1b2838, roughness: .05, metalness: .6, side: THREE.DoubleSide }),
     head: mat(0xfff7dd, .2, 0, 0xfff2c0), amber: mat(0xffa21f, .3, 0, 0xff8a00), red: mat(0xff3030, .35, 0, 0xaa0000), white: mat(0xf4f4f4, .3, 0, 0x777777),
     rail: mat(PAINT.rail, .45, .5), railCap: mat(PAINT.railCap, .4, .2),
+    rim: mat(0xc4cad1, .3, .8), hub: mat(0x8d949c, .35, .8),
+    logo: new THREE.MeshStandardMaterial({ roughness: .5, transparent: true }),   // map set by applyLivery
   };
   const box = (w, h, d, m, x, y, z, par = body) => {
     const ms = new THREE.Mesh(new THREE.BoxGeometry(w, h, d), m); ms.position.set(x, y, z);
@@ -79,8 +83,25 @@ export function buildTruck() {
   }
 
   scene.add(group);
-  ctx.truck = { spec: T, group, body, cargoRoot, bedFloor, wheels };
+  ctx.truck = { spec: T, group, body, cargoRoot, bedFloor, wheels, mats: M, logoKey: null };
+  applyLivery();
   return ctx.truck;
+}
+
+const hex = c => '#' + c.toString(16).padStart(6, '0');
+/** Recolour the truck: cab paint, rail caps, rims and the door logo. look = truckLook() (equipped, or a garage preview). */
+export function applyLivery(look = truckLook()) {
+  const t = ctx.truck; if (!t) return;
+  const M = t.mats;
+  M.paint.color.setHex(look.cab); M.railCap.color.setHex(look.railCap);
+  M.rim.color.setHex(look.rim); M.rim.metalness = look.rimMetal; M.rim.roughness = look.rimRough;
+  M.hub.color.setHex(look.rim).multiplyScalar(.78); M.hub.metalness = look.rimMetal; M.hub.roughness = look.rimRough + .05;
+  const key = look.name + '|' + look.logo;
+  if (t.logoKey !== key) {
+    const old = M.logo.map;
+    M.logo.map = logoTex(look.name, hex(look.logo)); M.logo.needsUpdate = true; t.logoKey = key;
+    old?.dispose();
+  }
 }
 
 // ---------------------------------------------------------------- cab
@@ -132,7 +153,7 @@ function buildCab(T, D, body, M, box) {
     // door logo between the arch and the belt line
     const lh = Math.min(.34, belt - .1 - (R + R + ARCH_GAP)), lw = lh * 2;
     if (lh > .12) {
-      const logo = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), new THREE.MeshStandardMaterial({ map: getTex('logo'), roughness: .5, transparent: true }));
+      const logo = new THREE.Mesh(new THREE.PlaneGeometry(lw, lh), M.logo);
       logo.position.set(sd * (sideX + .008), (belt - .1 + 2 * R + ARCH_GAP) / 2, Math.min(zF, rear + .32 + lw / 2)); logo.rotation.y = sd * Math.PI / 2; body.add(logo);
     }
     // headlight with bezel, indicator
@@ -256,7 +277,7 @@ function wheelGeos(R, w) {
 }
 
 function buildWheel(R, dual, sd, M) {
-  const wg = new THREE.Group(), tireM = mat(0x1c1c1f, .92), rimM = mat(0xc4cad1, .3, .8), hubM = mat(0x8d949c, .35, .8);
+  const wg = new THREE.Group(), tireM = mat(0x1c1c1f, .92), rimM = M.rim, hubM = M.hub;
   const parts = dual ? [[-DUAL_W / 4, DUAL_W / 2 - .03], [DUAL_W / 4, DUAL_W / 2 - .03]] : [[0, TIRE_W]];
   for (const [ox, w] of parts) {
     const g = wheelGeos(R, w);

@@ -8,6 +8,7 @@ JSON은 사람, Claude, 그리고 나중에 만들 편집 프로그램이 모두
 | 짐 | [`content/items/`](../content/items/) | 89개 전부 JSON. 일부는 [`tools/items/`](../tools/items/)의 생성 스크립트로 만들어요([2절](#생성-스크립트로-만들기-부품이-많은-짐)) |
 | 맵 (계약) | [`content/maps/`](../content/maps/) | 16개 전부 JSON |
 | 테마 | [`content/themes/`](../content/themes/) | 16개 전부 JSON |
+| 꾸미기 | [`content/cosmetics/`](../content/cosmetics/) | 캡 도색 9개, 휠 림 5개 ([6.1절](#61-꾸미기--contentcosmeticsidjson)) |
 | 세트 | [`content/sets/`](../content/sets/) | `kiosk`, `ticketBooth`, `balloonCart`, `candyStall`은 JSON. 나머지는 `src/world/sets.js` 코드 |
 | 랜드마크 | [`content/landmarks/`](../content/landmarks/) | `windmill`, `carousel`, `parkGate`, `circusTent`, `coaster`는 JSON. 나머지는 `src/world/landmarks*.js` 코드 |
 
@@ -270,6 +271,29 @@ node tools/make-item.mjs tools/items/dresser.mjs
 - 새 테마는 비슷한 테마 파일을 복사해 만들고, `content/index.json`의 `themes`에 넣은 뒤 맵의 `theme`에 그 이름을 써요.
 - 테마가 쓰는 세트(`scenery.sets`)와 랜드마크(`scenery.landmarks`)는 다른 맵의 것도 이름만 적으면 쓸 수 있어요.
 
+### 6.1 꾸미기 — `content/cosmetics/<id>.json`
+
+차고 **꾸미기** 탭에서 파는 트럭 겉모습이에요. **보이는 것만** 바꾸고 물리에는 영향이 없어요.
+`content/index.json`의 `cosmetics` 순서가 상점에 나오는 순서예요.
+
+```json
+{ "slot": "paint", "name": "민트", "price": 40000,
+  "colors": { "cab": "#4fc9a6", "railCap": "#4fc9a6", "logo": "#2a9d7e" },
+  "unlock": [{ "stars": 15 }] }
+```
+
+| 값 | 뜻 |
+|---|---|
+| `slot` | `"paint"` 캡 도색 또는 `"rim"` 휠 림 |
+| `name` | 상점에 보이는 이름 |
+| `price` | 원. **0이면 처음부터 가진 기본값**이에요. 슬롯마다 하나씩 있어야 해요 |
+| `colors` | 도색: `cab`(캡), `railCap`(펜스 윗단, 없으면 cab), `logo`(로고 아랫줄, 없으면 cab). 림: `rim` |
+| `metal`, `rough` | 림의 금속 느낌과 거칠기(0~1). 반짝일수록 `rough`가 작아요 |
+| `match` | 림 전용. `"cab"`이면 `colors` 대신 지금 캡 색을 따라가요 |
+| `unlock` | 살 수 있게 되는 조건. 맵의 `unlock`과 같은 형식이에요(`stars`, `cleared`, `upgrade`) |
+
+잘못된 값은 게임을 시작할 때 콘솔에 `[꾸미기 <id>] ...` 경고로 나와요.
+
 ---
 
 ## 7. 아직 JSON으로 못 옮기는 것
@@ -291,6 +315,7 @@ node tools/make-item.mjs tools/items/dresser.mjs
 | `src/data/content.js` | `content/index.json`과 목록의 JSON을 게임 시작 전에 모두 읽고, 색과 각도를 변환해요 |
 | `src/data/items.js` | 짐 JSON에서 크기, 밀도, 무게중심, 운송료, 특성 아이콘을 계산해요 |
 | `src/data/contracts.js` | 맵 JSON을 `index.json` 순서대로 계약 목록으로 만들어요 |
+| `src/data/cosmetics.js` | 꾸미기 JSON으로 슬롯별 목록, 장착한 것, 트럭에 칠할 색(`truckLook`)을 만들어요 |
 | `src/themes/index.js` | 테마 JSON 목록과 모든 테마 항목 설명 |
 | `src/render/itemShapes.js` | 짐의 장식 부품(`lathe`, `pillow`, `lump` 등)을 모양으로 만들어요 |
 | `src/world/kitModel.js` | 세트와 랜드마크 JSON의 부품 목록을 모양으로 만들어요 |

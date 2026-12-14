@@ -1,0 +1,7 @@
+{
+  "_note": "기본 도색. 가격 0이면 처음부터 가지고 있어요.",
+  "slot": "paint",
+  "name": "로드앤고 오렌지",
+  "price": 0,
+  "colors": { "cab": "#ff8a1f", "railCap": "#ff8a1f", "logo": "#ff8a1f" }
+}

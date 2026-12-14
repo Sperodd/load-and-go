@@ -1,0 +1,9 @@
+{
+  "slot": "rim",
+  "name": "금색",
+  "price": 90000,
+  "colors": { "rim": "#d9a520" },
+  "metal": 0.9,
+  "rough": 0.25,
+  "unlock": [{ "stars": 20 }]
+}

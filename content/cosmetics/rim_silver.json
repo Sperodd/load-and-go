@@ -1,0 +1,9 @@
+{
+  "_note": "기본 휠. metal·rough는 금속 느낌(0~1), 반짝일수록 rough가 작아요.",
+  "slot": "rim",
+  "name": "은색",
+  "price": 0,
+  "colors": { "rim": "#c4cad1" },
+  "metal": 0.8,
+  "rough": 0.3
+}

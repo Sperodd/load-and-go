@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "해바라기 노랑",
+  "price": 60000,
+  "colors": { "cab": "#ffc93a", "railCap": "#ffc93a", "logo": "#d99a00" }
+}
