@@ -242,6 +242,8 @@ node tools/make-item.mjs tools/items/dresser.mjs
 
 ## 5. 맵 (계약) — `content/maps/<id>.json`
 
+> 게시판 맨 위의 **오늘의 배달**은 JSON 파일이 아니라 `src/data/daily.js`가 날짜로 만드는 계약입니다. 형식은 아래와 같고, 짐은 같은 테마 맵의 `items`에서 고르므로 맵에 새 짐을 넣으면 그 테마의 오늘의 배달에도 나올 수 있습니다.
+
 ```json
 {
   "id": "c5", "title": "시내 카페 납품", "client": "의뢰인 · 카페 「모퉁이」 사장님", "desc": "…",
@@ -254,7 +256,7 @@ node tools/make-item.mjs tools/items/dresser.mjs
 }
 ```
 
-- **`content/index.json`의 `maps` 순서가 계약 게시판 순서**예요. 새 맵은 원하는 자리에 이름을 넣으세요.
+- **`content/index.json`의 `maps` 순서가 배차 사무소의 계약 목록 순서**예요. 새 맵은 원하는 자리에 이름을 넣으세요.
 - 위치 값(`bumps`, `stoplights` 등)은 경로 길이에 대한 비율이에요(0 = 출발, 1 = 도착).
 - `pts`: 경로 점 `[x, z]` 또는 `[x, z, 높이]`. 점 간격은 30~50 m가 자연스러워요.
 - `items`: `[짐 key, 개수, 그중 필수 개수]`. 필수 짐을 빼고 출발하면 계약 실패예요.

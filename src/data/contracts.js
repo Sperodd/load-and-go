@@ -19,6 +19,17 @@
 //   items     [[type, count, requiredCount]]   (cargo: content/items/<type>.json)
 //   unlock    what opens this contract (src/game/unlock.js); none = the previous contract cleared
 //             e.g. [{ cleared: 'c13' }, { upgrade: 'truck', level: 1 }, { stars: 20 }]
+//   daily     true only on today's delivery, generated from the date (data/daily.js), always the LAST entry
 import { CONTENT } from './content.js';
+import { dailyContract, dayKey } from './daily.js';
 
-export const CONTRACTS = Object.values(CONTENT.maps);
+export const CONTRACTS = [...Object.values(CONTENT.maps), dailyContract()];
+/** Contracts on the board grid (everything but today's delivery). */
+export const BOARD_N = CONTRACTS.length - 1;
+export const DAILY_IDX = CONTRACTS.length - 1;
+
+/** After midnight, swap in the new day's delivery. True when it changed. */
+export function refreshDaily() {
+  if (CONTRACTS[DAILY_IDX].day === dayKey()) return false;
+  CONTRACTS[DAILY_IDX] = dailyContract(); return true;
+}

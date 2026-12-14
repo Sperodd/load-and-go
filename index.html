@@ -16,16 +16,16 @@
 <!-- ===== Contract board ===== -->
 <div id="menu" class="screen hide">
   <div class="hero"><div class="logo big">LOAD<span>&amp;</span>GO</div><div class="tag">트럭에 짐을 쌓고, 물리 엔진을 믿고, 출발하세요.</div></div>
-  <div class="board panel">
-    <div class="boardHead"><h2><i data-icon="clipboard-list"></i> 계약 게시판</h2><button id="btnGarage"><i data-icon="wrench"></i> 차고 · 업그레이드</button></div>
-    <div id="contracts"></div>
-    <div id="pager"></div>
+  <!-- 배차 사무소 (src/ui/menu.js): tabs + progress, the selected contract (left), the contract list (right) -->
+  <div id="hub" class="panel">
+    <div class="hubTop"><div id="hubHead"></div><button id="btnGarage"><i data-icon="wrench"></i> 차고 · 업그레이드</button></div>
+    <div class="hubMain"><div id="hubDetail"></div><div id="hubList"></div></div>
   </div>
 </div>
 
 <!-- ===== Garage ===== -->
 <div id="garage" class="screen hide"><div class="panel gpanel">
-  <div class="boardHead"><h2><i data-icon="wrench"></i> 차고</h2><button id="btnGarageBack"><i data-icon="arrow-left"></i> 계약 게시판</button></div>
+  <div class="boardHead"><h2><i data-icon="wrench"></i> 차고</h2><button id="btnGarageBack"><i data-icon="arrow-left"></i> 배차 사무소</button></div>
   <div id="garageTabs" class="seg"><button data-tab="upg" class="on"><i data-icon="wrench"></i> 성능 업그레이드</button><button data-tab="cos"><i data-icon="palette"></i> 꾸미기</button></div>
   <div id="upgrades"></div>
   <div id="cosmetics" class="hide"></div>

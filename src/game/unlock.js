@@ -16,13 +16,15 @@
 //   ok(req, save)  true when met · text(req)  short label for the locked card
 //   check(req)     problem with the data (string) or null, logged once at startup
 import { CONTRACTS } from '../data/contracts.js';
+import { DAILY_PREFIX } from '../data/daily.js';
 import { UPGRADES } from '../data/progression.js';
 import { save } from '../systems/save.js';
 import { icon } from '../ui/icons.js';
 
 const UPG = Object.fromEntries(UPGRADES.map(u => [u.k, u]));
 const contract = id => CONTRACTS.find(c => c.id === id);
-export const totalStars = (s = save) => Object.values(s.best).reduce((a, b) => a + b, 0);
+/** Best stars summed over the fixed contracts (today's delivery, data/daily.js, does not count). */
+export const totalStars = (s = save) => Object.entries(s.best).reduce((a, [id, b]) => id.startsWith(DAILY_PREFIX) ? a : a + b, 0);
 
 export const REQUIREMENTS = [
   {

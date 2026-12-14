@@ -133,7 +133,7 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 ## 3. 계약·코스 만들기 — `content/maps/<계약>.json`
 
 계약 하나가 코스 하나이고, 파일 하나입니다. 기존 파일을 복사해서 고치는 방법이 가장 쉽습니다.
-새 계약이면 `content/index.json`의 `maps`에 이름을 넣으세요. **`maps`의 순서가 계약 게시판 순서**입니다.
+새 계약이면 `content/index.json`의 `maps`에 이름을 넣으세요. **`maps`의 순서가 배차 사무소의 계약 목록 순서**입니다.
 
 아래는 쓸 수 있는 값을 모두 보여 주는 설명용 예시예요. 실제 JSON에는 `//` 설명을 쓸 수 없고, 키에 따옴표를 붙여야 합니다(`"bumps": [0.2, 0.6]`).
 
@@ -303,7 +303,7 @@ localStorage.removeItem('loadgo_save_v1')   // 저장 초기화 (새로고침 �
 
 ```
 content/     ← 짐, 맵(계약), 테마, 일부 세트·랜드마크 JSON (주로 여기를 고치면 됩니다)
-  index.json ← 게임이 읽을 파일 목록 (maps 순서 = 계약 게시판 순서)
+  index.json ← 게임이 읽을 파일 목록 (maps 순서 = 배차 사무소의 계약 목록 순서)
 src/
   data/      ← JSON 읽기, 짐 계산, 트럭·업그레이드 수치(progression.js)
   world/     ← 코스·지형·도로·트럭·배경 모델 생성

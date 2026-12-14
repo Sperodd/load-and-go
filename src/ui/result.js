@@ -23,7 +23,7 @@ export function renderResult(r, nextUnlocked, handlers) {
     <table><tr><th>화물</th><th>상태</th><th class="r">운송료</th><th class="r">배상금</th></tr>${rows}</table>
     <div class="sum"><span>계약금 ${r.reqOK ? '' : '(실패: 지급 안 됨)'}</span><b>${fmt(r.base)}</b><span>운송료 합계</span><b>+${fmt(r.fees)}</b><span>파손·분실 배상</span><b class="bad">-${fmt(r.comp)}</b>${r.equip ? `<span>${icon('toolbox')} 장비 대여료</span><b class="bad">-${fmt(r.equip)}</b>` : ''}
     <span class="tot">최종 수익</span><b class="tot ${r.total >= 0 ? 'ok' : 'bad'}">${r.total >= 0 ? '+' : ''}${fmt(r.total)}</b></div>
-    <div class="rbtns"><button id="rRetry">${icon('rotate-ccw')} 다시 하기</button><button id="rGarage">${icon('wrench')} 차고</button><button id="rMenu" class="primary">${nextUnlocked ? '다음 계약 보기' : '계약 게시판'} ${icon('arrow-right')}</button></div>`;
+    <div class="rbtns"><button id="rRetry">${icon('rotate-ccw')} 다시 하기</button><button id="rGarage">${icon('wrench')} 차고</button><button id="rMenu" class="primary">${nextUnlocked ? '다음 계약 보기' : '배차 사무소'} ${icon('arrow-right')}</button></div>`;
   $('#rRetry').onclick = handlers.retry;
   $('#rGarage').onclick = handlers.garage;
   $('#rMenu').onclick = handlers.menu;

@@ -10,7 +10,7 @@ import { depart, goMenu, goGarage, garageTab, unloadToMenu, cycleSimSpeed, exitS
 import { initSettings, settingsOpen, openSettings, closeSettings } from './ui/settings.js';
 import { initDocks, toggleVisibleDock } from './ui/dock.js';
 import { openControlsTutorial } from './ui/tutorial.js';
-import { turnPage } from './ui/menu.js';
+import { turnPage, startSelected } from './ui/menu.js';
 import { initTouch } from './ui/touch.js';
 import { initPanelSize } from './ui/panelSize.js';
 import { icon } from './ui/icons.js';
@@ -50,9 +50,10 @@ export function bindInput() {
     if (ctx.state === 'drive' || ctx.state === 'arrive') {
       if (k === 'c') camCycle(); else if (k === 'x') { cycleSimSpeed(); Snd.click(); }
     }
-    if (ctx.state === 'menu' && !(e.target instanceof HTMLInputElement)) {   // contract board pages (form fields keep their own arrow keys)
-      if (k === 'arrowleft' || k === 'pageup') turnPage(-1);
-      else if (k === 'arrowright' || k === 'pagedown') turnPage(1);
+    if (ctx.state === 'menu' && !(e.target instanceof HTMLInputElement)) {   // contract list (form fields keep their own arrow keys)
+      if (k === 'arrowleft' || k === 'arrowup') { e.preventDefault(); turnPage(-1); }
+      else if (k === 'arrowright' || k === 'arrowdown') { e.preventDefault(); turnPage(1); }
+      else if (k === 'enter' && !e.repeat && !(e.target instanceof HTMLButtonElement)) startSelected();
     }
     if (k === 'h' && !e.repeat) toggleVisibleDock();
   });

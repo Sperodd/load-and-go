@@ -150,7 +150,7 @@ export function openGarageGuide(money, upg, onGo) {
       <p class="ctlTip">${can.length
         ? `💡 지금 가진 돈 <b>${fmt(money)}</b>으로 바로 살 수 있어요: ${can.slice(0, 3).map(x => `${icon(x.u.icon)} ${x.lv[0]} (${fmt(x.lv[1])})`).join(' · ')}${can.length > 3 ? ` 외 ${can.length - 3}개` : ''}`
         : `💡 지금 가진 돈은 <b>${fmt(money)}</b>. 가장 싼 업그레이드는 ${fmt(Math.min(...next.map(x => x.lv[1])))}부터예요.`}
-        <br>차고는 결과 화면이나 계약 게시판의 <b>🔧 차고</b> 버튼으로 언제든 갈 수 있어요.</p>
+        <br>차고는 결과 화면이나 배차 사무소의 <b>🔧 차고</b> 버튼으로 언제든 갈 수 있어요.</p>
     </section>`,
   ], '🔧 차고 가 보기', onGo);
 }

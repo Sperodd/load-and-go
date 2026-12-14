@@ -20,43 +20,102 @@ button:disabled{opacity:.38;cursor:not-allowed;filter:none;transform:none}
 #btnSound,#btnSettings{padding:9px 12px;font-size:16px}
 .screen{position:fixed;inset:0;z-index:20;display:flex;align-items:center;justify-content:center;pointer-events:none}
 .screen>*{pointer-events:auto}
-#menu{flex-direction:column;justify-content:flex-start;padding:5vh 0 3vh;gap:2vh;overflow-y:auto}
+#menu{flex-direction:column;justify-content:center;padding:2vh 0;gap:1.6vh;overflow-y:auto}
 .hero{text-align:center;pointer-events:none}
 .tag{margin-top:10px;font-size:16px;color:#fff;opacity:.92;text-shadow:0 2px 8px rgba(0,0,0,.6)}
-.board{width:min(1120px,94vw);padding:18px 20px;flex-shrink:0}
 .boardHead{display:flex;justify-content:space-between;align-items:center;margin-bottom:14px}
-.boardHead h2{font-size:20px}
-/* contract board: pages of exactly 6 cards (src/ui/menu.js). 3×2, 2×3 or 1×6 so a page is
-   always whole rows; every row is as tall as the tallest card (--cardH), and empty slots
-   fill the last page, so the board and the pager keep their place when the page turns */
-#contracts{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:var(--cardH,auto);gap:12px}
-@media (max-width:900px){#contracts{grid-template-columns:repeat(2,1fr)}}
-@media (max-width:580px){#contracts{grid-template-columns:1fr}}
-#contracts .card{display:flex;flex-direction:column}
-#contracts .cardFoot{margin-top:auto}
-#contracts .slot{visibility:hidden}
-@media (max-height:860px){#menu{padding-top:2vh;gap:1.5vh}.logo.big{font-size:56px}.hero .tag{display:none}}
-#pager{display:flex;justify-content:center;align-items:center;gap:6px;margin-top:14px;min-height:34px}
-#pager button{padding:6px 12px;font-size:13px;min-width:34px}
-#pager button.on{background:linear-gradient(180deg,var(--or2),var(--or));color:#2a1400;box-shadow:0 3px 0 #a85400}
-#pager .pinfo{font-size:13px;font-weight:700;opacity:.8;padding:0 8px}
-.card{position:relative;background:linear-gradient(180deg,#fffaf0,#f4e6cc);color:#2a2219;border-radius:12px;padding:14px 14px 12px;cursor:pointer;transition:transform .12s,box-shadow .12s;box-shadow:0 4px 0 #b99a6a}
-.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 8px 0 #b99a6a}
-.card.locked{filter:grayscale(1) brightness(.55);cursor:not-allowed}
-.card.locked:hover{transform:none}
-.card h3{font-size:19px;margin:4px 0 2px}
-.card .client{font-size:12px;opacity:.7;margin-bottom:6px}
-.card p{font-size:13px;line-height:1.45;min-height:38px}
-.cardTop{display:flex;justify-content:space-between;font-size:13px;font-weight:800}
-.cnum{background:var(--or);color:#fff;border-radius:6px;padding:1px 7px}
-.stars{color:#e09a00;letter-spacing:1px}
-.tags{display:flex;flex-wrap:wrap;gap:4px;margin:8px 0}
-.tags span{font-size:11px;font-weight:700;background:#2a2219;color:#fff;border-radius:20px;padding:3px 8px}
-.cardFoot{display:flex;justify-content:space-between;font-size:13px;border-top:1px dashed #b99a6a;padding-top:8px}
-.lock{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-weight:800;color:#fff;font-size:15px;background:rgba(10,12,20,.72);border-radius:12px;padding:12px;text-align:left}
+.boardHead h2{font-size:20px;white-space:nowrap}
 .row .traits{font-size:11px;color:#7fd0ff;margin-top:2px}
-.lock .lreq{font-size:12.5px;font-weight:600;margin-top:5px;opacity:.85}
-.lock .lreq.ok{opacity:.55;text-decoration:line-through}
+.logo.big{font-size:56px}
+@media (max-height:820px){.hero .tag{display:none}.logo.big{font-size:44px}}
+/* ===== 배차 사무소 (src/ui/menu.js): tabs + progress on top, selected contract (left), list (right) ===== */
+#hub{width:min(1180px,96vw);height:min(700px,calc(100vh - 150px));min-height:460px;padding:14px 16px 16px;display:flex;flex-direction:column;gap:12px;flex-shrink:0}
+.hubTop{display:flex;align-items:center;gap:12px}
+#hubHead{display:flex;align-items:center;gap:16px;flex:1;min-width:0}
+#hubHead .tabs{display:flex;gap:6px}
+#hubHead .tab{position:relative;display:flex;align-items:center;gap:7px;font-size:16px;padding:10px 18px;background:rgba(255,255,255,.07);box-shadow:none;border:1px solid rgba(255,255,255,.1)}
+#hubHead .tab.on{background:linear-gradient(180deg,var(--or2),var(--or));color:#2a1400;border-color:transparent;box-shadow:0 3px 0 #a85400}
+#hubHead .tab.isNew::after{content:'NEW';position:absolute;top:-8px;right:-8px;font-size:10px;font-weight:900;padding:2px 6px;border-radius:8px;background:var(--red);color:#fff;animation:newPulse 1.4s ease-in-out infinite}
+@keyframes newPulse{50%{transform:scale(1.12)}}
+.hubStats{display:flex;align-items:center;gap:10px;margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
+.hubStats b{font-size:16px}
+.hubStats .star svg{color:#ffc21a}
+.hubStats .bar{width:110px;height:8px;border-radius:6px;background:rgba(255,255,255,.12);overflow:hidden}
+.hubStats .bar i{display:block;height:100%;background:linear-gradient(90deg,var(--or2),var(--or))}
+.hubMain{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 330px;gap:14px}
+#hub.dailyMode .hubMain{grid-template-columns:minmax(0,860px);justify-content:center}
+#hub.dailyMode #hubList{display:none}
+/* detail: the selected contract on a paper ticket */
+#hubDetail{display:flex;flex-direction:column;min-height:0;background:linear-gradient(180deg,#fffaf0,#f1e2c4);color:#2a2219;border-radius:16px;overflow:hidden;box-shadow:0 6px 0 #a88a5c,0 14px 30px rgba(0,0,0,.3)}
+#hubDetail.isDaily{background:linear-gradient(180deg,#fff6dc,#f7dc93);box-shadow:0 6px 0 #b9821c,0 14px 30px rgba(0,0,0,.3)}
+.dBand{position:relative;flex:none;height:118px;background:linear-gradient(180deg,var(--sky1),var(--sky2));overflow:hidden}
+.dBand::after{content:'';position:absolute;left:0;right:0;bottom:0;height:30px;background:linear-gradient(180deg,transparent,rgba(0,0,0,.22))}
+.dIco{position:absolute;right:26px;bottom:-26px;font-size:150px;line-height:1;color:#fff;opacity:.35}
+.dNum{position:absolute;left:16px;top:14px;display:flex;align-items:center;gap:6px;background:rgba(20,24,40,.8);color:#fff;border-radius:9px;padding:4px 12px;font-size:14px;font-weight:900;z-index:1}
+.dTheme{position:absolute;left:18px;bottom:12px;font-size:15px;font-weight:900;color:#fff;text-shadow:0 2px 4px rgba(0,0,0,.55);z-index:1}
+.dBand .stars{position:absolute;right:16px;top:12px;font-size:24px;z-index:1;filter:drop-shadow(0 1px 3px rgba(0,0,0,.5))}
+.stars .on{color:#ffc21a}.stars .off{color:rgba(255,255,255,.75)}
+.dBody{flex:1;min-height:0;overflow-y:auto;padding:14px 20px 6px}
+.dBody h2{font-size:27px;line-height:1.2;letter-spacing:-.5px}
+.dBody .client{font-size:13px;opacity:.65;margin:2px 0 8px}
+.dDesc{font-size:14.5px;line-height:1.55;margin-bottom:12px}
+.dBody h4{display:flex;align-items:center;gap:6px;font-size:13px;margin:10px 0 6px;color:#6b5434}
+.dBody h4 small{font-weight:600;opacity:.8}
+.dInfo{display:flex;flex-wrap:wrap;gap:6px 16px;font-size:13px;font-weight:700;color:#6b4300;margin:0 0 10px}
+.dInfo b{font-variant-numeric:tabular-nums;color:#b33a00}
+.dInfo .muted{flex-basis:100%;font-weight:500;opacity:.8}
+.tags{display:flex;flex-wrap:wrap;gap:5px}
+.tags span{font-size:12px;font-weight:700;background:#2a2219;color:#fff;border-radius:20px;padding:4px 10px}
+.cargoRow{display:flex;flex-wrap:wrap;gap:6px}
+.cg{position:relative;display:flex;align-items:center;gap:4px;background:rgba(255,255,255,.65);border:1px solid rgba(168,138,92,.35);border-radius:10px;padding:4px 9px 4px 6px;font-size:13px}
+.cg .art{width:28px;height:28px;vertical-align:middle}
+.cg.req{border-color:#e09a00;background:#fff4d2}
+.cg i{position:absolute;top:-7px;right:-5px;display:flex;align-items:center;gap:1px;font-style:normal;font-size:10px;font-weight:900;background:#e09a00;color:#fff;border-radius:8px;padding:1px 5px}
+.dFoot{flex:none;display:flex;align-items:center;gap:22px;padding:12px 16px 14px 20px;border-top:2px dashed rgba(168,138,92,.5);background:rgba(255,255,255,.35)}
+.dStat{display:flex;flex-direction:column;gap:2px}
+.dStat small{font-size:11.5px;font-weight:700;opacity:.6}
+.dStat b{display:flex;align-items:center;gap:6px;font-size:14px}
+.dStat .pay{font-size:22px;color:#1d7a3e}
+.diff{display:flex;gap:3px}
+.diff b{width:7px;height:15px;border-radius:2px;background:rgba(42,34,25,.15);transform:skewX(-12deg)}
+.diff b.on{background:linear-gradient(180deg,#ff9b3d,#e2531c)}
+.dFoot .go{margin-left:auto;font-size:21px;padding:14px 30px;display:flex;align-items:center;gap:8px;animation:goGlow 2.4s ease-in-out infinite}
+@keyframes goGlow{50%{box-shadow:0 4px 0 #a85400,0 0 0 7px rgba(255,138,31,.25)}}
+.dLock{margin-left:auto;background:#2a2219;color:#fff;border-radius:12px;padding:10px 14px;font-size:13px}
+.dLock b{display:flex;align-items:center;gap:6px;color:#ffd23f}
+.dLock .lreq{margin-top:4px;opacity:.9}.dLock .lreq.ok{opacity:.55;text-decoration:line-through}
+/* list: open contracts, the next locked one, then "N more" */
+#hubList{min-height:0;overflow-y:auto;display:flex;flex-direction:column;gap:6px;padding-right:4px}
+.crow{display:grid;grid-template-columns:22px 40px minmax(0,1fr) auto;align-items:center;gap:10px;width:100%;text-align:left;padding:7px 10px;background:rgba(255,255,255,.05);border:1px solid rgba(255,255,255,.08);box-shadow:none;border-radius:12px;font-weight:400}
+.crow:hover{background:rgba(255,255,255,.1);filter:none}
+.crow.sel{background:rgba(255,138,31,.18);border-color:var(--or);box-shadow:0 0 0 1px var(--or) inset}
+.crow .cn{font-size:13px;font-weight:900;opacity:.6;text-align:center}
+.crow .ci{display:flex;align-items:center;justify-content:center;width:40px;height:40px;border-radius:10px;background:linear-gradient(180deg,var(--sky1),var(--sky2));font-size:21px;color:#fff;filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.crow .ct{display:flex;flex-direction:column;min-width:0}
+.crow .ct b{font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .ct small{font-size:11.5px;opacity:.6;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.crow .stars{font-size:12px;white-space:nowrap}.crow .stars .off{color:rgba(255,255,255,.25)}
+.crow.locked{opacity:.55}.crow.locked .ci{background:rgba(255,255,255,.1);filter:none;color:#ffd23f;font-size:17px}
+.crow.done .cn{color:var(--green);opacity:1}
+.newTag{font-style:normal;font-size:10px;font-weight:900;background:var(--red);color:#fff;border-radius:7px;padding:2px 6px}
+.howTo{margin-top:6px;padding:12px 14px;border-radius:12px;background:rgba(255,210,63,.08);border:1px solid rgba(255,210,63,.25);font-size:13px}
+.howTo b{display:flex;align-items:center;gap:6px;color:var(--yellow)}
+.howTo ol{list-style:none;margin:8px 0 6px;display:flex;flex-direction:column;gap:6px}
+.howTo li{display:flex;align-items:center;gap:8px}.howTo li svg{font-size:17px;opacity:.85}.howTo em{font-style:normal;color:var(--or2);font-weight:700}
+.howTo small{opacity:.6}
+.moreRow{display:flex;align-items:center;justify-content:center;gap:6px;width:100%;padding:10px;font-size:12.5px;font-weight:600;background:transparent;border:1px dashed rgba(255,255,255,.2);box-shadow:none;opacity:.75}
+.moreRow small{opacity:.7;text-decoration:underline}
+/* narrow, tall windows: one column, the selected contract first, the list below
+   (phones play in landscape, so they use the short-screen layout below instead) */
+@media (max-width:760px) and (min-height:521px){
+  #menu{justify-content:flex-start}
+  #hub{height:auto;min-height:0}
+  .hubTop{flex-wrap:wrap}#hubHead{flex-wrap:wrap;gap:10px}.hubStats{margin-left:0}.hubStats .bar{display:none}
+  .hubMain{grid-template-columns:1fr}
+  .dBand{height:86px}.dIco{font-size:110px}.dBody{overflow:visible}.dBody h2{font-size:22px}
+  .dFoot{flex-wrap:wrap;gap:12px}.dFoot .go{width:100%;justify-content:center;margin:0}
+  #hubList{overflow:visible}
+}
 .gpanel{width:min(980px,94vw);padding:18px 20px;max-height:90vh;overflow:auto}
 #upgrades{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:12px}
 .up{background:rgba(255,255,255,.06);border-radius:12px;padding:14px;display:flex;flex-direction:column;gap:6px}
@@ -318,7 +377,7 @@ body.touch .tOnlyFlex{display:flex}
 /* comfortable touch targets: at least 44 px */
 body.touch button{min-height:44px;min-width:44px}
 body.touch .row{min-height:52px}
-body.touch #pager button{min-width:44px;padding:8px 12px}
+body.touch .crow{min-height:52px}
 body.touch .wcSkip{width:44px;height:44px}
 body.touch .setRow input[type=range]{height:12px}
 body.touch .setRow input[type=range]::-webkit-slider-thumb{width:28px;height:28px}
@@ -394,8 +453,21 @@ body.touch .dockToggle{white-space:nowrap}
   #toasts{top:64px}.toast{font-size:13.5px;padding:6px 14px}
   #menu{padding:10px 0}
   .logo.big{font-size:40px}
-  .board{padding:12px 14px}
-  .card{padding:10px 12px}.card p{min-height:0}
+  /* phones in landscape: the hub fills the screen, two columns, room on the right of the
+     header for the money / sound / settings bar (#topbar) */
+  .hero{display:none}
+  #menu{padding:max(8px,env(safe-area-inset-top)) max(8px,env(safe-area-inset-right)) 8px max(8px,env(safe-area-inset-left));justify-content:flex-start}
+  #hub{width:100%;height:calc(100vh - 16px);min-height:0;padding:8px 10px;gap:8px}
+  .hubTop{padding-right:200px;gap:8px}#hubHead{gap:8px}#hubHead .tab{font-size:13px;padding:7px 12px}
+  .hubStats .bar{display:none}.hubStats{font-size:12px}
+  #btnGarage{font-size:12px;padding:7px 10px}
+  .hubMain{grid-template-columns:minmax(0,1fr) 230px;gap:8px}
+  .dBand{height:54px}.dIco{font-size:76px;bottom:-16px}.dNum{top:8px;left:10px;font-size:12px;padding:2px 9px}.dTheme{display:none}.dBand .stars{font-size:16px;top:8px}
+  .dBody{padding:8px 14px 4px}.dBody h2{font-size:19px}.dBody .client{margin-bottom:4px}.dDesc{font-size:12.5px;margin-bottom:4px}
+  .dBody h4{margin:6px 0 4px;font-size:12px}.cg .art{width:22px;height:22px}.cg{font-size:12px;padding:2px 7px 2px 4px}
+  .dFoot{padding:8px 12px;gap:14px}.dStat .pay{font-size:17px}.dFoot .go{font-size:16px;padding:10px 18px}
+  .crow{grid-template-columns:16px 32px minmax(0,1fr) auto;gap:7px;padding:5px 7px}.crow .ci{width:32px;height:32px;font-size:17px}.crow .ct b{font-size:12.5px}
+  .howTo{font-size:12px;padding:8px 10px}
 }
 @media (max-width:1000px){#loadStats{gap:14px}#loadStats .st:last-child{display:none}}
 .gfxRow{grid-template-columns:96px 1fr}

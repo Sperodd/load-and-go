@@ -3,7 +3,8 @@ import { gfxLevel } from '../systems/graphics.js';
 import { ctx, DS } from '../core/ctx.js';
 import { $, V3 } from '../core/util.js';
 import { on } from '../core/events.js';
-import { CONTRACTS } from '../data/contracts.js';
+import { CONTRACTS, BOARD_N, refreshDaily } from '../data/contracts.js';
+import { DAILY_PREFIX } from '../data/daily.js';
 import { save, persist, getPref, setPref } from '../systems/save.js';
 import { Snd } from '../systems/audio.js';
 import { camera, controls } from '../render/stage.js';
@@ -56,7 +57,8 @@ on('drive:arrive', () => toast(`${icon('flag')} 도착! 짐 상태를 확인하�
 export function goMenu() {
   ctx.state = 'menu'; controls.enabled = false; Snd.engine(false, 0, 0); leaveGarage();
   if (ghost.obj) selectType(null);
-  showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i, true); }, ctx.curIdx); updateMoney();   // open on the page of the last contract played
+  refreshDaily();   // a new day → a new delivery
+  showScreen('#menu'); renderContracts(i => { Snd.init(); Snd.click(); startContract(i, true); }, ctx.curIdx); updateMoney();   // the contract just played (or the next one, once it is cleared)
   garageHint($('#btnGarage'));
 }
 
@@ -96,7 +98,7 @@ function buyUpgrade(u, nx) {
 export function startContract(idx, tour = false) {
   ctx.curIdx = idx; hideConfirm(); stopTour();
   clearItems();
-  if (!ctx.course || ctx.course.idx !== idx || ctx.course.gfx !== gfxLevel()) { buildCourse(idx); ctx.course.gfx = gfxLevel(); }   // scenery density follows the graphics preset
+  if (!ctx.course || ctx.course.idx !== idx || ctx.course.def !== CONTRACTS[idx] || ctx.course.gfx !== gfxLevel()) { buildCourse(idx); ctx.course.gfx = gfxLevel(); }   // scenery density follows the graphics preset
   buildTruck(); resetDrive(); setTruckPose(0);
   createLocalWorld(); createFallenWorld(); prepareProfile();
   ctx.items = makeItems(CONTRACTS[idx]);
@@ -158,8 +160,13 @@ export function showResult() {
   ctx.state = 'result'; Snd.engine(false, 0, 0);
   const c = CONTRACTS[ctx.curIdx], r = settle(ctx.curIdx, ctx.items, equipCost()), firstClear = r.reqOK && !save.cleared[c.id];
   save.money += r.total; if (r.reqOK) save.cleared[c.id] = true; save.best[c.id] = Math.max(save.best[c.id] || 0, r.stars);
+  if (c.daily) {
+    if (firstClear) save.dailyDays = (save.dailyDays || 0) + 1;   // days of today's delivery done, ever
+    // only today's record is kept: old days' maps no longer exist
+    for (const o of [save.best, save.cleared]) for (const id in o) if (id.startsWith(DAILY_PREFIX) && id !== c.id) delete o[id];
+  }
   persist(); updateMoney();
-  const nextUnlocked = ctx.curIdx < CONTRACTS.length - 1 && isUnlocked(ctx.curIdx + 1);
+  const nextUnlocked = ctx.curIdx < BOARD_N - 1 && isUnlocked(ctx.curIdx + 1);
   renderResult(r, nextUnlocked, {
     retry: () => { Snd.click(); startContract(ctx.curIdx); },
     garage: () => { Snd.click(); goGarage(); },
