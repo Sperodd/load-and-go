@@ -2,6 +2,7 @@
   "id": "snow",
   "icon": "snowflake",
   "tag": "눈길",
+  "accent": "#7d93b2",
   "top": "#8fa9c2",
   "bot": "#e6ecf2",
   "fog": [40, 300],

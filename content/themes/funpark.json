@@ -3,6 +3,7 @@
   "id": "funpark",
   "icon": "ferris-wheel",
   "tag": "놀이공원 매직아워",
+  "accent": "#ec4899",
   "top": "#5b4bb7",
   "bot": "#ffb1c8",
   "fog": [90, 460],

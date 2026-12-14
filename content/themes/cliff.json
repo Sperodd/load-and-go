@@ -2,6 +2,7 @@
   "id": "cliff",
   "icon": "waves",
   "tag": "해안 절벽길",
+  "accent": "#0e7490",
   "top": "#3a8ee6",
   "bot": "#d8eefc",
   "fog": [110, 600],

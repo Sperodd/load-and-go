@@ -3,6 +3,7 @@
   "id": "downtown",
   "icon": "sunset",
   "tag": "노을 카페거리",
+  "accent": "#f08a3c",
   "top": "#3b5cc4",
   "bot": "#ffc48e",
   "fog": [85, 440],

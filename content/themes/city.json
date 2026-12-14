@@ -2,6 +2,7 @@
   "id": "city",
   "icon": "building-2",
   "tag": "시내",
+  "accent": "#3b6fe0",
   "top": "#4f9cf0",
   "bot": "#d5ebff",
   "fog": [90, 480],

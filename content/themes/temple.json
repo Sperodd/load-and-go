@@ -2,6 +2,7 @@
   "id": "temple",
   "icon": "maple-leaf",
   "tag": "단풍 산사길",
+  "accent": "#b5462a",
   "top": "#5c9ee8",
   "bot": "#f2e6d0",
   "fog": [80, 460],

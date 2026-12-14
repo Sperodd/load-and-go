@@ -2,6 +2,7 @@
   "id": "orchard",
   "icon": "apple",
   "tag": "기찻길 과수원",
+  "accent": "#e04848",
   "top": "#4f9ce8",
   "bot": "#f4ecd2",
   "fog": [100, 520],

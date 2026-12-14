@@ -2,6 +2,7 @@
   "id": "coast",
   "icon": "waves",
   "tag": "해안도로",
+  "accent": "#10a5c8",
   "top": "#2f8fe6",
   "bot": "#d9f1ff",
   "fog": [110, 560],

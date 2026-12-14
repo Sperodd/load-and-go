@@ -2,6 +2,7 @@
   "id": "desertworks",
   "icon": "cylinder",
   "tag": "사막 플랜트",
+  "accent": "#8a6a4b",
   "top": "#5a9ad8",
   "bot": "#f0d2a0",
   "fog": [90, 520],

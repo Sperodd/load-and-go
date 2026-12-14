@@ -227,7 +227,7 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 
 ```json
 {
-  "id": "hill", "icon": "mountain", "tag": "언덕길",
+  "id": "hill", "icon": "mountain", "tag": "언덕길", "accent": "#7cb518",
   "top": "#5aa8f5", "bot": "#eaf4ff",
   "fog": [100, 520], "sun": 2.7,
   "hemi": ["#d8ecff", "#748f4a", 0.95],
@@ -244,7 +244,8 @@ export const PAINT = { cab: 0xff8a1f, stripe: 0xffffff, trim: 0x2a2d33, bumper: 
 }
 ```
 
-- `id`는 맵의 `theme` 값, `icon`과 `tag`는 계약 카드의 태그 아이콘(`src/ui/icons.js` 이름)과 글자입니다.
+- `id`는 맵의 `theme` 값, `icon`과 `tag`는 배차 사무소에 나오는 테마 아이콘(`src/ui/icons.js` 이름)과 이름입니다.
+- `accent`는 그 계약의 **대표색**입니다. 배차 사무소의 목록 아이콘 칸, 상세 위쪽 띠, 고른 줄 테두리가 이 색으로 칠해집니다. 다른 테마와 겹치지 않는 색을 고르세요(오늘의 배달도 고른 테마의 색을 씁니다).
 - `top`, `bot`는 하늘 위쪽 색과 지평선 색(안개 색도 이 값), `fog`는 안개 시작·끝 거리(m), `sun`은 햇빛 세기, `hemi`는 하늘빛, 땅 반사빛, 세기입니다.
 - `road.shoulder` 는 갓길 모양입니다.
   - `{ kind: 'sidewalk' }`: 연석과 보도

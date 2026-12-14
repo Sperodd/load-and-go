@@ -25,6 +25,15 @@ import { art } from './art.js';
 const board = { onPick: null, tab: 'contracts', sel: 0, showAll: false };
 
 const hex = n => '#' + (n >>> 0).toString(16).padStart(6, '0');
+/** WCAG contrast of white on a colour (0xrrggbb). */
+function whiteContrast(n) {
+  const lin = v => (v /= 255) <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4;
+  const L = .2126 * lin(n >> 16 & 255) + .7152 * lin(n >> 8 & 255) + .0722 * lin(n & 255);
+  return 1.05 / (L + .05);
+}
+/** A contract's own colour: its theme's accent (content/themes/<id>.json) as --ac, and --on, the colour for
+ *  text and icons drawn on it: white, or dark ink when white would be hard to read (light yellows, sand, lime). */
+const acc = th => { const a = th?.accent ?? 0xff8a1f; return `--ac:${hex(a)};--on:${whiteContrast(a) >= 3 ? '#fff' : '#2a2219'}`; };
 /** Difficulty 1-5 from the contract fee (80,000원 = 1 … 1,600,000원 = 5, log scale). Today's delivery is
  *  tuned to the middle contracts for the 1-ton truck (data/daily.js), whatever its fee: 2 (보통). */
 const difficulty = c => c.daily ? 2 : Math.max(1, Math.min(5, 1 + Math.round(4 * Math.log(c.base / 80000) / Math.log(20))));
@@ -55,8 +64,8 @@ function listHtml() {
     if (!open && teased && !board.showAll) { hidden++; continue; }
     if (!open) teased = true;
     const th = THEMES[c.theme], st = save.best[c.id] || 0, done = !!save.cleared[c.id], fresh = open && !done && !(c.id in save.best);
-    rows.push(`<button class="crow${i === board.sel && board.tab === 'contracts' ? ' sel' : ''}${open ? '' : ' locked'}${done ? ' done' : ''}" data-i="${i}">
-      <span class="cn">${i + 1}</span><span class="ci" style="--sky1:${hex(th?.top ?? 0x6a8ccf)};--sky2:${hex(th?.bot ?? 0xe8eef8)}">${open ? icon(th?.icon ?? 'truck') : icon('lock')}</span>
+    rows.push(`<button style="${acc(th)}" class="crow${i === board.sel && board.tab === 'contracts' ? ' sel' : ''}${open ? '' : ' locked'}${done ? ' done' : ''}" data-i="${i}">
+      <span class="cn">${i + 1}</span><span class="ci">${open ? icon(th?.icon ?? 'truck') : icon('lock')}</span>
       <span class="ct"><b>${c.title}</b><small>${open ? `${th?.tag ?? ''} · ${fmt(c.base)}` : '잠김'}</small></span>
       <span class="cs">${fresh ? '<em class="newTag">NEW</em>' : open ? `<span class="stars">${starIcons(st)}</span>` : ''}</span></button>`);
   }
@@ -86,7 +95,7 @@ function detailHtml(i) {
   const cta = lock.open
     ? `<button class="primary big go" id="btnStart">${icon('truck')} ${done ? '다시 도전' : '출발 준비'}</button>`
     : `<div class="dLock"><b>${icon('lock')} 이렇게 하면 열려요</b>${lock.reqs.map(r => `<div class="lreq${r.ok ? ' ok' : ''}">${icon(r.ok ? 'circle-check' : 'square')} ${r.text}</div>`).join('')}</div>`;
-  return `<div class="dBand" style="--sky1:${hex(th?.top ?? 0x6a8ccf)};--sky2:${hex(th?.bot ?? 0xe8eef8)}">
+  return `<div class="dBand">
       <span class="dNum">${label}</span><span class="stars big">${starIcons(st)}</span>
       <span class="dIco">${th ? icon(th.icon) : ''}</span><span class="dTheme">${th?.tag ?? ''}</span></div>
     <div class="dBody">
@@ -118,6 +127,7 @@ function draw() {
   $('#hubHead').innerHTML = headHtml();
   const i = board.tab === 'daily' ? DAILY_IDX : board.sel;
   $('#hubDetail').innerHTML = detailHtml(i);
+  $('#hubDetail').setAttribute('style', acc(THEMES[CONTRACTS[i].theme]));
   $('#hubDetail').classList.toggle('isDaily', board.tab === 'daily');
   $('#hubList').innerHTML = listHtml();
   $('#hub').classList.toggle('dailyMode', board.tab === 'daily');

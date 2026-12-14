@@ -2,6 +2,7 @@
   "id": "desert",
   "icon": "dunes",
   "tag": "사막 오아시스",
+  "accent": "#d9a95b",
   "top": "#3f8fe0",
   "bot": "#f6dfb0",
   "fog": [120, 600],

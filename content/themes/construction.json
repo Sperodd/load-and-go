@@ -2,6 +2,7 @@
   "id": "construction",
   "icon": "crane",
   "tag": "신도시 공사장",
+  "accent": "#f2b705",
   "top": "#8fb8e0",
   "bot": "#eee2cc",
   "fog": [80, 420],

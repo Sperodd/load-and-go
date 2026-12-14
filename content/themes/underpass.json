@@ -2,6 +2,7 @@
   "id": "underpass",
   "icon": "building-2",
   "tag": "고가도로 도심",
+  "accent": "#6d5bd0",
   "top": "#8fb0cc",
   "bot": "#dfe6ea",
   "fog": [70, 380],

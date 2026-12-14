@@ -270,6 +270,7 @@ node tools/make-item.mjs tools/items/dresser.mjs
 테마는 맵이 **어떻게 보이는지**만 정해요(하늘, 빛, 땅, 갓길, 길가 시설, 풍경). 게임플레이에는 영향이 없어요.
 
 - 항목 설명은 `src/themes/index.js` 맨 위에 모두 있어요. 요약은 [CUSTOMIZING.md](CUSTOMIZING.md) 4장에 있어요.
+- `accent`는 계약의 대표색이에요(배차 사무소의 목록 아이콘, 상세 띠, 선택 테두리). 테마마다 다른 색을 써 주세요.
 - 새 테마는 비슷한 테마 파일을 복사해 만들고, `content/index.json`의 `themes`에 넣은 뒤 맵의 `theme`에 그 이름을 써요.
 - 테마가 쓰는 세트(`scenery.sets`)와 랜드마크(`scenery.landmarks`)는 다른 맵의 것도 이름만 적으면 쓸 수 있어요.
 

@@ -2,6 +2,7 @@
   "id": "snowfield",
   "icon": "cloud-snow",
   "tag": "눈보라 고원",
+  "accent": "#c06bd6",
   "top": "#a9b9c9",
   "bot": "#eef2f6",
   "fog": [35, 260],

@@ -2,6 +2,7 @@
   "id": "rainnight",
   "icon": "cloud-rain",
   "tag": "비 오는 밤거리",
+  "accent": "#2f3f8f",
   "top": "#0b1226",
   "bot": "#26304a",
   "fog": [30, 260],

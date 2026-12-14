@@ -2,6 +2,7 @@
   "id": "hill",
   "icon": "mountain",
   "tag": "언덕길",
+  "accent": "#7cb518",
   "top": "#5aa8f5",
   "bot": "#eaf4ff",
   "fog": [100, 520],

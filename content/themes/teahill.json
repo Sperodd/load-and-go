@@ -2,6 +2,7 @@
   "id": "teahill",
   "icon": "leaf",
   "tag": "비 내리는 녹차밭",
+  "accent": "#1f9d72",
   "top": "#9fb3b8",
   "bot": "#d9e2e0",
   "fog": [25, 210],

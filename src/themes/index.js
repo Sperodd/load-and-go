@@ -11,6 +11,7 @@
 //
 // ─── Theme definition ────────────────────────────────────────────────────
 // id, icon, tag             id used by contracts · contract card tag: icon name (ui/icons.js) and text ('시내')
+// accent                    the contract's own colour in the menu (ui/menu.js: list tile, detail band, selection); every theme a different one
 // top, bot                  sky gradient colours (bot is also the fog colour)
 // fog [near, far]           fog distance (m)
 // sun, sunColor, hemi [sky, ground, intensity]   light (sunColor optional, warm for sunsets)
