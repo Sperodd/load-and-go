@@ -1,0 +1,6 @@
+{
+  "slot": "stripe",
+  "name": "파랑",
+  "price": 20000,
+  "colors": { "stripe": "#3d7bd9" }
+}

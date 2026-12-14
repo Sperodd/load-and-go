@@ -1,0 +1,6 @@
+{
+  "slot": "stripe",
+  "name": "검정",
+  "price": 20000,
+  "colors": { "stripe": "#23262b" }
+}

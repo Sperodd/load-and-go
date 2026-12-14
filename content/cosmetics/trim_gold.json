@@ -1,0 +1,9 @@
+{
+  "slot": "trim",
+  "name": "금장",
+  "price": 200000,
+  "colors": { "trim": "#c99a2a", "bumper": "#d9a520" },
+  "metal": 0.85,
+  "rough": 0.25,
+  "unlock": [{ "stars": 35 }]
+}

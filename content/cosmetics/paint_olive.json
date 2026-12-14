@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "올리브",
+  "price": 80000,
+  "colors": { "cab": "#7f8c3a", "railCap": "#7f8c3a", "logo": "#66722a" }
+}

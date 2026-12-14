@@ -78,10 +78,15 @@ button:disabled{opacity:.38;cursor:not-allowed;filter:none;transform:none}
 .cosName{display:flex;gap:8px}
 .cosName input{flex:1;min-width:0;font:inherit;font-size:16px;font-weight:800;padding:8px 12px;border-radius:9px;border:1px solid rgba(255,255,255,.2);background:rgba(0,0,0,.3);color:#fff}
 .cosName input:focus{outline:2px solid var(--or2);outline-offset:1px}
+.cosChips{display:flex;flex-wrap:wrap;gap:6px}
+.cosChips button{display:flex;align-items:center;gap:5px;padding:6px 10px;font-size:13px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:none}
+.cosChips button.on{background:linear-gradient(180deg,var(--or2),var(--or));color:#2a1400;box-shadow:0 2px 0 #a85400}
 .swatches{display:grid;grid-template-columns:repeat(auto-fill,minmax(86px,1fr));gap:8px}
 .sw{display:flex;flex-direction:column;align-items:center;gap:4px;padding:8px 4px;background:rgba(0,0,0,.22);box-shadow:none;border:2px solid transparent;border-radius:10px;font-size:12.5px;line-height:1.2;text-align:center}
 .sw .dot{width:34px;height:34px;border-radius:50%;background:linear-gradient(135deg,var(--c) 0 62%,var(--c2,var(--c)) 62%);box-shadow:inset 0 -3px 0 rgba(0,0,0,.18),0 0 0 2px rgba(255,255,255,.25)}
 .sw.rim .dot{background:radial-gradient(circle at 50% 50%,#22252a 0 18%,var(--c) 19% 58%,#1c1c1f 59%)}
+.sw.stripe .dot{background:linear-gradient(180deg,#5a5f68 0 38%,var(--c) 38% 62%,#5a5f68 62%)}
+.sw.shiny .dot{box-shadow:inset 6px 6px 8px -4px rgba(255,255,255,.75),inset 0 -3px 0 rgba(0,0,0,.18),0 0 0 2px rgba(255,255,255,.25)}
 .sw small{font-size:11px;opacity:.7;display:flex;align-items:center;gap:3px}
 .sw.worn small{color:var(--or2);opacity:1;font-weight:700}
 .sw.sel{border-color:var(--or2);background:rgba(255,160,60,.14)}

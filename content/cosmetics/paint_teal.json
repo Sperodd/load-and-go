@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "청록",
+  "price": 80000,
+  "colors": { "cab": "#1f9aa0", "railCap": "#1f9aa0", "logo": "#1a7f84" }
+}

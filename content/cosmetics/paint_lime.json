@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "라임",
+  "price": 70000,
+  "colors": { "cab": "#9bd34a", "railCap": "#9bd34a", "logo": "#6ea52a" }
+}

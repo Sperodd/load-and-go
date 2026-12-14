@@ -1,0 +1,9 @@
+{
+  "slot": "bed",
+  "name": "크롬",
+  "price": 150000,
+  "colors": { "rail": "#eef1f4" },
+  "metal": 0.9,
+  "rough": 0.18,
+  "unlock": [{ "stars": 30 }]
+}

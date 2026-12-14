@@ -8,7 +8,7 @@ JSON은 사람, Claude, 그리고 나중에 만들 편집 프로그램이 모두
 | 짐 | [`content/items/`](../content/items/) | 89개 전부 JSON. 일부는 [`tools/items/`](../tools/items/)의 생성 스크립트로 만들어요([2절](#생성-스크립트로-만들기-부품이-많은-짐)) |
 | 맵 (계약) | [`content/maps/`](../content/maps/) | 16개 전부 JSON |
 | 테마 | [`content/themes/`](../content/themes/) | 16개 전부 JSON |
-| 꾸미기 | [`content/cosmetics/`](../content/cosmetics/) | 캡 도색 9개, 휠 림 5개 ([6.1절](#61-꾸미기--contentcosmeticsidjson)) |
+| 꾸미기 | [`content/cosmetics/`](../content/cosmetics/) | 51개: 캡 도색 20, 줄무늬 8, 휠 림 9, 적재함 패널 8, 트림·범퍼 6 ([6.1절](#61-꾸미기--contentcosmeticsidjson)) |
 | 세트 | [`content/sets/`](../content/sets/) | `kiosk`, `ticketBooth`, `balloonCart`, `candyStall`은 JSON. 나머지는 `src/world/sets.js` 코드 |
 | 랜드마크 | [`content/landmarks/`](../content/landmarks/) | `windmill`, `carousel`, `parkGate`, `circusTent`, `coaster`는 JSON. 나머지는 `src/world/landmarks*.js` 코드 |
 
@@ -284,15 +284,15 @@ node tools/make-item.mjs tools/items/dresser.mjs
 
 | 값 | 뜻 |
 |---|---|
-| `slot` | `"paint"` 캡 도색 또는 `"rim"` 휠 림 |
+| `slot` | `"paint"` 캡 도색, `"stripe"` 줄무늬, `"rim"` 휠 림, `"bed"` 적재함 패널, `"trim"` 트림·범퍼 |
 | `name` | 상점에 보이는 이름 |
 | `price` | 원. **0이면 처음부터 가진 기본값**이에요. 슬롯마다 하나씩 있어야 해요 |
-| `colors` | 도색: `cab`(캡), `railCap`(펜스 윗단, 없으면 cab), `logo`(로고 아랫줄, 없으면 cab). 림: `rim` |
-| `metal`, `rough` | 림의 금속 느낌과 거칠기(0~1). 반짝일수록 `rough`가 작아요 |
-| `match` | 림 전용. `"cab"`이면 `colors` 대신 지금 캡 색을 따라가요 |
+| `colors` | 슬롯마다 쓰는 키가 달라요. 도색: `cab`(캡), `railCap`(펜스 윗단, 없으면 cab), `logo`(로고 아랫줄, 없으면 cab). 줄무늬: `stripe`. 림: `rim`. 적재함 패널: `rail`. 트림: `trim`, `bumper`(없으면 trim). 색 대신 `"cab"`을 쓰면 지금 캡 도색 색을 따라가요 |
+| `metal`, `rough` | 줄무늬·림·패널·트림의 금속 느낌과 거칠기(0~1). 반짝일수록 `rough`가 작아요. 없으면 그 슬롯 기본 아이템 값을 써요. `metal`이 0.6 이상이면 견본에 광택이 그려져요 |
 | `unlock` | 살 수 있게 되는 조건. 맵의 `unlock`과 같은 형식이에요(`stars`, `cleared`, `upgrade`) |
 
 잘못된 값은 게임을 시작할 때 콘솔에 `[꾸미기 <id>] ...` 경고로 나와요.
+새 **슬롯**(예: 경광등)을 만들려면 `src/data/cosmetics.js`의 `SLOTS`에 한 줄, `src/world/truck.js`의 `LIVERY`·`FINISH`에 색 키와 재질을 적어요. 그 부위가 다른 부품과 재질을 같이 쓰면 따로 떼어 내야 해요(예: 경광등은 방향지시등과 같은 `amber` 재질).
 
 ---
 

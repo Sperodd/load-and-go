@@ -1,0 +1,8 @@
+{
+  "slot": "rim",
+  "name": "건메탈",
+  "price": 40000,
+  "colors": { "rim": "#5a6068" },
+  "metal": 0.7,
+  "rough": 0.35
+}

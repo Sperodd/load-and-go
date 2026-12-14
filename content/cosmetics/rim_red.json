@@ -1,0 +1,8 @@
+{
+  "slot": "rim",
+  "name": "빨강",
+  "price": 40000,
+  "colors": { "rim": "#d94a3a" },
+  "metal": 0.2,
+  "rough": 0.4
+}

@@ -58,6 +58,7 @@ export function buildTruck() {
     head: mat(0xfff7dd, .2, 0, 0xfff2c0), amber: mat(0xffa21f, .3, 0, 0xff8a00), red: mat(0xff3030, .35, 0, 0xaa0000), white: mat(0xf4f4f4, .3, 0, 0x777777),
     rail: mat(PAINT.rail, .45, .5), railCap: mat(PAINT.railCap, .4, .2),
     rim: mat(0xc4cad1, .3, .8), hub: mat(0x8d949c, .35, .8),
+    trimD: new THREE.MeshStandardMaterial({ color: PAINT.trim, roughness: .6, side: THREE.DoubleSide }),
     logo: new THREE.MeshStandardMaterial({ roughness: .5, transparent: true }),   // map set by applyLivery
   };
   const box = (w, h, d, m, x, y, z, par = body) => {
@@ -89,17 +90,23 @@ export function buildTruck() {
 }
 
 const hex = c => '#' + c.toString(16).padStart(6, '0');
-/** Recolour the truck: cab paint, rail caps, rims and the door logo. look = truckLook() (equipped, or a garage preview). */
+// look colour key → materials it paints; slot → materials its metal / rough finish goes to
+const LIVERY = { cab: ['paint'], railCap: ['railCap'], stripe: ['stripe'], rim: ['rim'], rail: ['rail'], trim: ['trim', 'trimD'], bumper: ['bumper'] };
+const FINISH = { rim: ['rim', 'hub'], stripe: ['stripe'], bed: ['rail'], trim: ['trim', 'trimD'] };
+/** Recolour the truck from a look (data/cosmetics.js truckLook(): equipped items, or a garage preview). */
 export function applyLivery(look = truckLook()) {
   const t = ctx.truck; if (!t) return;
-  const M = t.mats;
-  M.paint.color.setHex(look.cab); M.railCap.color.setHex(look.railCap);
-  M.rim.color.setHex(look.rim); M.rim.metalness = look.rimMetal; M.rim.roughness = look.rimRough;
-  M.hub.color.setHex(look.rim).multiplyScalar(.78); M.hub.metalness = look.rimMetal; M.hub.roughness = look.rimRough + .05;
-  const key = look.name + '|' + look.logo;
+  const M = t.mats, C = look.colors;
+  for (const [k, mats] of Object.entries(LIVERY)) if (C[k] != null) for (const m of mats) M[m].color.setHex(C[k]);
+  M.hub.color.setHex(C.rim).multiplyScalar(.78);
+  for (const [slot, mats] of Object.entries(FINISH)) {
+    const f = look.finish[slot]; if (!f) continue;
+    for (const m of mats) { if (f.metal != null) M[m].metalness = f.metal; if (f.rough != null) M[m].roughness = f.rough + (m === 'hub' ? .05 : 0); }
+  }
+  const key = look.name + '|' + C.logo;
   if (t.logoKey !== key) {
     const old = M.logo.map;
-    M.logo.map = logoTex(look.name, hex(look.logo)); M.logo.needsUpdate = true; t.logoKey = key;
+    M.logo.map = logoTex(look.name, hex(C.logo)); M.logo.needsUpdate = true; t.logoKey = key;
     old?.dispose();
   }
 }
@@ -143,7 +150,7 @@ function buildCab(T, D, body, M, box) {
   const winG = winShape(0), trimG = winShape(.05);
   for (const sd of [1, -1]) {
     const g = new THREE.Mesh(winG, M.glass); g.position.x = sd * (sideX + .008); body.add(g);
-    const t = new THREE.Mesh(trimG, new THREE.MeshStandardMaterial({ color: PAINT.trim, roughness: .6, side: THREE.DoubleSide })); t.position.x = sd * (sideX + .004); body.add(t);
+    const t = new THREE.Mesh(trimG, M.trimD); t.position.x = sd * (sideX + .004); body.add(t);
     // belt-line stripe, door handle, mirror
     box(.01, .07, frontZ - rear - .1, M.stripe, sd * (sideX + .005), belt - .06, (frontZ + rear) / 2 - .05);
     box(.02, .04, .16, M.trim, sd * (sideX + .01), belt - .16, rear + .16);

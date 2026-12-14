@@ -1,0 +1,9 @@
+{
+  "slot": "trim",
+  "name": "크롬",
+  "price": 120000,
+  "colors": { "trim": "#c9ced4", "bumper": "#d8dde2" },
+  "metal": 0.85,
+  "rough": 0.22,
+  "unlock": [{ "stars": 15 }]
+}

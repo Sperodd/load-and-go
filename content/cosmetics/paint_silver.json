@@ -1,0 +1,7 @@
+{
+  "slot": "paint",
+  "name": "은회색",
+  "price": 100000,
+  "colors": { "cab": "#b8bec6", "railCap": "#ff8a1f", "logo": "#ff8a1f" },
+  "unlock": [{ "stars": 10 }]
+}

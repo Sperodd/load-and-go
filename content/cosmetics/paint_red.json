@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "체리 레드",
+  "price": 60000,
+  "colors": { "cab": "#d94a3a", "railCap": "#d94a3a", "logo": "#c23a2b" }
+}

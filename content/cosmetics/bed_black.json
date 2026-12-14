@@ -1,0 +1,8 @@
+{
+  "slot": "bed",
+  "name": "검정 도장",
+  "price": 60000,
+  "colors": { "rail": "#2a2d33" },
+  "metal": 0.1,
+  "rough": 0.55
+}

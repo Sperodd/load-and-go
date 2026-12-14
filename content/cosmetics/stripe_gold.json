@@ -1,0 +1,9 @@
+{
+  "slot": "stripe",
+  "name": "금색",
+  "price": 80000,
+  "colors": { "stripe": "#d9a520" },
+  "metal": 0.85,
+  "rough": 0.25,
+  "unlock": [{ "stars": 20 }]
+}

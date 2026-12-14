@@ -1,0 +1,9 @@
+{
+  "_note": "기본 트림. bumper가 없으면 trim 색을 써요",
+  "slot": "trim",
+  "name": "차콜",
+  "price": 0,
+  "colors": { "trim": "#2a2d33", "bumper": "#3b4048" },
+  "metal": 0,
+  "rough": 0.6
+}

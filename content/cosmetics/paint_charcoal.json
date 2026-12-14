@@ -1,0 +1,7 @@
+{
+  "slot": "paint",
+  "name": "차콜",
+  "price": 110000,
+  "colors": { "cab": "#3a3f47", "railCap": "#ff8a1f", "logo": "#ff8a1f" },
+  "unlock": [{ "stars": 12 }]
+}

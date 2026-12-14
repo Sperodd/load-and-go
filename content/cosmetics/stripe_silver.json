@@ -1,0 +1,8 @@
+{
+  "slot": "stripe",
+  "name": "은색",
+  "price": 40000,
+  "colors": { "stripe": "#c4cad1" },
+  "metal": 0.7,
+  "rough": 0.3
+}

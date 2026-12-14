@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "벚꽃 분홍",
+  "price": 70000,
+  "colors": { "cab": "#f2a0bf", "railCap": "#f2a0bf", "logo": "#d9628e" }
+}

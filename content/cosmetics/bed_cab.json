@@ -1,0 +1,9 @@
+{
+  "_note": "\"cab\" = 지금 캡 도색과 같은 색",
+  "slot": "bed",
+  "name": "차체 색 맞춤",
+  "price": 100000,
+  "colors": { "rail": "cab" },
+  "metal": 0.15,
+  "rough": 0.45
+}

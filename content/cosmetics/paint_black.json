@@ -1,0 +1,7 @@
+{
+  "slot": "paint",
+  "name": "밤하늘 검정",
+  "price": 180000,
+  "colors": { "cab": "#23262b", "railCap": "#d9a520", "logo": "#d9a520" },
+  "unlock": [{ "stars": 40 }]
+}

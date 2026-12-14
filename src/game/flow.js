@@ -10,7 +10,7 @@ import { camera, controls } from '../render/stage.js';
 import { tintItem } from '../render/itemVisual.js';
 import { buildCourse } from '../world/course.js';
 import { buildTruck, setTruckPose, applyLivery } from '../world/truck.js';
-import { owns, cleanName, DEFAULT_NAME } from '../data/cosmetics.js';
+import { owns, cleanName, DEFAULT_NAME, SLOTS } from '../data/cosmetics.js';
 import { createLocalWorld, createFallenWorld } from '../physics/worlds.js';
 import { prepareProfile, resetDrive } from './drive.js';
 import { makeItems, clearItems, selectType, selectEquip, ghost } from './loading.js';
@@ -74,7 +74,9 @@ const COS = {
   buy(c) {
     if (owns(c) || save.money < c.price || !reqsState(c.unlock).open) return;
     save.money -= c.price; save.cos.owned[c.id] = true; save.cos.equip[c.slot] = c.id;
-    persist(); updateMoney(); Snd.cash(); toast(`${icon('palette')} ${c.name} 장착 완료!`, 'good');
+    persist(); updateMoney(); Snd.cash();
+    const s = SLOTS.find(s => s.k === c.slot);
+    toast(`${icon(s?.icon ?? 'palette')} ${s?.name ?? ''} 「${c.name}」 장착 완료!`, 'good');
   },
   equip(c) { if (!owns(c)) return; save.cos.equip[c.slot] = c.id; persist(); Snd.click(); },
   rename(text) {

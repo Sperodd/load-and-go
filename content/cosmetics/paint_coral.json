@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "코랄",
+  "price": 60000,
+  "colors": { "cab": "#ff7a6b", "railCap": "#ff7a6b", "logo": "#e8604f" }
+}

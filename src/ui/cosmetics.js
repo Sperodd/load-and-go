@@ -1,4 +1,4 @@
-// Garage tabs (성능 업그레이드 / 꾸미기) and the 꾸미기 shop: cab paint, wheel rims, company name.
+// Garage tabs (성능 업그레이드 / 꾸미기) and the 꾸미기 shop: company name, then one section per slot (data/cosmetics.js SLOTS).
 // Picking an item tries it on the truck behind the panel; owned items are worn at once,
 // others show a buy button. Leaving the tab or the garage takes the preview off again.
 import { $, fmt } from '../core/util.js';
@@ -8,7 +8,7 @@ import { SLOTS, inSlot, equipped, owns, companyName, truckLook, DEFAULT_NAME, NA
 import { reqsState } from '../game/unlock.js';
 import { icon } from './icons.js';
 
-let tab = 'upg', H = null;
+let tab = 'upg', H = null, slot = SLOTS[0].k;   // slot: the part shown in the 꾸미기 tab
 const preview = {};            // { paint, rim: id of a not-owned item being tried on, name: text being typed }
 const css = c => '#' + c.toString(16).padStart(6, '0');
 
@@ -45,9 +45,30 @@ function measureInset() {
 addEventListener('resize', () => { if (tab === 'cos') measureInset(); });
 
 function renderCosmetics() {
-  const el = $('#cosmetics'); el.innerHTML = '';
+  const el = $('#cosmetics'), keep = el.querySelector('.cosName input');
+  const typing = keep && document.activeElement === keep;
+  el.innerHTML = '';
   el.appendChild(nameSection());
-  for (const s of SLOTS) el.appendChild(slotSection(s));
+  el.appendChild(slotChips());
+  el.appendChild(slotSection(SLOTS.find(s => s.k === slot) ?? SLOTS[0]));
+  if (typing) el.querySelector('.cosName input').focus();
+}
+
+// ---- one chip per part; switching takes off what was being tried on elsewhere
+function slotChips() {
+  const d = document.createElement('div'); d.className = 'cosChips';
+  for (const s of SLOTS) {
+    const b = document.createElement('button');
+    b.className = s.k === slot ? 'on' : ''; b.innerHTML = `${icon(s.icon)} ${s.name}`;
+    b.onclick = () => {
+      if (s.k === slot) return;
+      for (const k of SLOTS.map(x => x.k)) delete preview[k];
+      slot = s.k; tryOn(); renderCosmetics();
+      $('#cosmetics').closest('.gpanel').scrollTop = 0;
+    };
+    d.appendChild(b);
+  }
+  return d;
 }
 
 // ---- company name on the doors (free)
@@ -71,16 +92,17 @@ function nameSection() {
 // ---- one slot: swatches, then what the picked one costs
 function slotSection(s) {
   const d = document.createElement('div'); d.className = 'cosSec';
-  const worn = equipped(s.k), look = truckLook(preview);
+  const worn = equipped(s.k), cab = truckLook(preview).colors.cab;
+  const col = (c, k) => { const v = c.colors?.[k]; return v === 'cab' ? cab : v; };
   d.innerHTML = `<div class="cosHead"><i>${icon(s.icon)}</i>${s.name}<small>${s.desc}</small></div><div class="swatches"></div><div class="cosBuy"></div>`;
   const row = d.querySelector('.swatches'), buy = d.querySelector('.cosBuy');
   for (const c of inSlot(s.k)) {
     const lock = reqsState(c.unlock), mine = owns(c), picked = (preview[s.k] ?? worn.id) === c.id;
-    const col = s.k === 'rim' ? (c.match === 'cab' ? look.cab : c.colors.rim) : c.colors.cab;
+    const main = col(c, s.keys[0]), corner = s.keys[1] && col(c, s.keys[1]);
     const b = document.createElement('button');
-    b.className = `sw ${s.k}${picked ? ' sel' : ''}${c.id === worn.id ? ' worn' : ''}${!lock.open && !mine ? ' locked' : ''}`;
-    b.style.setProperty('--c', css(col));
-    if (s.k === 'paint' && c.colors.railCap != null && c.colors.railCap !== c.colors.cab) b.style.setProperty('--c2', css(c.colors.railCap));
+    b.className = `sw ${s.k}${picked ? ' sel' : ''}${c.id === worn.id ? ' worn' : ''}${!lock.open && !mine ? ' locked' : ''}${(c.metal ?? 0) >= .6 ? ' shiny' : ''}`;
+    if (main != null) b.style.setProperty('--c', css(main));
+    if (corner != null && corner !== main) b.style.setProperty('--c2', css(corner));
     b.innerHTML = `<i class="dot"></i><span>${c.name}</span><small>${c.id === worn.id ? `${icon('check')} 장착 중` : mine ? '보유' : !lock.open ? `${icon('lock')} 잠김` : fmt(c.price)}</small>`;
     b.onclick = () => pick(s, c);
     row.appendChild(b);

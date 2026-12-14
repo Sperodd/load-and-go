@@ -1,0 +1,8 @@
+{
+  "slot": "rim",
+  "name": "파랑",
+  "price": 40000,
+  "colors": { "rim": "#3d7bd9" },
+  "metal": 0.2,
+  "rough": 0.4
+}

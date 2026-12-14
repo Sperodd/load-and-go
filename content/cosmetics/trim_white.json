@@ -1,0 +1,7 @@
+{
+  "slot": "trim",
+  "name": "흰색",
+  "price": 60000,
+  "colors": { "trim": "#eef0f2", "bumper": "#e4e7ea" },
+  "rough": 0.45
+}

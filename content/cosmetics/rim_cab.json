@@ -1,9 +1,9 @@
 {
-  "_note": "\"match\": \"cab\" = 지금 캡 도색과 같은 색",
+  "_note": "\"cab\" = 지금 캡 도색과 같은 색",
   "slot": "rim",
   "name": "차체 색 맞춤",
   "price": 50000,
-  "match": "cab",
+  "colors": { "rim": "cab" },
   "metal": 0.2,
   "rough": 0.4
 }

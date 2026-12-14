@@ -1,0 +1,9 @@
+{
+  "slot": "rim",
+  "name": "브론즈",
+  "price": 70000,
+  "colors": { "rim": "#b0793a" },
+  "metal": 0.85,
+  "rough": 0.3,
+  "unlock": [{ "stars": 25 }]
+}

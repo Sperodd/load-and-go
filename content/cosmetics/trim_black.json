@@ -1,0 +1,7 @@
+{
+  "slot": "trim",
+  "name": "무광 검정",
+  "price": 50000,
+  "colors": { "trim": "#15171a", "bumper": "#1d2024" },
+  "rough": 0.75
+}

@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "초콜릿",
+  "price": 90000,
+  "colors": { "cab": "#7a4a2e", "railCap": "#7a4a2e", "logo": "#7a4a2e" }
+}

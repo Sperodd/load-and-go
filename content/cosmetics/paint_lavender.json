@@ -1,0 +1,6 @@
+{
+  "slot": "paint",
+  "name": "라벤더",
+  "price": 70000,
+  "colors": { "cab": "#a48ad6", "railCap": "#a48ad6", "logo": "#7d62b8" }
+}
