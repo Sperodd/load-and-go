@@ -119,6 +119,12 @@ export function truckAccel(C, s, v, t, out) {
   for (const [m, d] of active(C)) if (m.truckAccel) { const a = m.truckAccel(d, C, s, v, t); if (a) out.add(a); }
   return out;
 }
+/** Room (m) above the bed floor on this route (tunnel ceilings), Infinity when nothing limits it. */
+export function headroom(C, T) {
+  let h = Infinity;
+  for (const [m, d] of active(C)) if (m.headroom) h = Math.min(h, m.headroom(d, T));
+  return h;
+}
 export function bedFriction(C) {
   let k = 1;
   for (const [m, d] of active(C)) if (m.bedFriction) k *= m.bedFriction(d);

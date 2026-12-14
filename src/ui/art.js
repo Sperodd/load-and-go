@@ -803,6 +803,23 @@ export const EQUIPMENT = {
     <path d="M11.7 7v4M20.3 7v4" stroke-width="1.2"/>
     <rect x="3" y="21" width="26" height="4" rx="1" fill="#b9834d"/>
     <path d="M5 25v2.5M16 25v2.5M27 25v2.5" stroke-width="2.4"/>`,
+
+  // A blue steel rack: grey deck with a yellow lip, a box on top and one below.
+  shelf: `
+    <rect x="9" y="18" width="10" height="9" rx="1" fill="${P.card}"/>
+    <rect x="11" y="6" width="12" height="8" rx="1" fill="${P.cardSide}"/>
+    <rect x="3" y="14" width="26" height="3.2" rx="1" fill="${P.metal}"/>
+    <path d="M3.5 13.2v-1.6M28.5 13.2v-1.6" stroke="#f2b632" stroke-width="2.2"/>
+    <path d="M5 17.5V28M27 17.5V28" stroke="#3d6fb3" stroke-width="3"/>
+    <path d="M2.5 28.5h5M24.5 28.5h5" stroke-width="2"/>`,
+
+  // A green cargo net in a steel frame, standing on a fence rail.
+  netFence: `
+    <path d="M7 6v15M25 6v15M10.6 7.5v13M14.2 7.5v13M17.8 7.5v13M21.4 7.5v13M7 10.5h18M7 14h18M7 17.5h18" stroke="#2fa36b" stroke-width="1.2"/>
+    <path d="M6 5.5h20" stroke-width="2.4"/>
+    <path d="M6 5.5V22M26 5.5V22" stroke="${P.steel}" stroke-width="2.6"/>
+    <rect x="3" y="21" width="26" height="6" rx="1" fill="${P.metalLight}"/>
+    <path d="M3 24h26" stroke="#ff8a1f" stroke-width="1.4"/>`,
 };
 
 // ------------------------------------------- item traits (data/items.js traitsOf)

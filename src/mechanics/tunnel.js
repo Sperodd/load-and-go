@@ -109,6 +109,9 @@ export default {
 
   cargoPre(list, s) { const T = ctx.truck.spec; for (const c of ceilings) place(c, s, T, true); },
 
+  /** Room above the bed floor under the lowest tunnel (equipment fixed to the bed must stay below it). */
+  headroom: (list, T) => clearance(Math.min(...list.map(t => t.lim)), T),
+
   departCheck(list, items, T) {
     const lim = Math.min(...list.map(t => t.lim)), room = clearance(lim, T), tall = tallItems(items, room);
     if (!tall.length) return null;

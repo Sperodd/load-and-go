@@ -3,7 +3,7 @@
   "art": "piano",
   "mass": 220,
   "value": 6000000,
-  "str": 800,
+  "str": 1400,
   "sound": {
     "place": "impactPunch_heavy",
     "hit": "impactWood_heavy",

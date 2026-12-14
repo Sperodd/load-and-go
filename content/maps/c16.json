@@ -10,7 +10,7 @@
   "mechanic": "parade",
   "support": ["rail", "bump"],
   "unlock": [{"cleared": "c15"}, {"upgrade": "truck", "level": 1}, {"stars": 22}],
-  "equipment": {"strap": 8, "divider": 3, "pallet": 2},
+  "equipment": {"strap": 8, "divider": 3, "pallet": 2, "shelf": 2, "netFence": 4},
   "pts": [[0, 0], [0, 40], [8, 80], [35, 108], [75, 118], [115, 118], [150, 135], [168, 170], [170, 215], [188, 250], [225, 268], [268, 270], [300, 262]],
   "parades": [0.3, 0.82],
   "rails": {"at": [0.13, 0.56], "train": "mini"},

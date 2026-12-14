@@ -1,4 +1,5 @@
-// Loading equipment registry (🪢 tie-down strap, 🧱 temporary divider, 🛞 shock-absorbing pallet).
+// Loading equipment registry (🪢 tie-down strap, 🧱 temporary divider, 🛞 shock-absorbing pallet,
+// 🗄 two-tier shelf, 🥅 net fence extension).
 //
 // Equipment is something the PLAYER adds to the truck bed while loading, to
 // hold or protect cargo. (Mechanics are what the ROAD does to the cargo:
@@ -13,16 +14,19 @@
 // id, name, art, cost      shown in the loading HUD (art: a picture name from ui/art.js) · rental fee per piece (won)
 // help                     one-line usage hint shown while the tool is held
 // target                   'floor' = placed on the bed floor · 'item' = attached to a loaded item
+// stacks                   floor tools only: a pointer on a shelf deck (support mesh) passes that piece as input.base
 // makePreview(api)         translucent THREE object shown while the tool is held
 // plan(input, api)         where the piece would go → { ok, why, ...params } or null
 //                          floor tools: input = { x, z, rot } (bed-local point) · item tools: input = { item, rot }
 // showPreview(obj, plan)   move / recolour the preview for a plan
 // create(plan, api)        build it → instance (below)
-// box(plan)                optional: space it takes, { c, h } in the bed frame (placement overlap tests)
+// box(plan)                optional: space it takes, { c, h } or a list of them, in the bed frame (placement overlap tests)
 //
-// Instance: { id, item?, meshes, box?, column?, step?(dt, driving), sync?(), destroy(), broken? }
+// Instance: { id, item?, meshes, box?, column?, support?, under?, step?(dt, driving), sync?(), destroy(), broken? }
 //   item     the cargo item it is attached to (removed together with that item)
-//   box      occupied space (other cargo and equipment may not overlap it)
+//   box      occupied space, { c, h } or a list (other cargo and equipment may not overlap it)
+//   support  meshes cargo can be set down on (shelf deck), besides the bed floor and other cargo
+//   under    { c, h, top }: floor space under a deck; a pointer there places cargo below `top`
 //   column   footprint nothing may be stacked above (pallet)
 //   step     per physics step, before the world steps (forces); set `broken` to remove it
 //   down     optional: force (N) with which it pulls its item down (not counted as crushing the item)
@@ -39,16 +43,19 @@ import { disposeObj } from '../render/textures.js';
 import strap from './strap.js';
 import divider from './divider.js';
 import pallet from './pallet.js';
+import shelf from './shelf.js';
+import netFence from './netFence.js';
 import { icon } from '../ui/icons.js';
+import { headroom } from '../mechanics/index.js';
 
 /** Order = order in the loading HUD. */
-export const EQUIPMENT = [strap, divider, pallet];
+export const EQUIPMENT = [strap, divider, pallet, shelf, netFence];
 export const EQUIP_BY_ID = Object.fromEntries(EQUIPMENT.map(e => [e.id, e]));
 
 /** State of the held tool, readable by the UI. */
 export const tool = { id: null, rot: 0, plan: null, preview: null };
 
-const api = () => ({ T: ctx.truck.spec, root: ctx.truck.cargoRoot, P: ctx.physics, lw: ctx.physics.lw, bed: ctx.physics.bed, RAPIER, G });
+const api = () => ({ T: ctx.truck.spec, root: ctx.truck.cargoRoot, P: ctx.physics, lw: ctx.physics.lw, bed: ctx.physics.bed, RAPIER, G, headroom: headroom(ctx.course, ctx.truck.spec) });
 
 export { itemBox };
 
@@ -61,14 +68,35 @@ export const stockLeft = id => (contract().equipment?.[id] || 0) - usedCount(id)
 /** Rental fee of everything in the truck. */
 export const equipCost = () => ctx.equip.reduce((a, e) => a + EQUIP_BY_ID[e.id].cost, 0);
 
+const boxesOf = e => !e.box ? [] : Array.isArray(e.box) ? e.box : [e.box];
+
+/** The box rests on a shelf deck (above it, inside its footprint): what lies below cannot be loaded by it. */
+const onDeck = box => ctx.equip.some(e => e.under && overlapXZ(box, e.under) && box.c.y - box.h.y >= e.under.top);
+
+/** Meshes cargo can rest on besides the bed floor and other cargo (game/loading.js support rays). */
+export const supportMeshes = () => ctx.equip.flatMap(e => e.support || []);
+/**
+ * Height the support rays start from at a bed point the pointer is on: under a shelf deck when the
+ * point is below it (cargo goes under the deck), else null (from above every stack).
+ */
+export function underTop(p) {
+  let top = null;   // the lowest deck above the point (stacked shelves share a footprint)
+  for (const e of ctx.equip) {
+    const u = e.under;
+    if (u && Math.abs(p.x - u.c.x) < u.h.x && Math.abs(p.z - u.c.z) < u.h.z && p.y < u.top - .01 && (top === null || u.top < top)) top = u.top;
+  }
+  return top === null ? null : top - .005;
+}
+
 /**
  * Why a cargo box (bed frame) may not go here because of equipment, or ''.
  * Used by item placement in game/loading.js.
  */
 export function equipBlocks(box) {
   for (const e of ctx.equip) {
-    if (e.box && overlap(box, e.box)) return `${EQUIP_BY_ID[e.id].name}와(과) 겹쳐요`;
-    if (e.column && overlapXZ(box, e.column) && box.c.y - box.h.y > e.column.top - .05) return '완충 팔레트 위 짐에는 다른 짐을 쌓을 수 없어요';
+    const hit = boxesOf(e).find(b => overlap(box, b));
+    if (hit) return hit.k === 'deck' && box.c.y - box.h.y < hit.c.y ? `${EQUIP_BY_ID[e.id].name} 아래에 넣기엔 너무 높아요` : `${EQUIP_BY_ID[e.id].name}와(과) 겹쳐요`;
+    if (e.column && overlapXZ(box, e.column) && box.c.y - box.h.y > e.column.top - .05 && !onDeck(box)) return '완충 팔레트 위 짐에는 다른 짐을 쌓을 수 없어요';
   }
   return '';
 }
@@ -76,7 +104,7 @@ export function equipBlocks(box) {
 export function occupied(except = null) {
   const out = [];
   for (const it of ctx.items) if (it.state === 'loaded' && it !== except) out.push({ box: itemBox(it), what: it.def.name });
-  for (const e of ctx.equip) if (e.box) out.push({ box: e.box, what: EQUIP_BY_ID[e.id].name });
+  for (const e of ctx.equip) for (const b of boxesOf(e)) out.push({ box: b, what: EQUIP_BY_ID[e.id].name });
   return out;
 }
 
@@ -104,14 +132,19 @@ export function updateTool(ray, onCanvas) {
     let o = hit.object; while (o && !o.userData.item) o = o.parent; if (!o) return;
     input = { item: o.userData.item, rot: tool.rot };
   } else {
-    const n = new V3(0, 1, 0).applyQuaternion(root.getWorldQuaternion(new Q()));
-    const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, root.getWorldPosition(new V3()));
-    const pt = ray.ray.intersectPlane(pl, new V3()); if (!pt) return;
-    const lp = root.worldToLocal(pt); input = { x: lp.x, z: lp.z, rot: tool.rot };
+    const deck = t.stacks && ray.intersectObjects(supportMeshes(), false)[0];
+    const base = deck && ctx.equip.find(e => e.support?.includes(deck.object));
+    if (base) { const lp = root.worldToLocal(deck.point.clone()); input = { x: lp.x, z: lp.z, rot: tool.rot, base }; }
+    else {
+      const n = new V3(0, 1, 0).applyQuaternion(root.getWorldQuaternion(new Q()));
+      const pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, root.getWorldPosition(new V3()));
+      const pt = ray.ray.intersectPlane(pl, new V3()); if (!pt) return;
+      const lp = root.worldToLocal(pt); input = { x: lp.x, z: lp.z, rot: tool.rot };
+    }
   }
   const plan = t.plan(input, api()); if (!plan) return;
   if (plan.ok && t.box) {
-    const b = t.box(plan), hit = occupied(input.item).find(o => overlap(b, o.box));
+    const bs = [t.box(plan)].flat(), hit = occupied(input.item).find(o => bs.some(b => overlap(b, o.box)));
     if (hit) { plan.ok = false; plan.why = `${hit.what}와(과) 겹쳐요`; }
   }
   tool.plan = plan; t.showPreview(tool.preview, plan); tool.preview.visible = true;
@@ -130,6 +163,8 @@ export function useTool() {
 
 // ---- removing
 function destroy(inst) {
+  if (!ctx.equip.includes(inst)) return;                              // already gone with the piece under it
+  for (const e of ctx.equip.filter(e => e.base === inst)) destroy(e);   // a shelf takes the shelf stacked on it
   inst.destroy(api());
   for (const m of inst.meshes) { m.parent?.remove(m); disposeObj(m); }
   ctx.equip.splice(ctx.equip.indexOf(inst), 1);

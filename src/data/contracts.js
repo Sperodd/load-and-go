@@ -12,7 +12,7 @@
 //   tunnels   [[from, to, height limit m]]   steep  [[from, to, stopAt?]]   rails  [frac] or { at: [frac], train: 'mini' }
 //   rubble    [[from, to, stones/m]]   dunes  [[from, to, wavelength m, height m]]
 //   puddles   [[frac, side, length?]]   works  [[from, to, shift?]]   plates  [[from, to]]
-//   equipment  loading equipment handed out, { strap, divider, pallet: count } (src/equipment/); none = no equipment
+//   equipment  loading equipment handed out, { strap, divider, pallet, shelf, netFence: count } (src/equipment/); none = no equipment
 //   guide     tools taught by the equipment tutorial [{ tool, text }] (ui/tutorial.js, first play)
 //   tutorial  'controls': show the controls tutorial on first play (contract #1)
 //   Each mechanic's data format is described at the top of its file in src/mechanics/.

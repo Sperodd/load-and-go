@@ -11,7 +11,7 @@ import { camera } from '../render/stage.js';
 import { buildItemVisual } from '../render/itemVisual.js';
 import { disposeObj } from '../render/textures.js';
 import { createBody, removeLocal, aabbHalf, syncMesh } from '../physics/worlds.js';
-import { tool, selectTool, rotateTool, updateTool, useTool, removeEquipAt, detachItem, clearEquip, equipBlocks } from '../equipment/index.js';
+import { tool, selectTool, rotateTool, updateTool, useTool, removeEquipAt, detachItem, clearEquip, equipBlocks, supportMeshes, underTop } from '../equipment/index.js';
 
 let nextId = 1;
 export function makeItems(contract) {
@@ -62,6 +62,7 @@ const RAY_TOP = 40;   // support rays start this high above the bed floor (above
 function supportList() {
   const l = [ctx.truck.bedFloor];
   for (const it of ctx.items) if (it.state === 'loaded' && it.mesh) l.push(it.mesh);
+  l.push(...supportMeshes());       // shelf decks
   return l;
 }
 
@@ -84,6 +85,7 @@ export function updateGhost() {
   }
   if (!pt) return;
   const lp = cargoRoot.worldToLocal(pt);
+  const rayTop = underTop(lp) ?? RAY_TOP;   // pointer on the floor under a shelf deck: place below the deck
   const def = ITEMS[ghost.type], h = aabbHalf(ghost.q, def.size);
   const snap = v => Math.round(v / .05) * .05;
   const hw = T.w / 2, hl = T.l / 2;
@@ -94,7 +96,7 @@ export function updateGhost() {
   let top = 0; const n = 4; const list = supportList();
   for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
     const sx = x - h.x + .02 + (2 * h.x - .04) * i / (n - 1), sz = z - h.z + .02 + (2 * h.z - .04) * j / (n - 1);
-    const o = cargoRoot.localToWorld(new V3(sx, RAY_TOP, sz)); ray2.set(o, down);
+    const o = cargoRoot.localToWorld(new V3(sx, rayTop, sz)); ray2.set(o, down);
     const hh = ray2.intersectObjects(list, true);
     if (hh.length) { const yl = cargoRoot.worldToLocal(hh[0].point.clone()).y; if (yl > top) top = yl; }
   }

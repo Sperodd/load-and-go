@@ -11,7 +11,9 @@
   "equipment": {
     "strap": 5,
     "divider": 2,
-    "pallet": 2
+    "pallet": 2,
+    "shelf": 2,
+    "netFence": 4
   },
   "pts": [
     [0, 0],
