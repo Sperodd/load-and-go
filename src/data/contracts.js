@@ -8,7 +8,8 @@
 //   rough     [[from, to, amplitude]]   wind  [[from, to, speed m/s, dir ±1]]
 //   snow      true = snowy road     crosswalks  zebra crossings (decoration, start of the 4 m crossing)
 //   stoplights  traffic lights (start of the crossing they guard; put a crosswalk at the same spot)
-//   tunnels   [[from, to, height limit m]]   steep  [[from, to, stopAt?]]   rails  [frac]
+//   parades   [frac]  parade streets crossing the road (the truck stops while the parade goes by)
+//   tunnels   [[from, to, height limit m]]   steep  [[from, to, stopAt?]]   rails  [frac] or { at: [frac], train: 'mini' }
 //   rubble    [[from, to, stones/m]]   dunes  [[from, to, wavelength m, height m]]
 //   puddles   [[frac, side, length?]]   works  [[from, to, shift?]]   plates  [[from, to]]
 //   equipment  loading equipment handed out, { strap, divider, pallet: count } (src/equipment/); none = no equipment

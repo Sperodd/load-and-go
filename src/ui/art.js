@@ -705,6 +705,77 @@ export const CARGO = {
     <rect x="13.5" y="14" width="5" height="2.5" rx=".5" fill="#3d4452" stroke="none"/>
     <path d="M14.5 15.2h3" stroke="${P.water}" stroke-width="1"/>
     <path d="M12 26h8" stroke="${P.metalDark}" stroke-width="1.2"/>`,
+
+  // ---- funpark cargo (contract c16)
+  'carousel-horse': `
+    <path d="M16 3v26" stroke-width="2.6"/>
+    <path d="M16 3v26" stroke="#e3b341" stroke-width="1.2"/>
+    <ellipse cx="16" cy="29" rx="5" ry="1.4" fill="#e3b341"/>
+    <path d="M12 18.5 9.5 23M15 19l-1.5 4.5M20 19l2.5 3.5M22.5 18l3 2" stroke-width="2"/>
+    <path d="M8 13c0-2.5 2-4 4.5-4h7c1 0 1.7-.6 2.2-1.4L24 4.5c1.6-.4 3.2.4 3.5 2l.5 2.6-2.2.8-1.4-1.2-1.4 3.6c-.4 1-.6 2-.6 3V17c0 1.6-1.4 3-3 3h-7C9.4 20 8 18.6 8 17z" fill="${P.white}"/>
+    <path d="M21.5 7.5c1.6-1.4 2.6-2.3 3.5-3l-.4 4-2 3.5z" fill="#e3b341" stroke-width="1.1"/>
+    <path d="M8.5 12.5 4.5 15l1 2 3-1.5" fill="#e3b341" stroke-width="1.1"/>
+    <rect x="12" y="11" width="7" height="4" rx="1.2" fill="${P.red}" stroke-width="1.1"/>
+    <circle cx="25.4" cy="6.6" r=".7" fill="${INK}" stroke="none"/>`,
+
+  'claw-machine': `
+    <rect x="7" y="3" width="18" height="5" rx="1.5" fill="#c94f82"/>
+    <g fill="#ffcf4d" stroke="none"><circle cx="11" cy="5.5" r="1"/><circle cx="16" cy="5.5" r="1"/><circle cx="21" cy="5.5" r="1"/></g>
+    <rect x="7.5" y="8" width="17" height="10" fill="${P.glass}"/>
+    <g stroke-width="1"><circle cx="11.5" cy="15.5" r="2" fill="#7fd1ae"/><circle cx="16" cy="16" r="2" fill="#ffcf4d"/><circle cx="20.5" cy="15.5" r="2" fill="#9fb8ff"/></g>
+    <path d="M18 8v3.5M16.5 13l1.5-1.5 1.5 1.5" stroke="${P.steel}" stroke-width="1.1"/>
+    <rect x="7.5" y="8" width="17" height="10"/>
+    <rect x="7" y="18" width="18" height="11" rx="1.5" fill="#f27aa8"/>
+    <rect x="7" y="18" width="18" height="3" rx="1" fill="#fff3e0"/>
+    <circle cx="12" cy="19.5" r="1" fill="${P.red}" stroke-width="1"/>
+    <rect x="10" y="23" width="6" height="4" rx=".6" fill="#3d4452" stroke-width="1.1"/>`,
+
+  'bumper-car': `
+    <path d="M22 18V3" stroke-width="2.4"/>
+    <path d="M22 18V3" stroke="${P.metalLight}" stroke-width="1"/>
+    <circle cx="22" cy="3" r="1.4" fill="${P.yellow}" stroke-width="1"/>
+    <path d="M17 14V9.5c0-1 .8-1.8 1.8-1.8h4.4c1 0 1.8.8 1.8 1.8V14z" fill="#3d4452"/>
+    <path d="M4.5 16.5c0-1.4 1.1-2.5 2.5-2.5h18c1.4 0 2.5 1.1 2.5 2.5V21H4.5z" fill="${P.red}"/>
+    <path d="M10 14l1.5-3" stroke-width="1.6"/>
+    <ellipse cx="11.8" cy="10.6" rx="2" ry=".8" fill="#3d4452" stroke-width="1.1"/>
+    <rect x="2.5" y="20" width="27" height="6" rx="3" fill="#3d4452"/>
+    <circle cx="16" cy="17.5" r="1.8" fill="#fff" stroke-width="1"/>`,
+
+  'teddy-bear': `
+    <circle cx="9.5" cy="5.5" r="2.8" fill="#c98a4b"/><circle cx="22.5" cy="5.5" r="2.8" fill="#c98a4b"/>
+    <ellipse cx="16" cy="22" rx="9" ry="7.5" fill="#c98a4b"/>
+    <ellipse cx="16" cy="23" rx="5" ry="4.5" fill="#f0c896" stroke-width="1.2"/>
+    <circle cx="16" cy="11" r="7.5" fill="#c98a4b"/>
+    <ellipse cx="16" cy="13.5" rx="3.2" ry="2.4" fill="#f0c896" stroke-width="1.1"/>
+    <ellipse cx="16" cy="12.6" rx="1.1" ry=".8" fill="${INK}" stroke="none"/>
+    <g fill="${INK}" stroke="none"><circle cx="12.8" cy="9.6" r=".9"/><circle cx="19.2" cy="9.6" r=".9"/></g>
+    <path d="M13 18.5l3 1.2 3-1.2v3l-3-1.2-3 1.2z" fill="#f27aa8" stroke-width="1.1"/>`,
+
+  'mascot-head': `
+    <ellipse cx="9" cy="7" rx="3" ry="5" fill="#ffd2e1" transform="rotate(-18 9 7)"/>
+    <ellipse cx="23" cy="7" rx="3" ry="5" fill="#ffd2e1" transform="rotate(18 23 7)"/>
+    <circle cx="16" cy="18" r="11.5" fill="#ffd2e1"/>
+    <g fill="#fff" stroke-width="1.1"><ellipse cx="12" cy="16" rx="2.6" ry="3.2"/><ellipse cx="20" cy="16" rx="2.6" ry="3.2"/></g>
+    <g fill="${INK}" stroke="none"><circle cx="12.4" cy="16.6" r="1.4"/><circle cx="20.4" cy="16.6" r="1.4"/></g>
+    <g fill="#f27aa8" stroke="none"><ellipse cx="8.5" cy="21" rx="2" ry="1.2"/><ellipse cx="23.5" cy="21" rx="2" ry="1.2"/></g>
+    <path d="M13 22.5c1.6 2 4.4 2 6 0" fill="${P.red}" stroke-width="1.2"/>`,
+
+  'cotton-candy': `
+    <ellipse cx="16" cy="9" rx="10" ry="6.5" fill="#dff3fb"/>
+    <ellipse cx="16" cy="11" rx="6.5" ry="3" fill="#ffb3d1" stroke="none"/>
+    <path d="M5 13.5h22l-1.5 3h-19z" fill="${P.metalLight}"/>
+    <rect x="6" y="16.5" width="20" height="9.5" rx="1" fill="#fff7fb"/>
+    <path d="M10 17v9M14 17v9M18 17v9M22 17v9" stroke="#f27aa8" stroke-width="2"/>
+    <rect x="6" y="16.5" width="20" height="9.5" rx="1"/>
+    <g fill="#3d4452"><circle cx="10" cy="27.5" r="2"/><circle cx="22" cy="27.5" r="2"/></g>`,
+
+  'helium-tank': `
+    <path d="M14.5 5.5V3.5h3v2" fill="${P.metal}"/>
+    <path d="M17.5 4.5h3" stroke-width="1.6"/>
+    <circle cx="16" cy="3" r="1.3" fill="${P.red}" stroke-width="1"/>
+    <path d="M10.5 11c0-3 2.5-5.5 5.5-5.5s5.5 2.5 5.5 5.5v16a2 2 0 0 1-2 2h-7a2 2 0 0 1-2-2z" fill="#9fd8e8"/>
+    <rect x="10.5" y="15" width="11" height="7" fill="#fff" stroke-width="1.2"/>
+    <g stroke="none"><circle cx="13.5" cy="18" r="1.3" fill="#f27aa8"/><circle cx="16" cy="17.3" r="1.3" fill="#ffcf4d"/><circle cx="18.5" cy="18" r="1.3" fill="#7fd1ae"/></g>`,
 };
 
 // ---------------------------------------------------------- loading equipment

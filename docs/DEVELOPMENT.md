@@ -63,6 +63,7 @@
 | 13. 보향 다원 찻잎 납품 🍵 | ⛰ 급경사 `steep` | 💧 물웅덩이 | 8번과 같은 기믹이지만 젖은 바닥이라 미끄러짐 |
 | 14. 사막 가스 플랜트 자재 🛢 | 🔩 복공판 `plates` | 〰 모래 둔덕 | 들뜬 복공판: 한쪽 바퀴만 4~6 cm 꺼졌다가 쾅! 튀어 올라 차체가 비틀림(구간마다 2~3장). 이음매 덜컹거림은 분위기용으로 약하게 |
 | 15. 절벽 카약 클럽 🌊 | 🚇 터널 `tunnel` | 💨 강풍 | 6번과 같은 기믹이지만 긴 화물 + 터널 출구 돌풍 |
+| 16. 꿈동산 랜드 개장 납품 🎡 | 🎉 퍼레이드 `parade` | 🚆 꼬마기차 철길, 🚧 방지턱 | 급정거 뒤 행렬이 다 지날 때까지 대기(신호등보다 김). 보조 기믹 2개는 기획 단계에서 일부러 넣음 |
 
 > 지금 맵 4개는 이 규칙보다 먼저 만들어져서 보조 기믹이 있습니다. 게임 동작을 바꾸지 않으려고 그대로 두고 `support`에 적어 두었습니다. 특히 2번(보조 2개)과 4번(비포장 2구간이 꽤 셈)은 규칙에 맞추려면 나중에 보조 기믹을 줄이는 걸 검토할 만합니다.
 
@@ -82,9 +83,10 @@ src/mechanics/
   rough.js       〰 비포장
   snow.js        ❄ 눈길 (물리만. 눈 내림 화면은 snow 테마)
   stoplight.js   🚦 신호등 (빨간불 급정거. 정지선은 같은 자리의 횡단보도 것을 씀)
+  parade.js      🎉 퍼레이드 행렬 (급정거 + driveControl로 행렬이 지날 때까지 대기, 행렬·구경꾼·꽃가루·행진곡 연출)
   tunnel.js      🚇 터널·지하차도 높이 제한 (적재함 세계의 움직이는 천장)
   steep.js       ⛰ 급경사 (내려오는 덤프트럭에 비켜 갓길 정차, 언덕 출발 뒤로 밀림, driveControl 훅)
-  rail.js        🚆 철길 건널목 (레일 충격, 차단기, 지나가는 기차)
+  rail.js        🚆 철길 건널목 (레일 충격, 차단기, 지나가는 기차. { at, train: "mini" }이면 놀이공원 꼬마기차)
   rubble.js      🪨 돌길 (바퀴마다 다른 짧은 충격)
   dunes.js       〰 모래 둔덕 (긴 파도 모양 노면, 좌우 위상차)
   rain.js        💧 비·물웅덩이 (바닥 마찰 감소, 수막현상: laneShift로 진로 휘청 + driveControl로 급제동)
@@ -178,7 +180,7 @@ src/mechanics/
 월드를 만드는 코드(`scenery.js`, `road.js`, `roadside.js`, `terrain.js`, `render/stage.js`)는 테마가 준 값만 읽고 테마 이름을 직접 부르지 않습니다.
 
 ```
-content/themes/   테마 JSON 15개 (city, hill, coast, snow, downtown, …)
+content/themes/   테마 JSON 16개 (city, hill, coast, snow, downtown, …)
 content/index.json  "themes" 목록에 있어야 게임이 읽음
 src/themes/index.js 테마 목록(THEMES), 모든 항목 설명, 없는 테마를 쓰는 계약 경고
 ```

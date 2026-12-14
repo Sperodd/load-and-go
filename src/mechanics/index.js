@@ -64,9 +64,10 @@ import dunes from './dunes.js';
 import rain from './rain.js';
 import works from './works.js';
 import plates from './plates.js';
+import parade from './parade.js';
 
 /** Order matters only for display (card tags, route bar, warnings). */
-export const MECHANICS = [bump, pothole, wind, rough, snow, stoplight, tunnel, steep, rail, rubble, dunes, rain, works, plates, crosswalk];
+export const MECHANICS = [bump, pothole, wind, rough, snow, stoplight, parade, tunnel, steep, rail, rubble, dunes, rain, works, plates, crosswalk];
 export const MECHANIC_BY_ID = Object.fromEntries(MECHANICS.map(m => [m.id, m]));
 
 const present = raw => Array.isArray(raw) ? raw.length > 0 : !!raw;

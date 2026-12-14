@@ -1,0 +1,31 @@
+{
+  "_note": "계약 16. 놀이공원 개장 전날, 리허설 퍼레이드가 두 번 길을 가로질러요(두 번째는 전체 행렬). 꼬마기차 건널목(rails의 train: mini)도 두 번. 항목 설명: src/data/contracts.js 맨 위",
+  "id": "c16",
+  "title": "꿈동산 랜드 개장 납품",
+  "client": "의뢰인 · 꿈동산 랜드 운영팀",
+  "desc": "내일이 개장일이에요! 리허설 퍼레이드가 길을 막고, 꼬마기차 선로를 몇 번이나 건너야 해요. 회전목마 말과 인형뽑기 기계는 꼭 무사히.",
+  "theme": "funpark",
+  "kmh": 35,
+  "base": 1600000,
+  "mechanic": "parade",
+  "support": ["rail", "bump"],
+  "unlock": [{"cleared": "c15"}, {"upgrade": "truck", "level": 1}, {"stars": 22}],
+  "equipment": {"strap": 8, "divider": 3, "pallet": 2},
+  "pts": [[0, 0], [0, 40], [8, 80], [35, 108], [75, 118], [115, 118], [150, 135], [168, 170], [170, 215], [188, 250], [225, 268], [268, 270], [300, 262]],
+  "parades": [0.3, 0.82],
+  "rails": {"at": [0.13, 0.56], "train": "mini"},
+  "crosswalks": [0.4, 0.96],
+  "bumps": [0.05, 0.45, 0.68, 0.93],
+  "items": [
+    ["carouselhorse", 2, 2],
+    ["clawmachine", 1, 1],
+    ["bumpercar", 1, 0],
+    ["teddy", 2, 0],
+    ["mascothead", 2, 0],
+    ["cottoncandy", 1, 0],
+    ["helium", 2, 0],
+    ["vending", 1, 0],
+    ["parasol", 2, 0],
+    ["cones", 2, 0]
+  ]
+}

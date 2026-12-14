@@ -5,11 +5,11 @@ JSON은 사람, Claude, 그리고 나중에 만들 편집 프로그램이 모두
 
 | 종류 | 폴더 | 현재 상태 |
 |---|---|---|
-| 짐 | [`content/items/`](../content/items/) | 82개 전부 JSON. 일부는 [`tools/items/`](../tools/items/)의 생성 스크립트로 만들어요([2절](#생성-스크립트로-만들기-부품이-많은-짐)) |
-| 맵 (계약) | [`content/maps/`](../content/maps/) | 15개 전부 JSON |
-| 테마 | [`content/themes/`](../content/themes/) | 15개 전부 JSON |
-| 세트 | [`content/sets/`](../content/sets/) | `kiosk`만 JSON. 나머지는 `src/world/sets.js` 코드 |
-| 랜드마크 | [`content/landmarks/`](../content/landmarks/) | `windmill`만 JSON. 나머지는 `src/world/landmarks*.js` 코드 |
+| 짐 | [`content/items/`](../content/items/) | 89개 전부 JSON. 일부는 [`tools/items/`](../tools/items/)의 생성 스크립트로 만들어요([2절](#생성-스크립트로-만들기-부품이-많은-짐)) |
+| 맵 (계약) | [`content/maps/`](../content/maps/) | 16개 전부 JSON |
+| 테마 | [`content/themes/`](../content/themes/) | 16개 전부 JSON |
+| 세트 | [`content/sets/`](../content/sets/) | `kiosk`, `ticketBooth`, `balloonCart`, `candyStall`은 JSON. 나머지는 `src/world/sets.js` 코드 |
+| 랜드마크 | [`content/landmarks/`](../content/landmarks/) | `windmill`, `carousel`, `parkGate`, `circusTent`, `coaster`는 JSON. 나머지는 `src/world/landmarks*.js` 코드 |
 
 ---
 
@@ -232,7 +232,7 @@ node tools/make-item.mjs tools/items/dresser.mjs
 ```
 
 - `parts`: 움직이지 않는 몸체예요.
-- `spin`: `p`를 중심으로 z축 둘레를 계속 도는 부분이에요.
+- `spin`: `p`를 중심으로 z축 둘레를 계속 도는 부분이에요. `"axis": "y"`를 주면 세로축으로 돌아요(회전목마 `carousel`).
 - `options`: 기본 설정값이에요. 테마의 랜드마크 항목에 같은 이름을 쓰면 덮어써요. 예: `{ "kind": "windmill", "speed": 0.6 }`. `"$이름"` 색에도 쓸 수 있어요.
 - **놓는 위치**는 테마의 `scenery.landmarks`(`at`, `side`, `dist`)에서 정해요.
 - 코드에 남은 랜드마크를 옮길 때는 세트와 같은 변환표를 쓰고, 다 적었으면 `src/world/landmarksKit.js`에서 그 함수와 `KIT_LANDMARKS`의 이름을 지워요.

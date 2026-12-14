@@ -13,14 +13,18 @@
     "box_l",
     "box_m",
     "box_s",
+    "bumpercar",
     "cabledrum",
     "cake",
+    "carouselhorse",
     "cement",
     "chair",
+    "clawmachine",
     "coffee",
     "cones",
     "copier",
     "coral",
+    "cottoncandy",
     "desk",
     "drawercart",
     "dresser",
@@ -40,6 +44,7 @@
     "grill",
     "guitar",
     "hanger",
+    "helium",
     "kayak",
     "kimchi",
     "ladder",
@@ -49,6 +54,7 @@
     "liftchair",
     "livefish",
     "lowtable",
+    "mascothead",
     "mattress",
     "melon",
     "microwave",
@@ -75,6 +81,7 @@
     "sunbed",
     "table",
     "tea",
+    "teddy",
     "tires",
     "tv",
     "ups",
@@ -84,8 +91,8 @@
     "washer",
     "watertank"
   ],
-  "sets": ["kiosk"],
-  "landmarks": ["windmill"],
+  "sets": ["kiosk", "ticketBooth", "balloonCart", "candyStall"],
+  "landmarks": ["windmill", "carousel", "parkGate", "circusTent", "coaster"],
   "themes": [
     "city",
     "cliff",
@@ -94,6 +101,7 @@
     "desert",
     "desertworks",
     "downtown",
+    "funpark",
     "hill",
     "orchard",
     "rainnight",
@@ -103,5 +111,5 @@
     "temple",
     "underpass"
   ],
-  "maps": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "c11", "c12", "c13", "c14", "c15"]
+  "maps": ["c1", "c2", "c3", "c4", "c5", "c6", "c7", "c8", "c9", "c10", "c11", "c12", "c13", "c14", "c15", "c16"]
 }

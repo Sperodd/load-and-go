@@ -40,7 +40,7 @@ export const jsonSet = d => ({ ...d, variants: d.vars?.length || 1, geo: v => ki
 /**
  * A landmark builder for LANDMARKS (world/scenery.js) from content/landmarks/<name>.json.
  * The theme's landmark entry (kind, at, side, …) is passed in: its keys override `options`.
- * `spin` = one part that keeps turning about its local z axis (sails, blades).
+ * `spin` = one part that keeps turning about its local z axis (sails, blades), or y with axis: 'y' (a carousel).
  */
 export const jsonLandmark = d => (entry = {}) => {
   const o = { ...d.options, ...entry }, g = new THREE.Group();
@@ -48,7 +48,8 @@ export const jsonLandmark = d => (entry = {}) => {
   if (d.spin) {
     const pivot = new THREE.Group(), mesh = kitMesh(shapes(d.spin.parts, o)), speed = o.speed ?? d.spin.speed;
     pivot.position.set(...d.spin.p); pivot.add(mesh); pivot.userData.dynamic = true; g.add(pivot);
-    g.userData.update = now => { mesh.rotation.z = now / 1000 * speed; };
+    const ax = d.spin.axis ?? 'z';
+    g.userData.update = now => { mesh.rotation[ax] = now / 1000 * speed; };
   }
   return g;
 };

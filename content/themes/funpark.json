@@ -1,0 +1,44 @@
+{
+  "_note": "맵 16 꿈동산 랜드의 겉모습. 분홍·보라 노을(매직아워), 분홍 베이지 포장길과 민트 인도, 사탕 색 나무와 꽃덤불. 건물 블록 없이 놀이기구 랜드마크와 매점 세트로 채워요. 각 항목 설명: src/themes/index.js 맨 위",
+  "id": "funpark",
+  "icon": "ferris-wheel",
+  "tag": "놀이공원 매직아워",
+  "top": "#5b4bb7",
+  "bot": "#ffb1c8",
+  "fog": [90, 460],
+  "sun": 2.3,
+  "sunColor": "#ffb08a",
+  "hemi": ["#ffd0e2", "#7a6a8a", 1.05],
+  "terrain": {
+    "amp": 0.25,
+    "freq": 0.03,
+    "slopeW": 6,
+    "follow": false,
+    "base": 0,
+    "cols": {"a": "#7fb35e", "b": "#94c06a", "dirt": "#c9a98a", "rock": "#9a8f9a"}
+  },
+  "road": {"tex": "asphalt", "tint": "#f3d6cc", "shoulder": {"kind": "sidewalk", "tint": "#a8e0cc"}},
+  "roadside": {"lamps": {"style": "classic"}, "bunting": {"every": 26, "colors": ["#f27aa8", "#ffcf4d", "#7fd1ae", "#8fb4ff", "#c9a0ff", "#fff3e0"]}},
+  "scenery": {
+    "rocks": {"chance": 0.02, "color": "#b7a9b5"},
+    "trees": {"broadleaf": ["#f7b6c8", "#9fdcc0", "#d6b8f2", "#ffd98a", "#8fc27a", "#f9cadb"], "conifer": ["#3f8a5a"], "coniferAbove": 0.93},
+    "shrubs": {"kind": "bush", "greens": ["#6fae5a", "#f27aa8", "#ffcf4d", "#c9a0ff", "#ff9a6b"], "density": 0.9, "atTrees": 0.8},
+    "landmarks": [
+      {"kind": "carousel", "at": 0.23, "side": -1, "dist": 13, "clear": 11},
+      {"kind": "circusTent", "at": 0.66, "side": 1, "dist": 15, "clear": 13},
+      {"kind": "ferris", "at": 0.38, "side": -1, "dist": 55, "clear": 28},
+      {"kind": "coaster", "at": 0.84, "side": 1, "dist": 26, "size": [44, 22, 0]},
+      {"kind": "parkGate", "at": "finish", "dist": 9, "clear": 14}
+    ],
+    "sets": [
+      {"kind": "ticketBooth", "every": 120, "near": 2.4, "far": 5},
+      {"kind": "balloonCart", "every": 55, "near": 1.6, "far": 4},
+      {"kind": "candyStall", "every": 75, "near": 2.2, "far": 5},
+      {"kind": "kiosk", "every": 110, "near": 2.4, "far": 6},
+      {"kind": "picnic", "every": 70, "near": 3, "far": 9},
+      {"kind": "playground", "every": 160, "near": 4, "far": 12},
+      {"kind": "flowerField", "every": 40, "near": 3, "far": 14}
+    ],
+    "mountains": {"cols": {"foot": "#8a7aa8", "rock": "#a593b8", "snow": "#ffe3ee"}, "far": {"height": 120, "snowLine": 2}, "near": null}
+  }
+}

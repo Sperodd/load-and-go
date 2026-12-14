@@ -3,6 +3,8 @@
 // Every rail head is a short, sharp kick under each wheel — 8 jolts per axle
 // in quick succession — which rattles loose and fragile cargo.
 //   contract: rails: [frac, ...]   (start of the crossing; the stop line is 4.5 m before it)
+//             rails: { "at": [frac, ...], "train": "mini" }   an amusement-park miniature train on a short
+//             line that runs between two tunnel portals (MINI) instead of the commuter train
 import * as THREE from 'three';
 import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
 import { ctx, DS } from '../core/ctx.js';
@@ -12,6 +14,7 @@ import { mat, getTex } from '../render/textures.js';
 import '../render/mechTextures.js';
 import { frameAt, placeOnRoad, ROAD_R, ROAD_S } from '../world/roadFrame.js';
 import { icon } from '../ui/icons.js';
+import { bx, cy, cn, bl, rod, kitMesh } from '../world/setKit.js';
 
 const RS = ROAD_R + ROAD_S;
 const TRACKS = [2.2, 6.6];         // track centres after the crossing start (m)
@@ -24,6 +27,8 @@ const TRACK_HALF = 170;            // tracks drawn this far either side of the r
 const ARM_UP = Math.PI / 2 - .05;   // barrier arm angle when raised
 const TRAIN_V = 24, TRAIN_FROM = 150, TRAIN_LEAD = 34;   // train speed, start distance, starts when the truck is this far from the line
 
+const MINI = { half: 46, v: 9, from: 46 };   // miniature line: track length either side, train speed, start distance
+
 let crossings = [];                // built crossing gear + train for fx
 
 const railsOf = c => TRACKS.flatMap(t => [c + t - GAUGE / 2, c + t + GAUGE / 2]);
@@ -31,7 +36,11 @@ const railsOf = c => TRACKS.flatMap(t => [c + t - GAUGE / 2, c + t + GAUGE / 2])
 export default {
   id: 'rail', key: 'rails', name: '철길 건널목', icon: 'train-front',
 
-  parse: (raw, L) => raw.map(f => f * L),
+  parse(raw, L) {
+    const list = (Array.isArray(raw) ? raw : raw.at).map(f => f * L);
+    list.mini = !Array.isArray(raw) && raw.train === 'mini';
+    return list;
+  },
 
   speedLimit(list, s) {
     let v = Infinity;
@@ -74,14 +83,16 @@ export default {
 
   buildRoadside(list, { sign, group, keepOut }) {
     crossings = [];
+    const half = list.mini ? MINI.half : TRACK_HALF;
     for (const c of list) {
       sign(c - STOP_TO - 40, -1, 'warnRail', .85, 1);
       const f = frameAt(c + CROSS_LEN / 2), dir = f.left.clone();                     // tracks run across the road
-      buildTracks(group, c, dir);
-      for (let o = -TRACK_HALF; o <= TRACK_HALF; o += 10) for (const t of TRACKS) { const p = frameAt(c + t).p.addScaledVector(dir, o); keepOut(p.x, p.z, 7); }
+      buildTracks(group, c, dir, half, !list.mini);
+      for (let o = -half; o <= half; o += 10) for (const t of TRACKS) { const p = frameAt(c + t).p.addScaledVector(dir, o); keepOut(p.x, p.z, 7); }
+      if (list.mini) for (const e of [-1, 1]) portal(group, c, dir, e * (half - .3));
       const gear = [crossingGear(group, c - 1.4, -1), crossingGear(group, c + CROSS_LEN + 1.4, 1)];
-      const train = buildTrain(group, c, dir); train.userData.dynamic = true;   // runs in fx (render/mergeStatic.js)
-      crossings.push({ c, gear, train, t0: null });
+      const train = list.mini ? buildMiniTrain(group, c, dir) : buildTrain(group, c, dir); train.userData.dynamic = true;   // runs in fx (render/mergeStatic.js)
+      crossings.push({ c, gear, train, t0: null, v: list.mini ? MINI.v : TRAIN_V, from: list.mini ? MINI.from : TRAIN_FROM });
     }
   },
 
@@ -94,8 +105,8 @@ export default {
       if (!driving) x.t0 = null;
       else if (x.t0 == null && DS.s > line - TRAIN_LEAD && DS.s < line) x.t0 = DS.t;
       const t = x.t0 == null ? -1 : DS.t - x.t0;
-      const along = -TRAIN_FROM + TRAIN_V * t, len = x.train.userData.len;
-      const active = t >= 0 && along < TRAIN_FROM + len;
+      const along = -x.from + x.v * t, len = x.train.userData.len;
+      const active = t >= 0 && along < x.from + len;
       const down = active && along < 6 + len && DS.s < line;                    // barrier stays down until the last car is past
       x.train.visible = active; if (active) placeTrain(x.train, along);
       const blink = down && Math.floor(DS.t * 2.4) % 2;
@@ -107,7 +118,7 @@ export default {
     }
   },
 
-  tag: raw => `${icon('train-front')} 철길 ×${raw.length}`,
+  tag: raw => `${icon('train-front')} 철길 ×${(raw.at ?? raw).length}`,
   routeMarks: list => list.map(c => [c, icon('train-front')]),
 };
 
@@ -125,7 +136,7 @@ function trackY(c, t, dir) {
 }
 
 /** Ballast, sleepers and rails running off both sides of the road, following the ground. */
-function buildTracks(group, c, dir) {
+function buildTracks(group, c, dir, TRACK_HALF, poles = true) {
   const C = ctx.course, dummy = new THREE.Object3D(), yaw = Math.atan2(dir.x, dir.z);
   const ballast = [], sleepers = [], rails = [];
   for (const t of TRACKS) {
@@ -149,7 +160,7 @@ function buildTracks(group, c, dir) {
   inst(new THREE.BoxGeometry(.08, .14, 4.02), mat(0xa9aeb4, .35, .85), rails, yaw);
   // wire poles along the line
   const poleM = mat(0x8d949b, .5, .6);
-  for (let o = -TRACK_HALF + 10; o < TRACK_HALF; o += 45) {
+  for (let o = -TRACK_HALF + 10; poles && o < TRACK_HALF; o += 45) {
     if (Math.abs(o) < RS + 6) continue;
     const p = frameAt(c + TRACKS[1] + 3.4).p.addScaledVector(dir, o), pole = box(.25, 7.5, .25, poleM);
     pole.position.set(p.x, C.heightAt(p.x, p.z) + 3.75, p.z); group.add(pole);
@@ -179,12 +190,13 @@ function crossingGear(group, s, side) {
 // ---- train
 /** Put the train `along` metres down the line, each car level with the track bed under its two bogies. */
 function placeTrain(g, along) {
-  const u = g.userData, bogie = CAR / 2 - 2.5;
+  const u = g.userData, bogie = u.bogie ?? CAR / 2 - 2.5;
   g.position.copy(u.origin).addScaledVector(u.dir, along);
   for (const car of g.children) {
     const s = along + car.position.z, yF = u.bedY(s + bogie), yB = u.bedY(s - bogie);
     car.position.y = (yF + yB) / 2 + .25 - u.origin.y;
     car.rotation.x = -Math.atan2(yF - yB, 2 * bogie);
+    if (u.half) car.visible = Math.abs(s) < u.half - .3;   // miniature cars disappear into the tunnel portals
   }
 }
 // A four-car electric commuter train (cab cars at both ends), built once per crossing from simple
@@ -303,6 +315,48 @@ function buildTrain(group, c, dir) {
   const f = frameAt(c + TRACKS[0]);
   // origin: the train's local y = 0 is .25 above the track bed (wheels on the rail heads)
   g.userData = { origin: f.p.clone().add(new THREE.Vector3(0, .25, 0)), dir: dir.clone(), len: NCARS * (CAR + GAP), bedY: trackY(c, TRACKS[0], dir) };
+  g.rotation.y = Math.atan2(dir.x, dir.z); g.visible = false;
+  g.traverse(o => { o.userData.noOcclude = true; });
+  group.add(g);
+  return g;
+}
+
+// ---- miniature train (amusement park)
+/** A tunnel portal at the end of the miniature line, o metres along the track from the road: a grassy mound with a stone arch. */
+function portal(group, c, dir, o) {
+  const C = ctx.course, p = frameAt(c + (TRACKS[0] + TRACKS[1]) / 2).p.addScaledVector(dir, o), e = Math.sign(o);
+  const g = new THREE.Group();
+  g.add(kitMesh([bl(0x6fae5a, 5.2, 0, 0, 3.4 * e, [1.2, .9, 1.1], 1), bx(0xcbbfae, 9.6, 4.6, 1, 0, 0, 0), bx(0x23262b, 8, 3.4, 1.1, 0, 0, 0),
+    ...[-3.1, 3.1].map(x => bx(0xb3a692, .6, 4.8, 1.2, x, 0, 0)), bx(0xf27aa8, 10, .4, 1.2, 0, 4.6, 0), ...[0, 1, 2, 3, 4].map(k => bl([0xffcf4d, 0x7fd1ae, 0x8fb4ff, 0xc9a0ff, 0xff9a6b][k], .25, -3.6 + k * 1.8, 5.2, 0, [1, 1, 1], 0))]));
+  g.position.set(p.x, C.heightAt(p.x, p.z) + .05, p.z); g.rotation.y = Math.atan2(dir.x, dir.z);
+  group.add(g);
+}
+
+/** A little steam-style locomotive and three open coaches, from kit shapes. Local axes as buildTrain (+z = ahead). */
+function buildMiniTrain(group, c, dir) {
+  const g = new THREE.Group(), RED = 0xd9473f, GOLD = 0xe3b341, INK = 0x2b2f36, Y0 = .12;
+  const wheels = (z0, n, gap, col) => { const w = []; for (let k = 0; k < n; k++) for (const sx of [-1, 1]) w.push(cy(col, .3, .3, .12, sx * GAUGE / 2, Y0 + .3 - .06, z0 + (k - (n - 1) / 2) * gap, 12, [0, 0, Math.PI / 2])); return w; };
+  const loco = [
+    bx(INK, 1.5, .3, 4, 0, Y0 + .35, 0), ...wheels(.2, 3, .75, RED), bx(RED, 1.7, .12, 4.2, 0, Y0 + .65, 0),
+    cy(0x2f7a5a, .6, .6, 2.3, 0, Y0 + 1.45 - 1.15, .75, 14, [Math.PI / 2, 0, 0]), ...[0, .7, 1.4].map(z => cy(GOLD, .63, .63, .08, 0, Y0 + 1.45 - .04, z, 14, [Math.PI / 2, 0, 0])),
+    cy(INK, .3, .2, .8, 0, Y0 + 1.95, 1.45, 10), cy(INK, .36, .36, .12, 0, Y0 + 2.7, 1.45, 10), bl(GOLD, .22, 0, Y0 + 2.1, .5, [1, .9, 1], 1),
+    bx(RED, 1.7, 1.6, 1.5, 0, Y0 + .7, -1.2), bx(0x3d5566, 1.72, .55, .7, 0, Y0 + 1.55, -1.1), bx(0xffcf4d, 1.95, .14, 1.9, 0, Y0 + 2.3, -1.2),
+    bl(0xfff3b0, .16, 0, Y0 + 1.45, 1.92, [1, 1, .5], 1), cn(RED, .7, .6, 0, Y0 + .15, 2.05, 4, [Math.PI / 2, Math.PI / 4, 0]),
+  ];
+  const coach = col => [
+    bx(INK, 1.4, .25, 3.2, 0, Y0 + .35, 0), ...wheels(0, 2, 2, INK), bx(col, 1.6, .55, 3.4, 0, Y0 + .6, 0), bx(0xfff3e0, 1.62, .1, 3.42, 0, Y0 + 1.15, 0),
+    ...[-.9, .5].map(z => bx(0x8f6238, 1.3, .5, .4, 0, Y0 + .75, z)), ...[-.9, .5].map(z => bx(0x8f6238, 1.3, .55, .1, 0, Y0 + 1.0, z - .2)),
+    ...[[-.72, -1.6], [.72, -1.6], [-.72, 1.6], [.72, 1.6]].map(([x, z]) => rod(0xfff3e0, .04, [x, Y0 + 1.2, z], [x, Y0 + 2.2, z], 4)),
+    ...[0, 1, 2, 3, 4, 5].map(k => bx(k % 2 ? 0xfff3e0 : col, .3, .1, 3.6, -.75 + k * .3, Y0 + 2.2, 0)),
+  ];
+  const cars = [[loco, 4.4], [coach(0xf27aa8), 3.6], [coach(0x8fb4ff), 3.6], [coach(0xffcf4d), 3.6]];
+  let z = 0;
+  for (const [parts, len] of cars) {
+    const car = new THREE.Group(); car.position.z = z - len / 2; car.add(kitMesh(parts)); g.add(car);
+    z -= len + .35;
+  }
+  const f = frameAt(c + TRACKS[0]);
+  g.userData = { origin: f.p.clone().add(new THREE.Vector3(0, .25, 0)), dir: dir.clone(), len: -z, bedY: trackY(c, TRACKS[0], dir), bogie: 1.1, half: MINI.half };
   g.rotation.y = Math.atan2(dir.x, dir.z); g.visible = false;
   g.traverse(o => { o.userData.noOcclude = true; });
   group.add(g);
